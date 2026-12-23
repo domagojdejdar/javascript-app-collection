@@ -1,3 +1,5 @@
+import type { ValidationResult } from '../../src/types';
+
 /**
  * Every answer says not to cache it
  */
@@ -22,6 +24,14 @@ export function empty(headers?: HeadersInit): Response {
 /** The front end turns the code into a message in the chosen language */
 export function fail(status: number, code: string): Response {
   return json({ error: code }, status);
+}
+
+/** For input that breaks a rule. The key is that of the translated message. */
+export function invalid({
+  errorKey,
+  errorParams,
+}: Pick<ValidationResult, 'errorKey' | 'errorParams'>): Response {
+  return json({ error: 'invalid', key: errorKey, params: errorParams }, 422);
 }
 
 const MAX_BODY_BYTES = 10_000;

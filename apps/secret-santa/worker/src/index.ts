@@ -3,6 +3,7 @@ import { restDatabase } from './d1-rest';
 import { isConfigured, isLocal, type Env } from './env';
 import { enterPassword, isOwnOrigin, isPastGate, requireGate } from './gate';
 import { fail, json } from './http';
+import { handleLists } from './lists';
 import { requestCode, signIn } from './login';
 import { findSession, requireUser, signOut } from './sessions';
 import { readEmailMode } from './settings';
@@ -48,7 +49,9 @@ async function handle(
   if (route === 'POST /api/logout') return signOut(request, env);
 
   return (
-    (await handleAdmin(route, request, env, session)) ?? fail(404, 'not_found')
+    (await handleLists(request, env, session)) ??
+    (await handleAdmin(route, request, env, session)) ??
+    fail(404, 'not_found')
   );
 }
 
