@@ -40,6 +40,28 @@ export function validateDrawName(name: string): ValidationResult {
     return {
       isValid: false,
       errorMessage: 'Name the draw first (2 to 60 characters).',
+      errorKey: 'draw.nameRequired',
+    };
+  }
+
+  return {
+    isValid: true,
+  };
+}
+
+/** Most people one draw can have */
+export const MAX_PARTICIPANTS = 100;
+
+/**
+ * Validates that one more person fits in the draw
+ */
+export function validateParticipantLimit(count: number): ValidationResult {
+  if (count >= MAX_PARTICIPANTS) {
+    return {
+      isValid: false,
+      errorMessage: `A draw can have at most ${MAX_PARTICIPANTS} people.`,
+      errorKey: 'errors.tooManyPeople',
+      errorParams: { max: MAX_PARTICIPANTS },
     };
   }
 
@@ -63,6 +85,7 @@ export function validateParticipantName(
     return {
       isValid: false,
       errorMessage: 'Name cannot be empty',
+      errorKey: 'errors.nameEmpty',
     };
   }
 
@@ -71,6 +94,7 @@ export function validateParticipantName(
     return {
       isValid: false,
       errorMessage: 'Name must be at least 2 characters long',
+      errorKey: 'errors.nameTooShort',
     };
   }
 
@@ -79,6 +103,7 @@ export function validateParticipantName(
     return {
       isValid: false,
       errorMessage: 'Name cannot exceed 50 characters',
+      errorKey: 'errors.nameTooLong',
     };
   }
 
@@ -88,6 +113,7 @@ export function validateParticipantName(
     return {
       isValid: false,
       errorMessage: 'Name contains invalid characters',
+      errorKey: 'errors.nameInvalid',
     };
   }
 
@@ -100,6 +126,7 @@ export function validateParticipantName(
     return {
       isValid: false,
       errorMessage: 'A participant with this name already exists',
+      errorKey: 'errors.nameTaken',
     };
   }
 
@@ -123,6 +150,7 @@ export function validateGroupName(
     return {
       isValid: false,
       errorMessage: 'Group name cannot be empty',
+      errorKey: 'errors.groupNameEmpty',
     };
   }
 
@@ -131,6 +159,7 @@ export function validateGroupName(
     return {
       isValid: false,
       errorMessage: 'Group name must be at least 2 characters long',
+      errorKey: 'errors.groupNameTooShort',
     };
   }
 
@@ -139,6 +168,7 @@ export function validateGroupName(
     return {
       isValid: false,
       errorMessage: 'Group name cannot exceed 30 characters',
+      errorKey: 'errors.groupNameTooLong',
     };
   }
 
@@ -149,6 +179,7 @@ export function validateGroupName(
     return {
       isValid: false,
       errorMessage: 'A group with this name already exists',
+      errorKey: 'errors.groupNameTaken',
     };
   }
 
@@ -170,6 +201,8 @@ export function validateGroupConfiguration(
     return {
       isValid: false,
       errorMessage: `Group "${emptyGroup.name}" is empty. Please add participants or remove the group.`,
+      errorKey: 'errors.groupEmpty',
+      errorParams: { name: emptyGroup.name },
     };
   }
 
@@ -179,6 +212,8 @@ export function validateGroupConfiguration(
     return {
       isValid: false,
       errorMessage: `Group "${singleMemberGroup.name}" has only one member. Groups should have at least 2 members or be removed.`,
+      errorKey: 'errors.groupTooSmall',
+      errorParams: { name: singleMemberGroup.name },
     };
   }
 
@@ -190,6 +225,8 @@ export function validateGroupConfiguration(
     return {
       isValid: false,
       errorMessage: `Group "${fullGroup.name}" contains all participants. This makes it impossible to generate assignments.`,
+      errorKey: 'errors.groupHasEveryone',
+      errorParams: { name: fullGroup.name },
     };
   }
 
@@ -203,6 +240,8 @@ export function validateGroupConfiguration(
       return {
         isValid: false,
         errorMessage: `Group "${group.name}" contains participants that no longer exist.`,
+        errorKey: 'errors.groupUnknownPeople',
+        errorParams: { name: group.name },
       };
     }
   }
@@ -222,6 +261,7 @@ export function validateMinimumParticipants(
     return {
       isValid: false,
       errorMessage: 'At least 2 participants are required for Secret Santa',
+      errorKey: 'errors.tooFewPeople',
     };
   }
 

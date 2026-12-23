@@ -459,7 +459,7 @@
 
             <!-- Generator Controls -->
             <div x-show="canGenerate" x-cloak>
-              <p x-show="!$store.draw.name" class="text-gray-600 text-sm mb-4" x-cloak>
+              <p x-show="!canDraw" class="text-gray-600 text-sm mb-4" x-cloak>
                 <button @click="goTo('participants')" x-data="navigation" class="text-christmas-red hover:underline text-left" x-text="$t('draw.nameRequired')"></button>
               </p>
               <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-4">
@@ -478,7 +478,7 @@
                   </button>
                   <button
                     @click="generate"
-                    :disabled="isGenerating || !$store.draw.name"
+                    :disabled="isGenerating || !canDraw"
                     class="btn btn-primary disabled:opacity-50"
                   >
                     <span x-text="isGenerating ? $t('assignments.generating') : '🎲 ' + generateButtonLabel"></span>

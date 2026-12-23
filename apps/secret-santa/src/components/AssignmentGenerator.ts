@@ -3,8 +3,18 @@
  */
 
 import { showConfirm } from '@/utils/modal';
+import { onPageChange } from '@/utils/router';
 
 export default () => ({
+  /**
+   * People and groups change on other pages, so an old error may no longer apply
+   */
+  init() {
+    onPageChange(() => {
+      if (this.historyStore) this.historyStore.error = null;
+    });
+  },
+
   /**
    * Get the history store
    */
@@ -31,6 +41,14 @@ export default () => ({
    */
   get canGenerate(): boolean {
     return this.historyStore?.canGenerate() || false;
+  },
+
+  /**
+   * Check if the draw has a saved name and the name field is still valid
+   */
+  get canDraw(): boolean {
+    const draw = (window as any).Alpine?.store('draw');
+    return Boolean(draw?.name) && draw.isReady();
   },
 
   /**
@@ -89,6 +107,8 @@ export default () => ({
    * Generate new assignments
    */
   async generate() {
+    if (!this.canDraw) return;
+
     // If there's a current list with revealed assignments, confirm first
     if (this.hasCurrentList && this.hasRevealedAssignments) {
       showConfirm('assignments.regeneratePrompt', () => this.draw());

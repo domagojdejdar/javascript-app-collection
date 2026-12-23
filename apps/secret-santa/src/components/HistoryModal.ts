@@ -11,7 +11,7 @@ import { confirmReveal, createRevealModal, resetRevealModal } from './reveal';
 
 export default () => ({
   isOpen: false,
-  selectedList: null as GeneratedList | null,
+  selectedListId: null as string | null,
   verificationModal: createRevealModal(),
   revealTimer: null as RevealTimer | null,
 
@@ -51,6 +51,13 @@ export default () => ({
   },
 
   /**
+   * Get the open list, or null if none is open or it no longer exists
+   */
+  get selectedList(): GeneratedList | null {
+    return this.history.find((list) => list.id === this.selectedListId) ?? null;
+  },
+
+  /**
    * Check if there's any history
    */
   get hasHistory(): boolean {
@@ -69,7 +76,7 @@ export default () => ({
    */
   open() {
     this.isOpen = true;
-    this.selectedList = null;
+    this.selectedListId = null;
   },
 
   /**
@@ -78,7 +85,7 @@ export default () => ({
   close() {
     this.closeVerificationModal();
     this.isOpen = false;
-    this.selectedList = null;
+    this.selectedListId = null;
   },
 
   /**
@@ -86,7 +93,7 @@ export default () => ({
    */
   selectList(list: GeneratedList) {
     this.closeVerificationModal();
-    this.selectedList = list;
+    this.selectedListId = list.id;
   },
 
   /**
@@ -94,7 +101,7 @@ export default () => ({
    */
   deselectList() {
     this.closeVerificationModal();
-    this.selectedList = null;
+    this.selectedListId = null;
   },
 
   /**

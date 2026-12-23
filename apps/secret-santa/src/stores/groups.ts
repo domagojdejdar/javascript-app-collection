@@ -5,7 +5,7 @@
 import type { Group } from '@/types';
 import { storage } from '@/storage';
 import { getGroupById, validateGroupConfiguration } from '@/utils/validation';
-import { attempt } from './attempt';
+import { attempt, translate } from './attempt';
 
 export interface GroupsStore {
   groups: Group[];
@@ -57,12 +57,15 @@ export default (): GroupsStore => ({
     const group = this.groups.find((g) => g.id === groupId);
 
     if (!group) {
-      this.error = 'Group not found';
+      this.error = translate('errors.groupNotFound', 'Group not found');
       return false;
     }
 
     if (group.participantIds.includes(participantId)) {
-      this.error = 'Participant is already in this group';
+      this.error = translate(
+        'errors.alreadyInGroup',
+        'Participant is already in this group'
+      );
       return false;
     }
 
@@ -84,7 +87,7 @@ export default (): GroupsStore => ({
     const group = this.groups.find((g) => g.id === groupId);
 
     if (!group) {
-      this.error = 'Group not found';
+      this.error = translate('errors.groupNotFound', 'Group not found');
       return false;
     }
 

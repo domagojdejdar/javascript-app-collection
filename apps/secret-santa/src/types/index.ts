@@ -103,6 +103,10 @@ export interface ValidationResult {
   isValid: boolean;
   /** Error message if invalid */
   errorMessage?: string;
+  /** Translation key of the error */
+  errorKey?: string;
+  /** Values used in the translated error */
+  errorParams?: Record<string, string | number>;
 }
 
 /**
@@ -163,6 +167,7 @@ export enum StorageKeys {
   CURRENT_LIST = 'secret-santa-current-list',
   CONFIG = 'secret-santa-config',
   DRAW_META = 'secret-santa-draw-meta',
+  DRAW_VERSIONS = 'secret-santa-draw-versions',
 }
 
 /**
@@ -182,7 +187,10 @@ export enum ErrorType {
 export class SecretSantaError extends Error {
   constructor(
     public type: ErrorType,
-    message: string
+    message: string,
+    /** Translation key of the message */
+    public key?: string,
+    public params?: Record<string, string | number>
   ) {
     super(message);
     this.name = 'SecretSantaError';

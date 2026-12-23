@@ -24,6 +24,7 @@ import {
   validateGroupConfiguration,
   validateGroupName,
   validateMinimumParticipants,
+  validateParticipantLimit,
   validateParticipantName,
 } from '@/utils/validation';
 import type { DrawMeta, DrawStorage } from './types';
@@ -50,6 +51,41 @@ function saveMeta(meta: DrawMeta): void {
   localStorage.setItem(StorageKeys.DRAW_META, JSON.stringify(meta));
 }
 
+const versionKey = (name: string) => normalizeName(name).toLowerCase();
+
+/**
+ * Highest version drawn under each name, kept after old draws leave history
+ */
+function loadVersions(): Map<string, number> {
+  try {
+    const parsed = JSON.parse(
+      localStorage.getItem(StorageKeys.DRAW_VERSIONS) ?? '[]'
+    );
+    if (Array.isArray(parsed)) {
+      return new Map(
+        parsed.filter(
+          (entry): entry is [string, number] =>
+            Array.isArray(entry) &&
+            typeof entry[0] === 'string' &&
+            Number.isInteger(entry[1]) &&
+            entry[1] > 0
+        )
+      );
+    }
+  } catch {
+    // Unreadable: history still knows the recent versions
+  }
+  return new Map();
+}
+
+function saveVersion(name: string, version: number): void {
+  const versions = loadVersions().set(versionKey(name), version);
+  localStorage.setItem(
+    StorageKeys.DRAW_VERSIONS,
+    JSON.stringify([...versions])
+  );
+}
+
 function metaFor(name: string): DrawMeta {
   const previous = loadMeta();
   const current = local.loadCurrentList();
@@ -58,6 +94,7 @@ function metaFor(name: string): DrawMeta {
     .map((list) => list.version ?? 0);
 
   if (sameName(previous.name, name)) versions.push(previous.lastVersion);
+  versions.push(loadVersions().get(versionKey(name)) ?? 0);
 
   return { name: normalizeName(name), lastVersion: Math.max(0, ...versions) };
 }
@@ -67,7 +104,12 @@ function assertValid(
   type = ErrorType.VALIDATION_ERROR
 ): void {
   if (!result.isValid) {
-    throw new SecretSantaError(type, result.errorMessage ?? 'Invalid input');
+    throw new SecretSantaError(
+      type,
+      result.errorMessage ?? 'Invalid input',
+      result.errorKey,
+      result.errorParams
+    );
   }
 }
 
@@ -102,7 +144,8 @@ function findDraw(id: string): GeneratedList {
   if (!draw) {
     throw new SecretSantaError(
       ErrorType.VALIDATION_ERROR,
-      'List not found in history'
+      'List not found in history',
+      'errors.drawNotFound'
     );
   }
   return draw;
@@ -131,6 +174,7 @@ export function createBrowserStorage(): DrawStorage {
     addParticipant: ({ name }) =>
       change(() => {
         const participants = local.loadParticipants();
+        assertValid(validateParticipantLimit(participants.length));
         assertValid(validateParticipantName(name, participants));
         const participant = createParticipant(name);
         local.saveParticipants([...participants, participant]);
@@ -228,6 +272,7 @@ export function createBrowserStorage(): DrawStorage {
         local.saveCurrentList(draw);
         local.saveToHistory(draw);
         saveMeta({ name, lastVersion: version });
+        saveVersion(name, version);
         return draw;
       }),
 
@@ -239,7 +284,8 @@ export function createBrowserStorage(): DrawStorage {
         ) {
           throw new SecretSantaError(
             ErrorType.VALIDATION_ERROR,
-            'This historical list contains invalid assignments'
+            'This historical list contains invalid assignments',
+            'errors.drawInvalid'
           );
         }
         local.saveCurrentList(draw);
@@ -259,7 +305,8 @@ export function createBrowserStorage(): DrawStorage {
         if (!assignment || !giver || !receiver) {
           throw new SecretSantaError(
             ErrorType.VALIDATION_ERROR,
-            'Assignment not found'
+            'Assignment not found',
+            'errors.matchNotFound'
           );
         }
         if (!sameName(typedName, giver)) return null;

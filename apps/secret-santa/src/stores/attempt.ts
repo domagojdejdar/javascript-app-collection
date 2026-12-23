@@ -1,12 +1,20 @@
 import { ErrorType, SecretSantaError } from '@/types';
 
 /**
+ * Gets a text in the chosen language
+ */
+export function translate(
+  key: string,
+  fallback: string,
+  params?: Record<string, string | number>
+): string {
+  return (window as any).Alpine?.store('i18n')?.t(key, params) || fallback;
+}
+
+/**
  * Turns a failure into a message in the chosen language
  */
 function messageFor(error: unknown): string {
-  const translate = (key: string, fallback: string): string =>
-    (window as any).Alpine?.store('i18n')?.t(key) || fallback;
-
   if (
     !(error instanceof SecretSantaError) ||
     error.type === ErrorType.STORAGE_ERROR
@@ -19,7 +27,9 @@ function messageFor(error: unknown): string {
   if (error.type === ErrorType.GENERATION_FAILED) {
     return translate('errors.noValidDraw', error.message);
   }
-  return error.message;
+  return error.key
+    ? translate(error.key, error.message, error.params)
+    : error.message;
 }
 
 /**
