@@ -15,9 +15,9 @@
 Each plan leaves working software. Later plans are written when the one before is finished, because the Gmail result and the storage interface shape them.
 
 1. **This plan:** Gmail test and free version (design stages 1 and 2).
-2. **Backend and access:** Worker, D1, shared password, sign-in, CSRF, admin users, start of `CLOUDFLARE_SETUP.md` (stage 3).
-3. **Full version lists and draws:** `VITE_TARGET`, API storage, named lists, unique emails, server draws and reveals (stage 4).
-4. **Send emails:** log and live, providers, fallback, delivery states, finished setup guide (stage 5).
+2. **Backend and access:** Worker, D1, `VITE_TARGET`, shared password, sign-in, CSRF, admin users, private address, rescue mode, start of `CLOUDFLARE_SETUP.md` (stage 3).
+3. **Full version lists and draws:** API storage, named lists, unique emails, server draws and reveals (stage 4).
+4. **Send emails:** log and live, providers, fallback, delivery states, match page, finished setup guide (stage 5).
 5. **Redesign:** direction chosen by the owner, then built (stage 6).
 
 ## Global Constraints

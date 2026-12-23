@@ -41,16 +41,17 @@ Sign-in was first planned with Cloudflare Access. It requires a card, so the app
 
 - `apps/secret-santa` stays the front end. `VITE_TARGET=free|full`, defaulting to `free`. The free base path is unchanged; the full base path is `/`.
 - The backend is a TypeScript Worker in `apps/secret-santa/worker`, with a D1 database and SQL migrations.
-- The Worker serves the full front end and `/api/*` from one origin. It runs before static files, so nothing is served without the shared password. The one exception is the match page (see Match page).
+- One origin serves the full front end and `/api/*`. The front end is static files, which are free and unlimited, so the screens load even when the Worker's daily limit is used up. They hold no private data and their source is already public. Only `/api/*` runs the Worker.
+- The match page is a separate, static-only deployment, so emails never contain the app's address.
 - The Alpine stores use one async storage interface with two implementations: browser and API. Free builds contain no API code or email field.
 - Draw logic and validation are shared by the front end and the Worker.
 
 ## Access
 
-Every request except the match page passes these checks in order. A failure stops it.
+Every `/api/*` request passes these checks in order. A failure stops it.
 
-1. **Shared password.** HTTP Basic auth, checked in constant time against a Worker secret. This is the `.htaccess`-style gate. Failure: 401.
-2. **Session.** Required for `/api/*` except the two sign-in calls. Failure: 401.
+1. **Shared password.** Asked for on the app's first screen and checked in constant time against a Worker secret. Success sets a signed `__Host-` cookie for 30 days. Changing the password ends all of them. Failure: 401. The only calls allowed without it are the status check and the password check itself.
+2. **Session.** Required for everything except the status, password and two sign-in calls. Failure: 401.
 3. **CSRF.** Every call that changes data needs a matching `Origin` and, once signed in, the session's token in `X-CSRF-Token`. Failure: 403.
 4. **Ownership.** Lists are looked up by ID and owner together. Failure: 404.
 
@@ -128,18 +129,21 @@ A provider without credentials is skipped. The sender address is a secret, not i
 
 **Message.** Plain text and simple HTML, in the language the host was using at draw time (English, German or Croatian). It has the giver's name, the draw name and a "See your match" button. The match's name is never readable anywhere in the email, including the preview and plain-text part, because Gmail keeps a copy in the sender's Sent folder. The subject is `Secret Santa: <draw name>`, translated, and never contains the match. From version 2 it ends with `(version N)`. If live emails already went out for an earlier version, it ends with `(version N, replaces the earlier email)`. The message body always states the version. User text is HTML-escaped and line breaks are removed from headers.
 
-**Match page.** The button opens `/match/`, where the person presses Reveal. No login or shared password.
+**Match page.** The button opens a static page where the person presses Reveal. No login or shared password.
 
-- The page is static and self-contained, and is excluded from the Worker with a negative `run_worker_first` pattern. Cloudflare serves static files free and without a request limit, so visits use no Worker, database or email quota, and the page still opens when the Worker's daily limit is used up.
+- It is its own static-only deployment. Cloudflare serves static files free and without a request limit, so visits use no Worker, database or email quota, and it still opens when the Worker's daily limit is used up.
 - The link carries the giver's name, match, draw name, version and language, encoded after `#`. Browsers do not send that part to the server. It is encoded so nobody reads it by accident, not encrypted: whoever has the link can see the match.
 - The page shows the values as plain text only, limits their length, and shows a friendly message when the link is missing or damaged. It is marked `noindex`.
 - An already sent link cannot be withdrawn. After a redraw the old link still shows the old match with its version, as an ordinary email would.
 
-**Abuse and quotas**
+**Abuse and staying reachable**
 
-- The shared password is checked before any database or email work, so strangers cannot use those quotas. Refused requests still count towards the Worker's 100,000 requests a day.
-- Repeated wrong passwords are slowed with Cloudflare's rate limiting binding. It is approximate and does not reduce the request count.
-- A deliberate flood can make the app unavailable until midnight UTC. The free plan stops instead of charging. Blocking a flood before it reaches the Worker needs a domain, so this is accepted.
+- The free plan stops instead of charging. The Worker limit is 100,000 requests a day for the whole account, reset at midnight UTC.
+- The shared password is checked before any database or email work. Repeated wrong passwords are slowed with Cloudflare's rate limiting binding, which is approximate and does not reduce the request count.
+- **Private address.** The deployed app has a random suffix in its name. The name is kept out of the public repo and out of emails, so strangers have nothing to flood. If it leaks, one command moves the app to a new address with the same data, and the old address is deleted so it stops using the quota.
+- **Clear message.** When the limit is reached, the screens still load and say when the app will be back.
+- **Rescue mode.** One command runs the app on the owner's computer against the same cloud database, so draws can be seen and emails sent while the deployed app is blocked. It must not depend on the Worker quota, which is measured before it is relied on.
+- Remaining risk: other users wait until midnight UTC. Blocking a flood before it reaches the Worker needs a domain.
 
 ## Data
 
