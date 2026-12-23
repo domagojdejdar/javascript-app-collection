@@ -6,6 +6,8 @@ import type { GeneratedList } from '@/types';
 import { formatTimestamp, formatRelativeTime } from '@/utils/validation';
 import { saveParticipants, saveGroups } from '@/utils/local-storage';
 import { showAlert, showConfirm } from '@/utils/modal';
+import { onPageChange } from '@/utils/router';
+import { createRevealTimer, REVEAL_SECONDS, type RevealTimer } from '@/utils/reveal-timer';
 
 export default () => ({
   isOpen: false,
@@ -16,8 +18,9 @@ export default () => ({
     inputName: '',
     error: '',
     isRevealing: false,
-    revealCountdown: 5,
+    revealCountdown: REVEAL_SECONDS,
   },
+  revealTimer: null as RevealTimer | null,
 
   /**
    * Get i18n store
@@ -80,6 +83,7 @@ export default () => ({
    * Close the modal
    */
   close() {
+    this.closeVerificationModal();
     this.isOpen = false;
     this.selectedList = null;
   },
@@ -88,6 +92,7 @@ export default () => ({
    * Select a list for preview
    */
   selectList(list: GeneratedList) {
+    this.closeVerificationModal();
     this.selectedList = list;
   },
 
@@ -95,6 +100,7 @@ export default () => ({
    * Deselect list
    */
   deselectList() {
+    this.closeVerificationModal();
     this.selectedList = null;
   },
 
@@ -250,6 +256,7 @@ export default () => ({
    * Close verification modal
    */
   closeVerificationModal() {
+    this.revealTimer?.stop();
     this.verificationModal.isOpen = false;
     this.verificationModal.assignment = null;
     this.verificationModal.inputName = '';
@@ -269,6 +276,7 @@ export default () => ({
    */
   verifyAndReveal() {
     if (!this.selectedList || !this.verificationModal.assignment) return;
+    if (this.verificationModal.isRevealing) return;
 
     const inputName = this.verificationModal.inputName.trim();
     const giverName = this.getParticipantName(this.selectedList, this.verificationModal.assignment.giverId);
@@ -283,18 +291,10 @@ export default () => ({
       return;
     }
 
-    // Start reveal countdown
+    // The countdown starts only now that the match is visible
     this.verificationModal.isRevealing = true;
-    this.verificationModal.revealCountdown = 5;
-
-    const countdown = setInterval(() => {
-      this.verificationModal.revealCountdown--;
-
-      if (this.verificationModal.revealCountdown <= 0) {
-        clearInterval(countdown);
-        this.closeVerificationModal();
-      }
-    }, 1000);
+    this.verificationModal.revealCountdown = REVEAL_SECONDS;
+    this.revealTimer?.start();
   },
 
   /**
@@ -341,6 +341,14 @@ export default () => ({
    * Initialize event listeners
    */
   init() {
+    this.revealTimer = createRevealTimer(
+      (secondsLeft) => {
+        this.verificationModal.revealCountdown = secondsLeft;
+      },
+      () => this.closeVerificationModal()
+    );
+    onPageChange(() => this.closeVerificationModal());
+
     // Close modal on Escape key
     document.addEventListener('keydown', (e) => {
       if (this.isOpen) {

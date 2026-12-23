@@ -4,6 +4,8 @@
  */
 
 import type { Assignment, Participant } from '@/types';
+import { onPageChange } from '@/utils/router';
+import { createRevealTimer, REVEAL_SECONDS, type RevealTimer } from '@/utils/reveal-timer';
 
 export default () => ({
   verificationModal: {
@@ -11,9 +13,22 @@ export default () => ({
     assignment: null as Assignment | null,
     inputName: '',
     error: null as string | null,
-    revealTimer: null as number | null,
     isRevealing: false,
-    revealCountdown: 5,
+    revealCountdown: REVEAL_SECONDS,
+  },
+  revealTimer: null as RevealTimer | null,
+
+  /**
+   * Set up the reveal countdown
+   */
+  init() {
+    this.revealTimer = createRevealTimer(
+      (secondsLeft) => {
+        this.verificationModal.revealCountdown = secondsLeft;
+      },
+      () => this.closeVerificationModal()
+    );
+    onPageChange(() => this.closeVerificationModal());
   },
 
   /**
@@ -97,18 +112,14 @@ export default () => ({
    * Close verification modal
    */
   closeVerificationModal() {
-    // Clear any active reveal timer
-    if (this.verificationModal.revealTimer) {
-      clearInterval(this.verificationModal.revealTimer);
-      this.verificationModal.revealTimer = null;
-    }
+    this.revealTimer?.stop();
 
     this.verificationModal.isOpen = false;
     this.verificationModal.assignment = null;
     this.verificationModal.inputName = '';
     this.verificationModal.error = null;
     this.verificationModal.isRevealing = false;
-    this.verificationModal.revealCountdown = 5;
+    this.verificationModal.revealCountdown = REVEAL_SECONDS;
   },
 
   /**
@@ -116,7 +127,7 @@ export default () => ({
    */
   verifyAndReveal() {
     const { assignment, inputName } = this.verificationModal;
-    if (!assignment) return;
+    if (!assignment || this.verificationModal.isRevealing) return;
 
     const giver = this.participants.find((p) => p.id === assignment.giverId);
     if (!giver) return;
@@ -130,20 +141,13 @@ export default () => ({
     // Clear error and start reveal
     this.verificationModal.error = null;
     this.verificationModal.isRevealing = true;
-    this.verificationModal.revealCountdown = 5;
+    this.verificationModal.revealCountdown = REVEAL_SECONDS;
 
     // Mark as revealed in store
     this.historyStore?.revealAssignment(assignment.id);
 
-    // Start countdown timer
-    this.verificationModal.revealTimer = window.setInterval(() => {
-      this.verificationModal.revealCountdown--;
-
-      if (this.verificationModal.revealCountdown <= 0) {
-        // Time's up - close modal
-        this.closeVerificationModal();
-      }
-    }, 1000);
+    // The countdown starts only now that the match is visible
+    this.revealTimer?.start();
   },
 
   /**
