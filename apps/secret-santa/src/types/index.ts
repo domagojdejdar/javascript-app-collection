@@ -51,6 +51,10 @@ export interface Assignment {
 export interface GeneratedList {
   /** Unique identifier for this generated list */
   id: string;
+  /** Name of the draw. Missing on draws made before names existed. */
+  name?: string;
+  /** 1 for the first draw under this name, then 1 more for each redraw */
+  version?: number;
   /** Timestamp when the list was generated */
   timestamp: number;
   /** Array of all assignments in this list */
@@ -158,6 +162,7 @@ export enum StorageKeys {
   HISTORY = 'secret-santa-history',
   CURRENT_LIST = 'secret-santa-current-list',
   CONFIG = 'secret-santa-config',
+  DRAW_META = 'secret-santa-draw-meta',
 }
 
 /**
