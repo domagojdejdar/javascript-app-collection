@@ -171,6 +171,7 @@ describe('shared password', () => {
       user: null,
       csrf: null,
       emailMode: null,
+      rescue: false,
     });
   });
 });

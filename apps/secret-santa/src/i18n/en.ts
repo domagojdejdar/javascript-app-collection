@@ -353,6 +353,7 @@ export default {
     changeEmail: 'Use another address or send a new code',
     signOut: 'Sign out',
     tryAgain: 'Try again',
+    rescue: 'Rescue mode: this is the real data.',
     listsNext: 'You are signed in. Saved lists and draws are coming next.',
     mode: {
       log: 'Emails are only logged',

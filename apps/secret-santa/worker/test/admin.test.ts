@@ -155,4 +155,16 @@ describe('managing users', () => {
     await set('log');
     expect(await mode()).toBe('log');
   });
+
+  it('says when it is running in rescue mode, but only to signed-in users', async () => {
+    const rescue = async (cookies: string[], env = {}) =>
+      (
+        (await (await call('/api/status', { cookies, env })).json()) as {
+          rescue: boolean;
+        }
+      ).rescue;
+    expect(await rescue(ana.cookies)).toBe(false);
+    expect(await rescue(ana.cookies, { RESCUE: 'yes' })).toBe(true);
+    expect(await rescue([], { RESCUE: 'yes' })).toBe(false);
+  });
 });

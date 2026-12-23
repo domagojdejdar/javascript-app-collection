@@ -15,6 +15,7 @@ async function status(request: Request, env: Env): Promise<Response> {
     user: session && publicUser(session.user),
     csrf: session?.csrf ?? null,
     emailMode: session && (await readEmailMode(env)),
+    rescue: session !== null && env.RESCUE === 'yes',
   });
 }
 

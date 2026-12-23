@@ -2,6 +2,8 @@ export interface Env {
   DB: D1Database;
   PASSWORD_LIMITER: RateLimit;
   ENVIRONMENT: 'local' | 'deployed';
+  /** Set only by rescue mode: local, but with the deployed database */
+  RESCUE?: string;
   // Secrets
   SHARED_PASSWORD: string;
   APP_SECRET: string;

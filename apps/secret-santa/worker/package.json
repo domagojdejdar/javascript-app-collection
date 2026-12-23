@@ -8,9 +8,14 @@
     "node": ">=22.19.0"
   },
   "scripts": {
-    "dev": "wrangler d1 migrations apply DB --local && wrangler dev",
-    "test": "mkdir -p ../dist-full && vitest",
-    "typecheck": "tsc --noEmit"
+    "dev": "wrangler d1 migrations apply DB --local && wrangler dev --ip 127.0.0.1",
+    "test": "mkdir -p ../dist-full && node --test scripts/*.test.mjs && vitest",
+    "typecheck": "tsc --noEmit",
+    "setup": "node scripts/run.mjs setup",
+    "deploy": "node scripts/run.mjs deploy",
+    "secrets": "node scripts/run.mjs secrets",
+    "move-address": "node scripts/run.mjs move-address",
+    "rescue": "node scripts/run.mjs rescue"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.13.2",

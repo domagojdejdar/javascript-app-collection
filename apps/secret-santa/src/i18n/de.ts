@@ -353,6 +353,7 @@ export default {
     changeEmail: 'Andere Adresse oder neuer Code',
     signOut: 'Abmelden',
     tryAgain: 'Erneut versuchen',
+    rescue: 'Rettungsmodus: Das sind die echten Daten.',
     listsNext: 'Sie sind angemeldet. Gespeicherte Listen und Auslosungen folgen als Nächstes.',
     mode: {
       log: 'E-Mails werden nur protokolliert',

@@ -353,6 +353,7 @@ export default {
     changeEmail: 'Druga adresa ili novi kod',
     signOut: 'Odjava',
     tryAgain: 'Pokušaj ponovno',
+    rescue: 'Način za spašavanje: ovo su stvarni podaci.',
     listsNext: 'Prijavljeni ste. Spremljeni popisi i izvlačenja stižu uskoro.',
     mode: {
       log: 'E-poruke se samo bilježe',

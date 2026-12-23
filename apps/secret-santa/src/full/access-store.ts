@@ -19,6 +19,8 @@ interface Status {
   user: { email: string; isAdmin: boolean } | null;
   csrf: string | null;
   emailMode: EmailMode | null;
+  /** Running on this computer, but with the real data */
+  rescue?: boolean;
 }
 
 /** The daily limit starts again at midnight UTC */
@@ -56,6 +58,7 @@ export default () => ({
   step: 'loading' as AccessStep,
   user: null as Status['user'],
   emailMode: null as EmailMode | null,
+  rescue: false,
   busy: false,
   error: null as string | null,
 
@@ -73,6 +76,7 @@ export default () => ({
       setCsrf(status.csrf);
       this.user = status.user;
       this.emailMode = status.emailMode;
+      this.rescue = status.rescue ?? false;
       this.error = null;
       if (!status.gate) this.step = 'password';
       else this.step = status.user ? 'ready' : 'email';

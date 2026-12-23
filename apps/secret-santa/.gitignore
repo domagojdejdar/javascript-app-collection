@@ -42,4 +42,5 @@ dist-full
 .wrangler
 worker/deploy.local.json
 worker/wrangler.deploy.jsonc
+worker/wrangler.rescue.jsonc
 *.export.sql

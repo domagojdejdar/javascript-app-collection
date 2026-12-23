@@ -2,6 +2,8 @@
 
 A modern Secret Santa enrollment and assignment application built with **AlpineJS**, **TypeScript**, and **Tailwind CSS**.
 
+There is also a **full version** with sign-in and, later, online lists and emails. It runs on Cloudflare's free plan: see [CLOUDFLARE_SETUP.md](CLOUDFLARE_SETUP.md).
+
 ## ✨ Features
 
 - 🏷️ **Named Draws** - Name each draw, and every redraw gets a new version number
