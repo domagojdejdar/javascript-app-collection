@@ -54,11 +54,15 @@ async function sendCode(
 
   const user = await findUser(env, email);
   if (!user) return;
-  if (!(await takeLimit(env.DB, `code:${user.id}`, 3, 15 * MINUTE, now)))
-    return;
-  if (!(await takeLimit(env.DB, 'codes', 50, DAY, now))) {
-    console.error('Sign-in code not sent: daily limit reached');
-    return;
+  // Printed instead of sent on the own computer, so there is no limit to keep.
+  // This also keeps rescue mode usable when the online limits are used up.
+  if (!isLocal(env)) {
+    const perUser = `code:${user.id}`;
+    if (!(await takeLimit(env.DB, perUser, 3, 15 * MINUTE, now))) return;
+    if (!(await takeLimit(env.DB, 'codes', 50, DAY, now))) {
+      console.error('Sign-in code not sent: daily limit reached');
+      return;
+    }
   }
 
   const code = randomCode();
@@ -134,14 +138,13 @@ async function useCode(
   )
     .bind(userId, now, MAX_ATTEMPTS)
     .first<string>('id');
-  if (!counted) return false;
 
   const used = await env.DB.prepare(
     `UPDATE login_codes SET used_at = ?
      WHERE id = ? AND used_at IS NULL AND code_hash = ?
      RETURNING id`
   )
-    .bind(now, counted, await hashCode(env, userId, code))
+    .bind(now, counted ?? '', await hashCode(env, userId, code))
     .first<string>('id');
   return used !== null;
 }
@@ -161,13 +164,23 @@ export async function signIn(request: Request, env: Env): Promise<Response> {
   const body = await readBody(request);
   if (!body) return fail(400, 'bad_request');
 
+  const allowed = await takeLimit(
+    env.DB,
+    `sign-in:${clientIp(request)}`,
+    30,
+    HOUR,
+    Date.now()
+  );
+  if (!allowed) return fail(429, 'too_many_attempts');
+
   const email = cleanEmail(body.email);
   const code = typeof body.code === 'string' ? body.code.trim() : '';
-  const user =
-    email && /^\d{6}$/.test(code) ? await findUser(env, email) : null;
-  if (!user || !(await useCode(env, user.id, code))) {
-    return fail(401, 'wrong_code');
-  }
+  if (!email || !/^\d{6}$/.test(code)) return fail(401, 'wrong_code');
+
+  // The same work for strangers, so the timing does not reveal who is a user
+  const user = await findUser(env, email);
+  const isRight = await useCode(env, user?.id ?? 'nobody', code);
+  if (!user || !isRight) return fail(401, 'wrong_code');
 
   await removeExpired(env);
   const { csrf, cookie } = await startSession(request, env, user.id);

@@ -8,11 +8,14 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  accountFrom,
   checkLocal,
+  databaseFrom,
   deployConfig,
   newName,
   parseBase,
   rescueConfig,
+  startMove,
 } from './config.mjs';
 
 const folder = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -47,13 +50,14 @@ function run(command, args, options = {}) {
 }
 const wrangler = (args, options) => run('npx', ['wrangler', ...args], options);
 
-function databaseId() {
-  const { status, stdout } = wrangler(['d1', 'info', DATABASE, '--json'], {
-    stdio: ['inherit', 'pipe', 'pipe'],
+/** Reads an answer from Wrangler. Its own error is shown if it fails. */
+function ask(args, env = process.env) {
+  const { stdout } = wrangler([...args, '--json'], {
+    stdio: ['inherit', 'pipe', 'inherit'],
     encoding: 'utf8',
-    mayFail: true,
+    env,
   });
-  return status === 0 ? JSON.parse(stdout).uuid : null;
+  return JSON.parse(stdout);
 }
 
 function writeDeployConfig() {
@@ -71,7 +75,8 @@ function deploy() {
 
 function secrets() {
   writeDeployConfig();
-  // Nobody needs to know this one. Changing it signs everyone's browser out.
+  // Nobody needs to know this one. Changing it asks everyone for the shared
+  // password again and cancels codes that were not used yet.
   wrangler(['secret', 'put', 'APP_SECRET', '-c', DEPLOY], {
     input: randomBytes(32).toString('hex'),
     stdio: ['pipe', 'inherit', 'inherit'],
@@ -89,26 +94,39 @@ const commands = {
       console.log('Already set up. Nothing was changed.');
       return;
     }
-    if (!databaseId()) {
-      wrangler(['d1', 'create', DATABASE, '--update-config=false']);
-    }
-    const local = checkLocal({ name: newName(), databaseId: databaseId() });
-    writePrivate(LOCAL, local);
-    console.log(
-      '\nDone. The private name and database ID are in deploy.local.json.'
+    const accountId = accountFrom(
+      ask(['whoami']).accounts ?? [],
+      process.env.CLOUDFLARE_ACCOUNT_ID
     );
+    const env = { ...process.env, CLOUDFLARE_ACCOUNT_ID: accountId };
+    // The list, because "d1 info" would read the local entry in wrangler.jsonc
+    const findDatabase = () => databaseFrom(ask(['d1', 'list'], env), DATABASE);
+    if (!findDatabase()) {
+      wrangler(['d1', 'create', DATABASE, '--update-config=false'], { env });
+    }
+    writePrivate(
+      LOCAL,
+      checkLocal({ name: newName(), databaseId: findDatabase(), accountId })
+    );
+    console.log('\nDone. The private details are in deploy.local.json.');
   },
 
   deploy,
   secrets,
 
   'move-address'() {
-    const old = checkLocal(readJson(LOCAL));
-    writePrivate(LOCAL, { ...old, name: newName() });
+    const local = startMove(checkLocal(readJson(LOCAL)));
+    // Saved and shown first, so the old address is not lost if this stops
+    writePrivate(LOCAL, local);
+    const howToDelete = local.oldNames
+      .map((name) => `  npx wrangler delete --name ${name} -c ${DEPLOY}`)
+      .join('\n');
+    console.log(`Old addresses, to delete after the move:\n${howToDelete}\n`);
     deploy();
     secrets();
+    writePrivate(LOCAL, { ...local, moving: false });
     console.log(
-      `\nThe app has moved. Check that the new address works, then delete the old one:\n  npx wrangler delete --name ${old.name}`
+      `\nThe app has moved. Check that the new address works, then delete the old one:\n${howToDelete}`
     );
   },
 

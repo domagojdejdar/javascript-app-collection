@@ -47,6 +47,18 @@ Type each value only when Wrangler asks for it. The command itself contains the 
 2. Enter the 6-digit code from the email. Look in spam the first time.
 3. Under **Who has access**, add the people who will run draws. Then send them the address and the shared password. People who only take part in a draw need no access.
 
+**No code arrived?** Run this, ask for a new code, and look for a line starting with `Sign-in code not sent`:
+
+```bash
+npx wrangler tail -c wrangler.deploy.jsonc
+```
+
+| You see | What to do |
+|---|---|
+| `AUTH 535` | The Gmail address or app password is wrong. Enter both again as shown under "If a secret leaks". |
+| `daily limit reached` | 50 codes were sent today. Wait until midnight UTC, or use rescue mode. |
+| Nothing | The address has no access, or asked for 3 codes in the last 15 minutes. |
+
 Emails start as **Only log**, so nothing is sent to participants until you switch to **Really send**.
 
 ## Later updates
@@ -65,7 +77,7 @@ The app's name ends in random characters, so strangers cannot find it and use up
 - do not post the address publicly.
 - keep a copy of `deploy.local.json` in your password manager. Without it, `npm run setup` finds the same database but makes a new address.
 
-**If the address leaks,** run `npm run move-address`. It moves the app to a new address with the same data and asks for the secrets again. Everyone has to sign in again. Then delete the old address with the command it prints, so visits to it stop using your limit.
+**If the address leaks,** run `npm run move-address`. It moves the app to a new address with the same data and asks for the secrets again. Everyone has to sign in again. Then delete the old address with the command it prints, so visits to it stop using your limit. If the move stops partway, run the same command again and it continues. Old names stay listed in `deploy.local.json`.
 
 ## When the daily limit is reached
 
@@ -78,7 +90,7 @@ Rescue mode runs the app on your computer with the real online data, so you can 
 Prepare this once:
 
 1. Copy `.dev.vars.example` to `.dev.vars`.
-2. Fill in all five values. `ADMIN_EMAIL` must be your real admin address. The password and `APP_SECRET` can be anything, because they only apply on your computer.
+2. Fill in all five values. `ADMIN_EMAIL` must be your real admin address. The shared password and `APP_SECRET` only apply on your computer and can differ from the online ones, but choose a real password: it protects the real data.
 
 When you need it:
 
@@ -106,6 +118,8 @@ Open `http://127.0.0.1:8787`. Sign-in codes appear in the terminal.
 |---|---|
 | Gmail app password | Delete it at `myaccount.google.com/apppasswords`, create a new one, then run `npx wrangler secret put GMAIL_APP_PASSWORD -c wrangler.deploy.jsonc` |
 | Shared password | `npx wrangler secret put SHARED_PASSWORD -c wrangler.deploy.jsonc`. Everyone must enter the new one. |
+| Gmail address | `npx wrangler secret put GMAIL_USER -c wrangler.deploy.jsonc` |
+| `APP_SECRET` | Make a new one with `openssl rand -hex 32` and enter it with `npx wrangler secret put APP_SECRET -c wrangler.deploy.jsonc`. Then sign everyone out: `npx wrangler d1 execute DB --remote -c wrangler.deploy.jsonc --command "DELETE FROM sessions"` |
 | Someone's email account | Remove their access in the app. They are signed out at once. |
 
 If a value was ever entered as a secret's **name**, treat it as leaked, because names are visible in Cloudflare.
@@ -115,6 +129,6 @@ If a value was ever entered as a secret's **name**, treat it as leaked, because 
 This deletes all lists and cannot be undone. `<name>` is in `deploy.local.json`.
 
 ```bash
-npx wrangler delete --name <name>
-npx wrangler d1 delete secret-santa
+npx wrangler delete --name <name> -c wrangler.deploy.jsonc
+npx wrangler d1 delete secret-santa -c wrangler.deploy.jsonc
 ```

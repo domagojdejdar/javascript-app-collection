@@ -87,6 +87,20 @@ describe('shared password', () => {
     }
   );
 
+  it.each([
+    ['ADMIN_EMAIL', ''],
+    ['ADMIN_EMAIL', 'not-an-address'],
+    ['GMAIL_USER', undefined],
+    ['GMAIL_APP_PASSWORD', ' '],
+  ])('says so if %s is %j when deployed', async (name, value) => {
+    const env = { ENVIRONMENT: 'deployed', [name]: value } as Partial<Env>;
+    const response = await call('/api/status', { env });
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ error: 'not_configured' });
+    const local = { ...env, ENVIRONMENT: 'local' } as Partial<Env>;
+    expect((await call('/api/status', { env: local })).status).toBe(200);
+  });
+
   it('does not touch the database without the password', async () => {
     const DB = new Proxy({} as D1Database, {
       get() {

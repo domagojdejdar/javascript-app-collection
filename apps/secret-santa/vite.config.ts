@@ -59,7 +59,8 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 3000,
       proxy: isFull ? { '/api': 'http://127.0.0.1:8787' } : undefined,
-      host: true,
+      // The full version can show real data, so only this computer may open it
+      host: isFull ? '127.0.0.1' : true,
       hmr: env.ALLOWED_HOSTS?.split(',')[1]
         ? { host: env.ALLOWED_HOSTS.split(',')[1] }
         : true,

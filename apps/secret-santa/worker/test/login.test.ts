@@ -293,6 +293,37 @@ describe('signing in', () => {
     await signIn('ana@example.com', lastCode());
     expect(await count('sessions')).toBe(1);
     expect(await count('login_codes')).toBeLessThanOrEqual(1);
-    expect(await count('rate_limits')).toBeLessThanOrEqual(3);
+    // One row for each of the four limits, none from the first sign-in
+    expect(await count('rate_limits')).toBe(4);
+  });
+
+  it('allows 30 sign-in attempts per connection in an hour', async () => {
+    for (let i = 0; i < 30; i++) {
+      expect((await signIn(`person${i}@example.com`, '123456')).status).toBe(
+        401
+      );
+    }
+    expect((await signIn('ana@example.com', '123456')).status).toBe(429);
+  });
+
+  it('does the same database work for strangers and users', async () => {
+    const queries = async (email: string) => {
+      const prepare = vi.spyOn(env.DB, 'prepare');
+      await signIn(email, '123456');
+      const sql = prepare.mock.calls.map(([query]) => query);
+      prepare.mockRestore();
+      return sql;
+    };
+    await askCode('ana@example.com');
+    const forUser = await queries('ana@example.com');
+    expect(forUser.length).toBeGreaterThan(2);
+    expect(await queries('stranger@example.com')).toEqual(forUser);
+  });
+
+  it('is not held back by the email limits on the own computer', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    gate = await passGate();
+    for (let i = 0; i < 5; i++) await askCode('ana@example.com', { env: {} });
+    expect(log).toHaveBeenCalledTimes(5);
   });
 });

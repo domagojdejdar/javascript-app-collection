@@ -109,6 +109,17 @@ describe('getting into the full version', () => {
     expect(access().busy).toBe(false);
   });
 
+  it('can continue with a code that was already sent', async () => {
+    await access().refresh();
+    access().haveCode();
+    expect(access().step).toBe('email');
+    expect(access().error).toBe('Please check what you entered.');
+    access().email = 'ana@example.com';
+    access().haveCode();
+    expect(access()).toMatchObject({ step: 'code', error: null });
+    expect(calls().map((c) => c.call)).not.toContain('POST /api/login/code');
+  });
+
   it('explains the daily limit, with the time it ends', async () => {
     answers['GET /api/status'] = 'limit';
     await access().refresh();

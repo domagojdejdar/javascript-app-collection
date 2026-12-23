@@ -347,6 +347,7 @@ export default {
     emailLabel: 'Vaša adresa e-pošte',
     emailHint: 'Ako imate pristup, poslat ćemo vam kod za prijavu.',
     sendCode: 'Pošalji kod',
+    haveCode: 'Već imam kod',
     codeLabel: 'Kod za prijavu',
     codeHint: 'Ako {email} ima pristup, šesteroznamenkasti kod je na putu. Vrijedi 10 minuta.',
     signIn: 'Prijava',

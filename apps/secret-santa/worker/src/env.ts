@@ -1,3 +1,5 @@
+import { cleanEmail } from './users';
+
 export interface Env {
   DB: D1Database;
   PASSWORD_LIMITER: RateLimit;
@@ -17,8 +19,12 @@ export function isLocal(env: Env): boolean {
   return env.ENVIRONMENT === 'local';
 }
 
+/** Signing in needs all of them, except on the own computer */
 export function isConfigured(env: Env): boolean {
-  return [env.SHARED_PASSWORD, env.APP_SECRET].every((secret) =>
-    Boolean(secret?.trim())
+  const needed = [env.SHARED_PASSWORD, env.APP_SECRET];
+  if (!isLocal(env)) needed.push(env.GMAIL_USER, env.GMAIL_APP_PASSWORD);
+  return (
+    needed.every((secret) => Boolean(secret?.trim())) &&
+    (isLocal(env) || cleanEmail(env.ADMIN_EMAIL) !== null)
   );
 }

@@ -347,6 +347,7 @@ export default {
     emailLabel: 'Ihre E-Mail-Adresse',
     emailHint: 'Wenn Sie Zugang haben, senden wir Ihnen einen Anmeldecode.',
     sendCode: 'Code senden',
+    haveCode: 'Ich habe bereits einen Code',
     codeLabel: 'Anmeldecode',
     codeHint: 'Wenn {email} Zugang hat, ist ein 6-stelliger Code unterwegs. Er gilt 10 Minuten.',
     signIn: 'Anmelden',

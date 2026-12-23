@@ -347,6 +347,7 @@ export default {
     emailLabel: 'Your email address',
     emailHint: 'If you have access, we will email you a sign-in code.',
     sendCode: 'Send code',
+    haveCode: 'I already have a code',
     codeLabel: 'Sign-in code',
     codeHint: 'If {email} has access, a 6-digit code is on its way. It works for 10 minutes.',
     signIn: 'Sign in',

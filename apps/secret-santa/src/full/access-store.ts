@@ -139,6 +139,13 @@ export default () => ({
     });
   },
 
+  /** For a page that was reloaded while reading the email */
+  haveCode(): void {
+    const isComplete = /^[^\s@]+@[^\s@]+$/.test(this.email.trim());
+    this.error = isComplete ? null : messageFor('bad_request');
+    if (isComplete) this.step = 'code';
+  },
+
   submitCode(): Promise<void> {
     return this.submit(async () => {
       await api('POST', '/api/login', {

@@ -43,4 +43,6 @@ dist-full
 worker/deploy.local.json
 worker/wrangler.deploy.jsonc
 worker/wrangler.rescue.jsonc
-*.export.sql
+# Exported databases hold addresses
+*.sql
+!worker/migrations/*.sql

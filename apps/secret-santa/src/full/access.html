@@ -32,7 +32,8 @@
         <label for="access-email" class="block font-medium text-gray-800 mb-2" x-text="$t('access.emailLabel')"></label>
         <input id="access-email" type="email" x-model="$store.access.email" x-init="$nextTick(() => $el.focus())" class="input mb-2" autocomplete="email" maxlength="254" required aria-describedby="access-email-hint access-error" />
         <p id="access-email-hint" class="text-sm text-gray-600 mb-4" x-text="$t('access.emailHint')"></p>
-        <button :disabled="$store.access.busy" class="btn btn-primary w-full disabled:opacity-50" x-text="$t('access.sendCode')"></button>
+        <button :disabled="$store.access.busy" class="btn btn-primary w-full mb-3 disabled:opacity-50" x-text="$t('access.sendCode')"></button>
+        <button type="button" @click="$store.access.haveCode()" class="btn btn-outline w-full" x-text="$t('access.haveCode')"></button>
       </form>
     </template>
 
