@@ -3,7 +3,7 @@
  */
 
 import type { GeneratedList } from '@/types';
-import { formatTimestamp, formatRelativeTime } from '@/utils/validation';
+import { formatTimestamp, formatRelativeTime, sameName } from '@/utils/validation';
 import { saveParticipants, saveGroups } from '@/utils/local-storage';
 import { showAlert, showConfirm } from '@/utils/modal';
 import { onPageChange } from '@/utils/router';
@@ -286,7 +286,7 @@ export default () => ({
       return;
     }
 
-    if (inputName.toLowerCase() !== giverName.toLowerCase()) {
+    if (!sameName(inputName, giverName)) {
       this.verificationModal.error = this.i18nStore?.t('viewer.nameError') || 'Name does not match. Please try again.';
       return;
     }

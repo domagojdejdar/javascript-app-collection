@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   generateId,
   validateParticipantName,
+  validateDrawName,
+  sameName,
   validateGroupName,
   validateGroupConfiguration,
   validateMinimumParticipants,
@@ -75,6 +77,53 @@ describe('validation utilities', () => {
       const result2 = validateParticipantName('Mary-Jane', existingParticipants);
       expect(result1.isValid).toBe(true);
       expect(result2.isValid).toBe(true);
+    });
+  });
+
+  describe('international names', () => {
+    it.each([
+      'Željko',
+      'Đurđa',
+      'Jürgen',
+      'Zoë',
+      'Z\u030Celjko',
+      "O'Brien",
+      'Ana-Marija 2',
+    ])('accepts %s', (name) => {
+      expect(validateParticipantName(name, []).isValid).toBe(true);
+    });
+
+    it.each(['<b>Ana</b>', 'ana@x.hr', 'Ana\nBcc'])('rejects %j', (name) => {
+      expect(validateParticipantName(name, []).isValid).toBe(false);
+    });
+
+    it('treats composed and decomposed letters as the same name', () => {
+      expect(sameName('Željko', 'z\u030Celjko ')).toBe(true);
+      expect(
+        validateParticipantName('Z\u030Celjko', [createParticipant('Željko')])
+          .isValid
+      ).toBe(false);
+      expect(validateVerificationName('z\u030Celjko', 'Željko').isValid).toBe(
+        true
+      );
+    });
+
+    it('stores names in composed form', () => {
+      expect(createParticipant(' Z\u030Celjko ').name).toBe('Željko');
+    });
+  });
+
+  describe('validateDrawName', () => {
+    it.each([
+      ['A', false],
+      [' ', false],
+      ['AB', true],
+      ['x'.repeat(60), true],
+      ['x'.repeat(61), false],
+      ['Ana\nBcc', false],
+      ['Božić 2026 🎄', true],
+    ])('%j -> %s', (name, valid) => {
+      expect(validateDrawName(name).isValid).toBe(valid);
     });
   });
 

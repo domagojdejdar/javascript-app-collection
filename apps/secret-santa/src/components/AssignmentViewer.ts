@@ -5,6 +5,7 @@
 
 import type { Assignment, Participant } from '@/types';
 import { onPageChange } from '@/utils/router';
+import { sameName } from '@/utils/validation';
 import { createRevealTimer, REVEAL_SECONDS, type RevealTimer } from '@/utils/reveal-timer';
 
 export default () => ({
@@ -133,7 +134,7 @@ export default () => ({
     if (!giver) return;
 
     // Validate name (case-insensitive)
-    if (inputName.trim().toLowerCase() !== giver.name.toLowerCase()) {
+    if (!sameName(inputName, giver.name)) {
       this.verificationModal.error = 'Name does not match. Please try again.';
       return;
     }

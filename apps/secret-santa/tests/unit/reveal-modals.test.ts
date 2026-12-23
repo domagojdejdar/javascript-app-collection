@@ -97,6 +97,16 @@ describe.each([
     expect(modal().revealCountdown).toBe(4);
   });
 
+  it('accepts an accented name typed as separate characters', () => {
+    component.closeVerificationModal();
+    list.participants[0].name = 'Željko';
+    open(first);
+    modal().inputName = 'z\u030Celjko';
+    component.verifyAndReveal();
+    list.participants[0].name = 'Ana';
+    expect(modal().isRevealing).toBe(true);
+  });
+
   it('hides the match when the page changes', () => {
     open(first);
     reveal();

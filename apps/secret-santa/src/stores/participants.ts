@@ -12,6 +12,7 @@ import {
   validateParticipantName,
   createParticipant,
   getParticipantById,
+  sameName,
 } from '@/utils/validation';
 
 export interface ParticipantsStore {
@@ -119,9 +120,7 @@ export default (): ParticipantsStore => ({
    * @param name - Name to check
    */
   exists(name: string): boolean {
-    return this.participants.some(
-      (p) => p.name.toLowerCase() === name.trim().toLowerCase()
-    );
+    return this.participants.some((p) => sameName(p.name, name));
   },
 
   /**

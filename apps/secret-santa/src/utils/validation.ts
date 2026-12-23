@@ -12,6 +12,43 @@ export function generateId(): string {
 }
 
 /**
+ * Trims a name and stores accents in one consistent form, so that
+ * "Ž" typed as one character or as "Z" plus an accent is the same name
+ */
+export function normalizeName(value: string): string {
+  return value.trim().normalize('NFC');
+}
+
+/**
+ * Compares two names, ignoring case, outer spaces and accent encoding
+ */
+export function sameName(a: string, b: string): boolean {
+  return normalizeName(a).toLowerCase() === normalizeName(b).toLowerCase();
+}
+
+/**
+ * Validates the name of a draw
+ */
+export function validateDrawName(name: string): ValidationResult {
+  const normalized = normalizeName(name);
+
+  if (
+    normalized.length < 2 ||
+    normalized.length > 60 ||
+    /\p{Cc}/u.test(normalized)
+  ) {
+    return {
+      isValid: false,
+      errorMessage: 'Name the draw first (2 to 60 characters).',
+    };
+  }
+
+  return {
+    isValid: true,
+  };
+}
+
+/**
  * Validates a participant name
  */
 export function validateParticipantName(
@@ -19,7 +56,7 @@ export function validateParticipantName(
   existingParticipants: Participant[] = []
 ): ValidationResult {
   // Trim whitespace
-  const trimmedName = name.trim();
+  const trimmedName = normalizeName(name);
 
   // Check if empty
   if (trimmedName.length === 0) {
@@ -45,8 +82,8 @@ export function validateParticipantName(
     };
   }
 
-  // Check for special characters (allow letters, numbers, spaces, hyphens, apostrophes)
-  const validNamePattern = /^[a-zA-Z0-9\s\-']+$/;
+  // Check for special characters (allow letters in any language, numbers, spaces, hyphens, apostrophes)
+  const validNamePattern = /^[\p{L}\p{M}0-9 \-']+$/u;
   if (!validNamePattern.test(trimmedName)) {
     return {
       isValid: false,
@@ -55,8 +92,8 @@ export function validateParticipantName(
   }
 
   // Check for duplicates (case-insensitive)
-  const isDuplicate = existingParticipants.some(
-    (p) => p.name.toLowerCase() === trimmedName.toLowerCase()
+  const isDuplicate = existingParticipants.some((p) =>
+    sameName(p.name, trimmedName)
   );
 
   if (isDuplicate) {
@@ -79,7 +116,7 @@ export function validateGroupName(
   existingGroups: Group[] = []
 ): ValidationResult {
   // Trim whitespace
-  const trimmedName = name.trim();
+  const trimmedName = normalizeName(name);
 
   // Check if empty
   if (trimmedName.length === 0) {
@@ -106,9 +143,7 @@ export function validateGroupName(
   }
 
   // Check for duplicates (case-insensitive)
-  const isDuplicate = existingGroups.some(
-    (g) => g.name.toLowerCase() === trimmedName.toLowerCase()
-  );
+  const isDuplicate = existingGroups.some((g) => sameName(g.name, trimmedName));
 
   if (isDuplicate) {
     return {
@@ -202,10 +237,7 @@ export function validateVerificationName(
   inputName: string,
   expectedName: string
 ): ValidationResult {
-  const trimmedInput = inputName.trim();
-  const trimmedExpected = expectedName.trim();
-
-  if (trimmedInput.length === 0) {
+  if (inputName.trim().length === 0) {
     return {
       isValid: false,
       errorMessage: 'Please enter your name',
@@ -213,7 +245,7 @@ export function validateVerificationName(
   }
 
   // Case-insensitive comparison
-  if (trimmedInput.toLowerCase() !== trimmedExpected.toLowerCase()) {
+  if (!sameName(inputName, expectedName)) {
     return {
       isValid: false,
       errorMessage: 'Name does not match. Please try again.',
@@ -297,7 +329,7 @@ export function isLocalStorageAvailable(): boolean {
 export function createParticipant(name: string): Participant {
   return {
     id: generateId(),
-    name: name.trim(),
+    name: normalizeName(name),
     createdAt: Date.now(),
   };
 }
@@ -308,7 +340,7 @@ export function createParticipant(name: string): Participant {
 export function createGroup(name: string): Group {
   return {
     id: generateId(),
-    name: name.trim(),
+    name: normalizeName(name),
     participantIds: [],
     createdAt: Date.now(),
   };
