@@ -1,0 +1,32 @@
+export const texts = {
+  en: {
+    version: 'Version',
+    hello: (name: string) => `Hi ${name}!`,
+    careful: 'Make sure nobody else can see your screen.',
+    reveal: 'Reveal my match',
+    result: 'You are buying a gift for',
+    secret: 'Keep it a secret!',
+    damaged: 'This link is incomplete',
+    help: 'Open it again from the button in your email, or ask the person who organised the draw.',
+  },
+  de: {
+    version: 'Version',
+    hello: (name: string) => `Hallo ${name}!`,
+    careful: 'Achten Sie darauf, dass niemand auf Ihren Bildschirm schaut.',
+    reveal: 'Namen aufdecken',
+    result: 'Sie besorgen ein Geschenk für',
+    secret: 'Bitte nicht verraten!',
+    damaged: 'Dieser Link ist unvollständig',
+    help: 'Öffnen Sie ihn noch einmal über die Schaltfläche in Ihrer E-Mail oder fragen Sie die Person, die die Auslosung organisiert hat.',
+  },
+  hr: {
+    version: 'Verzija',
+    hello: (name: string) => `Bok, ${name}!`,
+    careful: 'Provjerite da nitko drugi ne vidi vaš zaslon.',
+    reveal: 'Otkrij',
+    result: 'Kupujete poklon za osobu',
+    secret: 'Neka ostane tajna!',
+    damaged: 'Ova je poveznica nepotpuna',
+    help: 'Otvorite je ponovno pomoću gumba u e-poruci ili se obratite osobi koja je organizirala izvlačenje.',
+  },
+};

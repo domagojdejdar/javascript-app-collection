@@ -8,6 +8,8 @@
     "dev:full": "VITE_TARGET=full vite",
     "build": "tsc && vite build",
     "build:full": "tsc && VITE_TARGET=full vite build",
+    "dev:match": "vite --config vite.match.config.ts",
+    "build:match": "tsc && vite build --config vite.match.config.ts",
     "preview": "vite preview",
     "test": "vitest",
     "test:ui": "vitest --ui",

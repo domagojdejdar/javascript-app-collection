@@ -38,6 +38,7 @@ coverage
 
 # Full version: local builds, secrets and the private deployment details
 dist-full
+dist-match
 .dev.vars
 .wrangler
 worker/deploy.local.json

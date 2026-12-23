@@ -1,0 +1,51 @@
+/**
+ * The part of a "See your match" link after #. It is encoded so that nobody
+ * reads the match by accident. It is not encrypted.
+ */
+export interface MatchLink {
+  giver: string;
+  receiver: string;
+  draw: string;
+  version: number;
+  language: 'en' | 'de' | 'hr';
+}
+
+const MAX_LENGTH = 2000;
+
+export function encodeMatch(match: MatchLink): string {
+  const { giver, receiver, draw, version, language } = match;
+  const bytes = new TextEncoder().encode(
+    JSON.stringify([giver, receiver, draw, version, language])
+  );
+  return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+}
+
+const isText = (value: unknown, max: number): value is string =>
+  typeof value === 'string' && value.trim() !== '' && value.length <= max;
+
+/** Null if the link is damaged in any way */
+export function decodeMatch(text: string): MatchLink | null {
+  if (text.length > MAX_LENGTH) return null;
+  try {
+    const binary = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
+    const bytes = Uint8Array.from(binary, (letter) => letter.charCodeAt(0));
+    const parts: unknown = JSON.parse(
+      new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+    );
+    if (!Array.isArray(parts)) return null;
+    const [giver, receiver, draw, version, language] = parts;
+    const isValid =
+      isText(giver, 50) &&
+      isText(receiver, 50) &&
+      isText(draw, 60) &&
+      Number.isSafeInteger(version) &&
+      version >= 1 &&
+      ['en', 'de', 'hr'].includes(language);
+    return isValid ? { giver, receiver, draw, version, language } : null;
+  } catch {
+    return null;
+  }
+}
