@@ -75,6 +75,12 @@ Alpine.magic('t', () => {
   if (modal) modal.confirm(message, onConfirm, onCancel);
 };
 
+// Left out of the free build
+if (import.meta.env.VITE_TARGET === 'full') {
+  const { startFullVersion } = await import('@/full');
+  startFullVersion(Alpine);
+}
+
 // Reset to home page on page load/refresh
 resetToHome();
 

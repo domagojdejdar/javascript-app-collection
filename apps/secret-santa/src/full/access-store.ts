@@ -1,0 +1,161 @@
+/**
+ * Alpine.js store for getting into the full version:
+ * shared password, then email address, then the code sent to it
+ */
+import { getCurrentLanguage, t } from '@/i18n';
+import { ApiError, api, setCsrf } from './client';
+
+export type AccessStep =
+  | 'loading'
+  | 'password'
+  | 'email'
+  | 'code'
+  | 'ready'
+  | 'unavailable';
+export type EmailMode = 'log' | 'live';
+
+interface Status {
+  gate: boolean;
+  user: { email: string; isAdmin: boolean } | null;
+  csrf: string | null;
+  emailMode: EmailMode | null;
+}
+
+/** The daily limit starts again at midnight UTC */
+export function nextReset(now: Date): Date {
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)
+  );
+}
+
+const KNOWN_ERRORS = [
+  'wrong_password',
+  'wrong_code',
+  'too_many_attempts',
+  'bad_request',
+  'already_added',
+  'cannot_remove',
+  'admin_only',
+  'not_configured',
+  'daily_limit',
+  'offline',
+];
+
+function messageFor(code: string): string {
+  const time = nextReset(new Date()).toLocaleString(getCurrentLanguage(), {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+  return t(
+    `access.errors.${KNOWN_ERRORS.includes(code) ? code : 'unavailable'}`,
+    { time }
+  );
+}
+
+export default () => ({
+  step: 'loading' as AccessStep,
+  user: null as Status['user'],
+  emailMode: null as EmailMode | null,
+  busy: false,
+  error: null as string | null,
+
+  // What is typed in the forms
+  password: '',
+  email: '',
+  code: '',
+
+  /**
+   * Ask the backend how far this browser is already in
+   */
+  async refresh(): Promise<void> {
+    try {
+      const status = await api<Status>('GET', '/api/status');
+      setCsrf(status.csrf);
+      this.user = status.user;
+      this.emailMode = status.emailMode;
+      this.error = null;
+      if (!status.gate) this.step = 'password';
+      else this.step = status.user ? 'ready' : 'email';
+    } catch (error) {
+      this.step = 'unavailable';
+      this.error = messageFor(error instanceof ApiError ? error.code : '');
+    }
+  },
+
+  /**
+   * Run a call and handle everything that can go wrong the same way
+   * @returns an error to show, or null
+   */
+  async attempt(work: () => Promise<void>): Promise<string | null> {
+    try {
+      await work();
+      return null;
+    } catch (error) {
+      const code = error instanceof ApiError ? error.code : '';
+      const message = messageFor(code);
+      if (['password_required', 'signed_out', 'bad_csrf'].includes(code)) {
+        // Ended elsewhere, or signed in again in another tab
+        await this.refresh();
+        return null;
+      }
+      if (code === 'daily_limit') {
+        this.step = 'unavailable';
+        this.error = message;
+      }
+      return message;
+    }
+  },
+
+  /** For the forms: one at a time, with the error below the field */
+  async submit(work: () => Promise<void>): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    this.error = null;
+    const error = await this.attempt(work);
+    if (error) this.error = error;
+    this.busy = false;
+  },
+
+  submitPassword(): Promise<void> {
+    return this.submit(async () => {
+      await api('POST', '/api/gate', { password: this.password });
+      this.password = '';
+      await this.refresh();
+    });
+  },
+
+  requestCode(): Promise<void> {
+    return this.submit(async () => {
+      await api('POST', '/api/login/code', {
+        email: this.email,
+        language: getCurrentLanguage(),
+      });
+      this.code = '';
+      this.step = 'code';
+    });
+  },
+
+  submitCode(): Promise<void> {
+    return this.submit(async () => {
+      await api('POST', '/api/login', {
+        email: this.email,
+        code: this.code.replace(/\s/g, ''),
+      });
+      this.code = '';
+      await this.refresh();
+    });
+  },
+
+  changeEmail(): void {
+    this.error = null;
+    this.code = '';
+    this.step = 'email';
+  },
+
+  signOut(): Promise<void> {
+    return this.submit(async () => {
+      await api('POST', '/api/logout');
+      await this.refresh();
+    });
+  },
+});

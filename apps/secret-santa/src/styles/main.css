@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Hide what Alpine has not set up yet */
+[x-cloak] {
+  display: none !important;
+}
+
 @layer base {
   body {
     @apply antialiased;

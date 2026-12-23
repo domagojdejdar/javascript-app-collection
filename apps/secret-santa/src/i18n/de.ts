@@ -341,6 +341,51 @@ export default {
     startButton: 'Auslosung starten',
   },
 
+  // Getting into the full version
+  access: {
+    passwordLabel: 'Passwort für diese Seite',
+    emailLabel: 'Ihre E-Mail-Adresse',
+    emailHint: 'Wenn Sie Zugang haben, senden wir Ihnen einen Anmeldecode.',
+    sendCode: 'Code senden',
+    codeLabel: 'Anmeldecode',
+    codeHint: 'Wenn {email} Zugang hat, ist ein 6-stelliger Code unterwegs. Er gilt 10 Minuten.',
+    signIn: 'Anmelden',
+    changeEmail: 'Andere Adresse oder neuer Code',
+    signOut: 'Abmelden',
+    tryAgain: 'Erneut versuchen',
+    listsNext: 'Sie sind angemeldet. Gespeicherte Listen und Auslosungen folgen als Nächstes.',
+    mode: {
+      log: 'E-Mails werden nur protokolliert',
+      live: 'E-Mails werden wirklich gesendet',
+    },
+    admin: {
+      usersTitle: 'Wer hat Zugang',
+      adminBadge: 'Admin',
+      newEmail: 'E-Mail-Adresse',
+      add: 'Zugang geben',
+      removePrompt: 'Zugang für {email} entfernen? Die Person wird sofort abgemeldet.',
+      modeTitle: 'E-Mails',
+      modeHint: 'Anmeldecodes werden immer gesendet.',
+      logButton: 'Nur protokollieren',
+      liveButton: 'Wirklich senden',
+      livePrompt: 'Ab jetzt werden E-Mails mit Zuweisungen wirklich gesendet. Fortfahren?',
+      logPrompt: 'Ab jetzt werden E-Mails mit Zuweisungen nur protokolliert, nicht gesendet. Fortfahren?',
+    },
+    errors: {
+      wrong_password: 'Das Passwort ist falsch.',
+      wrong_code: 'Der Code ist falsch oder nicht mehr gültig.',
+      too_many_attempts: 'Zu viele Versuche. Bitte warten Sie eine Weile und versuchen Sie es erneut.',
+      bad_request: 'Bitte prüfen Sie Ihre Eingabe.',
+      already_added: 'Diese Person hat bereits Zugang.',
+      cannot_remove: 'Dieser Admin kann nicht entfernt werden.',
+      admin_only: 'Das kann nur ein Admin.',
+      not_configured: 'Die Seite ist noch nicht fertig eingerichtet. Ihre Geheimnisse fehlen.',
+      daily_limit: 'Die Seite hat ihr kostenloses Limit für heute erreicht. Sie ist wieder verfügbar: {time}. Es ist nichts verloren.',
+      offline: 'Keine Verbindung. Prüfen Sie Ihr Internet und versuchen Sie es erneut.',
+      unavailable: 'Die Seite ist gerade nicht erreichbar. Bitte versuchen Sie es erneut.',
+    },
+  },
+
   // Common
   common: {
     cancel: 'Abbrechen',

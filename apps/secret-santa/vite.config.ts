@@ -1,11 +1,52 @@
-import { defineConfig, loadEnv } from 'vite';
+import { readFileSync } from 'fs';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { resolve } from 'path';
+
+/**
+ * Puts the sign-in screens into the page. The list pages stay hidden until
+ * they can save through the backend.
+ */
+const fullVersionPage = (): Plugin => ({
+  name: 'full-version-page',
+  generateBundle() {
+    // Cloudflare adds these to every static file
+    this.emitFile({
+      type: 'asset',
+      fileName: '_headers',
+      source: [
+        '/*',
+        '  X-Frame-Options: DENY',
+        '  X-Content-Type-Options: nosniff',
+        '  Referrer-Policy: no-referrer',
+        '  X-Robots-Tag: noindex, nofollow',
+        '',
+      ].join('\n'),
+    });
+  },
+  transformIndexHtml: {
+    order: 'pre',
+    handler: (html) =>
+      html.replace(
+        '<div id="app"',
+        () =>
+          `${readFileSync(resolve(__dirname, 'src/full/access.html'), 'utf8')}\n    <div id="app" hidden`
+      ),
+  },
+});
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
+  const isFull = process.env.VITE_TARGET === 'full';
 
   return {
-    base: mode === 'production' ? '/javascript-app-collection/secret-santa/' : '/',
+    base:
+      mode === 'production' && !isFull
+        ? '/javascript-app-collection/secret-santa/'
+        : '/',
+    plugins: isFull ? [fullVersionPage()] : [],
+    define: {
+      'import.meta.env.VITE_TARGET': JSON.stringify(isFull ? 'full' : 'free'),
+    },
     resolve: {
       alias: {
         '@': resolve(__dirname, './src'),
@@ -17,13 +58,14 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       port: 3000,
+      proxy: isFull ? { '/api': 'http://127.0.0.1:8787' } : undefined,
       host: true,
       hmr: env.ALLOWED_HOSTS?.split(',')[1]
         ? { host: env.ALLOWED_HOSTS.split(',')[1] }
         : true,
     },
     build: {
-      outDir: 'dist',
+      outDir: isFull ? 'dist-full' : 'dist',
       sourcemap: true,
       minify: 'esbuild',
       target: 'esnext',

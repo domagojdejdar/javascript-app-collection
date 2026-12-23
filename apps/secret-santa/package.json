@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:full": "VITE_TARGET=full vite",
     "build": "tsc && vite build",
+    "build:full": "tsc && VITE_TARGET=full vite build",
     "preview": "vite preview",
     "test": "vitest",
     "test:ui": "vitest --ui",

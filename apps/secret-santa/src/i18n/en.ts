@@ -341,6 +341,51 @@ export default {
     startButton: 'Start Creating Your Secret Santa',
   },
 
+  // Getting into the full version
+  access: {
+    passwordLabel: 'Password for this site',
+    emailLabel: 'Your email address',
+    emailHint: 'If you have access, we will email you a sign-in code.',
+    sendCode: 'Send code',
+    codeLabel: 'Sign-in code',
+    codeHint: 'If {email} has access, a 6-digit code is on its way. It works for 10 minutes.',
+    signIn: 'Sign in',
+    changeEmail: 'Use another address or send a new code',
+    signOut: 'Sign out',
+    tryAgain: 'Try again',
+    listsNext: 'You are signed in. Saved lists and draws are coming next.',
+    mode: {
+      log: 'Emails are only logged',
+      live: 'Emails are really sent',
+    },
+    admin: {
+      usersTitle: 'Who has access',
+      adminBadge: 'Admin',
+      newEmail: 'Email address',
+      add: 'Give access',
+      removePrompt: 'Remove access for {email}? They will be signed out right away.',
+      modeTitle: 'Emails',
+      modeHint: 'Sign-in codes are always sent.',
+      logButton: 'Only log',
+      liveButton: 'Really send',
+      livePrompt: 'From now on, emails with matches will really be sent. Continue?',
+      logPrompt: 'From now on, emails with matches will only be logged, not sent. Continue?',
+    },
+    errors: {
+      wrong_password: 'That password is wrong.',
+      wrong_code: 'That code is wrong or no longer valid.',
+      too_many_attempts: 'Too many attempts. Please wait a while and try again.',
+      bad_request: 'Please check what you entered.',
+      already_added: 'This person already has access.',
+      cannot_remove: 'This admin cannot be removed.',
+      admin_only: 'Only an admin can do that.',
+      not_configured: 'The site is not fully set up yet. Its secrets are missing.',
+      daily_limit: 'The site has reached its free limit for today. It will be back on {time}. Nothing is lost.',
+      offline: 'No connection. Check your internet and try again.',
+      unavailable: 'The site cannot be reached right now. Please try again.',
+    },
+  },
+
   // Common
   common: {
     cancel: 'Cancel',

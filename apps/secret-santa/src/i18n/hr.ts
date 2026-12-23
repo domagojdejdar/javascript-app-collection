@@ -341,6 +341,51 @@ export default {
     startButton: 'Započni izvlačenje',
   },
 
+  // Getting into the full version
+  access: {
+    passwordLabel: 'Lozinka za ovu stranicu',
+    emailLabel: 'Vaša adresa e-pošte',
+    emailHint: 'Ako imate pristup, poslat ćemo vam kod za prijavu.',
+    sendCode: 'Pošalji kod',
+    codeLabel: 'Kod za prijavu',
+    codeHint: 'Ako {email} ima pristup, šesteroznamenkasti kod je na putu. Vrijedi 10 minuta.',
+    signIn: 'Prijava',
+    changeEmail: 'Druga adresa ili novi kod',
+    signOut: 'Odjava',
+    tryAgain: 'Pokušaj ponovno',
+    listsNext: 'Prijavljeni ste. Spremljeni popisi i izvlačenja stižu uskoro.',
+    mode: {
+      log: 'E-poruke se samo bilježe',
+      live: 'E-poruke se stvarno šalju',
+    },
+    admin: {
+      usersTitle: 'Tko ima pristup',
+      adminBadge: 'Admin',
+      newEmail: 'Adresa e-pošte',
+      add: 'Daj pristup',
+      removePrompt: 'Ukloniti pristup za {email}? Osoba će odmah biti odjavljena.',
+      modeTitle: 'E-poruke',
+      modeHint: 'Kodovi za prijavu uvijek se šalju.',
+      logButton: 'Samo bilježi',
+      liveButton: 'Stvarno šalji',
+      livePrompt: 'Od sada će se e-poruke s dodjelama stvarno slati. Nastaviti?',
+      logPrompt: 'Od sada će se e-poruke s dodjelama samo bilježiti, neće se slati. Nastaviti?',
+    },
+    errors: {
+      wrong_password: 'Lozinka nije točna.',
+      wrong_code: 'Kod nije točan ili više ne vrijedi.',
+      too_many_attempts: 'Previše pokušaja. Pričekajte neko vrijeme i pokušajte ponovno.',
+      bad_request: 'Provjerite što ste upisali.',
+      already_added: 'Ova osoba već ima pristup.',
+      cannot_remove: 'Ovog admina nije moguće ukloniti.',
+      admin_only: 'To može samo admin.',
+      not_configured: 'Stranica još nije do kraja postavljena. Nedostaju njezine tajne.',
+      daily_limit: 'Stranica je iskoristila današnje besplatno ograničenje. Ponovno je dostupna: {time}. Ništa nije izgubljeno.',
+      offline: 'Nema veze. Provjerite internet i pokušajte ponovno.',
+      unavailable: 'Stranica trenutačno nije dostupna. Pokušajte ponovno.',
+    },
+  },
+
   // Common
   common: {
     cancel: 'Odustani',
