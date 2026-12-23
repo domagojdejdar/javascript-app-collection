@@ -1,16 +1,26 @@
 import { isConfigured, type Env } from './env';
 import { enterPassword, isOwnOrigin, isPastGate, requireGate } from './gate';
 import { fail, json } from './http';
+import { requestCode, signIn } from './login';
+import { findSession, requireUser, signOut } from './sessions';
+import { readEmailMode } from './settings';
+import { publicUser } from './users';
 
 async function status(request: Request, env: Env): Promise<Response> {
   const gate = await isPastGate(request, env);
-  return json({ gate, user: null, csrf: null, emailMode: null });
+  const session = gate ? await findSession(request, env) : null;
+  return json({
+    gate,
+    user: session && publicUser(session.user),
+    csrf: session?.csrf ?? null,
+    emailMode: session && (await readEmailMode(env)),
+  });
 }
 
 async function handle(
   request: Request,
   env: Env,
-  _ctx: ExecutionContext
+  ctx: ExecutionContext
 ): Promise<Response> {
   if (!isConfigured(env)) return fail(500, 'not_configured');
   if (request.method !== 'GET' && !isOwnOrigin(request, env)) {
@@ -23,6 +33,12 @@ async function handle(
 
   const refused = await requireGate(request, env);
   if (refused) return refused;
+  if (route === 'POST /api/login/code') return requestCode(request, env, ctx);
+  if (route === 'POST /api/login') return signIn(request, env);
+
+  const session = await requireUser(request, env);
+  if (session instanceof Response) return session;
+  if (route === 'POST /api/logout') return signOut(request, env);
 
   return fail(404, 'not_found');
 }
