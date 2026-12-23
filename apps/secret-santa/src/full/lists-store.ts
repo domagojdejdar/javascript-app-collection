@@ -76,7 +76,12 @@ export default () => ({
     this.failure = null;
     if (!user) return;
 
-    await this.run(() => this.load());
+    // Not run(): the change that found out about the new user is still busy
+    try {
+      await this.load();
+    } catch (error) {
+      await this.explain(error);
+    }
     const last = sessionStorage.getItem(OPEN_LIST);
     if (!last) return;
     if (this.lists.some(({ id }) => id === last)) await this.openList(last);
@@ -152,15 +157,19 @@ export default () => ({
 
   /** Something was deleted in another tab: the list, or a part of it */
   async findOutWhatIsGone(id: string): Promise<void> {
-    await this.run(() => this.load());
-    if (this.failure) return;
+    const storage = openStorage;
+    try {
+      await this.load();
+    } catch {
+      return;
+    }
+    if (openStorage !== storage) return; // Another list was opened meanwhile
     if (!this.lists.some((list) => list.id === id)) {
       this.close();
       sessionStorage.removeItem(OPEN_LIST);
       this.failure = new ApiError('invalid', 404, 'lists.gone');
       return;
     }
-    const storage = openStorage;
     const snapshot = await storage.load().catch(() => null);
     if (snapshot && openStorage === storage) showSnapshot(snapshot);
   },

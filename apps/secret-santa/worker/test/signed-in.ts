@@ -47,6 +47,19 @@ export async function newList(client: Client, name = 'Office') {
   return `/api/lists/${id}`;
 }
 
+/** Puts exactly these people into a group */
+export async function setMembers(groupPath: string, ids: string[]) {
+  const groupId = groupPath.split('/').pop();
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM group_members WHERE group_id = ?').bind(
+      groupId
+    ),
+    env.DB.prepare(
+      'INSERT INTO group_members SELECT ?, value FROM json_each(?)'
+    ).bind(groupId, JSON.stringify(ids)),
+  ]);
+}
+
 export const count = async (table: string): Promise<number> =>
   (await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table}`).first<number>(
     'n'

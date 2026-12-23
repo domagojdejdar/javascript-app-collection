@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { count, newList, signInAs, type Client } from './signed-in';
+import { count, newList, setMembers, signInAs, type Client } from './signed-in';
 
 interface Draw {
   id: string;
@@ -54,9 +54,7 @@ describe('draws', () => {
     }
     const group = await ana.post(`${list}/groups`, { name: 'Pair' });
     pair = (await group.json<{ group: { id: string } }>()).group.id;
-    await ana.put(`${list}/groups/${pair}`, {
-      participantIds: [ids[0], ids[1]],
-    });
+    await setMembers(`${list}/groups/${pair}`, [ids[0], ids[1]]);
   });
 
   it('gives everyone one match outside their groups', async () => {
@@ -155,13 +153,11 @@ describe('draws', () => {
   it('changes nothing when a draw is not possible', async () => {
     const keyOf = async () =>
       (await (await draw()).json<{ key: string }>()).key;
-    await ana.put(`${list}/groups/${pair}`, {
-      participantIds: ids.slice(0, 3),
-    });
+    await setMembers(`${list}/groups/${pair}`, ids.slice(0, 3));
     const before = await setup();
     expect(await keyOf()).toBe('errors.noValidDraw');
     expect(await setup()).toEqual(before);
-    await ana.put(`${list}/groups/${pair}`, { participantIds: [ids[0]] });
+    await setMembers(`${list}/groups/${pair}`, [ids[0]]);
     expect(await keyOf()).toBe('errors.groupTooSmall');
     await ana.del(`${list}/people`);
     expect(await keyOf()).toBe('errors.tooFewPeople');

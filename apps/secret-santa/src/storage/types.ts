@@ -37,7 +37,9 @@ export interface DrawStorage {
   /** Also removes all groups */
   clearParticipants(): Promise<void>;
   createGroup(name: string): Promise<Group>;
-  setGroupMembers(id: string, participantIds: string[]): Promise<void>;
+  addGroupMember(groupId: string, participantId: string): Promise<void>;
+  /** A group left empty is removed */
+  removeGroupMember(groupId: string, participantId: string): Promise<void>;
   removeGroup(id: string): Promise<void>;
   /** Rejects with a readable message and changes nothing if no draw is possible */
   createDraw(): Promise<unknown>;

@@ -52,8 +52,14 @@ export default (): DrawStore => ({
    * Save the name of the draw
    */
   async setName(name: string): Promise<boolean> {
+    const typed = this.draft;
     const saved = await attempt(this, () => storage.setDrawName(name));
-    if (saved) this.apply(saved.value);
+    if (saved) {
+      // Keep what was typed in the meantime
+      const { draft } = this;
+      this.apply(saved.value);
+      if (draft !== typed) this.draft = draft;
+    }
     return saved !== undefined;
   },
 });

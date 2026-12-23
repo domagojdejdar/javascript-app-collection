@@ -151,6 +151,24 @@ function findDraw(id: string): GeneratedList {
   return draw;
 }
 
+function saveMembers(
+  groupId: string,
+  update: (members: string[]) => string[]
+): void {
+  local.saveGroups(
+    local
+      .loadGroups()
+      .map((group) =>
+        group.id === groupId
+          ? { ...group, participantIds: update(group.participantIds) }
+          : group
+      )
+      .filter(
+        (group) => group.id !== groupId || group.participantIds.length > 0
+      )
+  );
+}
+
 export function createBrowserStorage() {
   return {
     async load() {
@@ -212,16 +230,20 @@ export function createBrowserStorage() {
         return group;
       }),
 
-    setGroupMembers: (id, participantIds) =>
-      change(() => {
-        local.saveGroups(
-          local
-            .loadGroups()
-            .map((group) =>
-              group.id === id ? { ...group, participantIds } : group
-            )
-        );
-      }),
+    addGroupMember: (groupId, participantId) =>
+      change(() =>
+        saveMembers(groupId, (members) => [
+          ...members.filter((id) => id !== participantId),
+          participantId,
+        ])
+      ),
+
+    removeGroupMember: (groupId, participantId) =>
+      change(() =>
+        saveMembers(groupId, (members) =>
+          members.filter((id) => id !== participantId)
+        )
+      ),
 
     removeGroup: (id) =>
       change(() => {

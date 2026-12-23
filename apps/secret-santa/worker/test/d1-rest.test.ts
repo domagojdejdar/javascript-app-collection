@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { restDatabase } from '../src/d1-rest';
+import { handleLists } from '../src/lists';
 import { call, cookieFrom } from './helpers';
 
 interface Query {
@@ -67,6 +68,37 @@ describe('database through the API, for rescue mode', () => {
     await expect(wrong).rejects.toThrow('Database request failed: 400');
     vi.mocked(fetch).mockRejectedValue(new Error('refused'));
     await expect(db.prepare('SELECT 1').first()).rejects.toThrow();
+  });
+
+  it('keeps limits even if the API turns numbers into text', async () => {
+    const DB = restDatabase(URL_WITH_KEY);
+    vi.stubGlobal('fetch', (url: string, init: RequestInit) => {
+      const { batch, ...single } = JSON.parse(String(init.body));
+      const asText = (query: Query) => ({
+        ...query,
+        params: query.params?.map((p) => (p === null ? p : String(p))),
+      });
+      const body = batch ? { batch: batch.map(asText) } : asText(single);
+      return fakeApi(url, { ...init, body: JSON.stringify(body) });
+    });
+    const user = { id: 'u', email: 'u@b.co', isAdmin: false };
+    await DB.prepare('INSERT INTO users VALUES (?, ?, 0, 1)')
+      .bind(user.id, user.email)
+      .run();
+    await env.DB.prepare(
+      `INSERT INTO lists (id, user_id, name, name_key, created_at, updated_at)
+       SELECT value, 'u', value, value, 1, 1 FROM json_each(?)`
+    )
+      .bind(JSON.stringify([...Array(50).keys()].map((i) => `list ${i}`)))
+      .run();
+    const request = new Request('https://app.test/api/lists', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'One more' }),
+    });
+    const session = { user, csrf: '' };
+    const answer = await handleLists(request, { ...env, DB }, session);
+    expect(await answer?.json()).toMatchObject({ key: 'lists.tooMany' });
   });
 
   it('is used for signing in, but never by the deployed app', async () => {

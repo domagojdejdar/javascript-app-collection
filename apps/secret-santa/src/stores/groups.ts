@@ -16,6 +16,7 @@ export interface GroupsStore {
   remove(id: string): Promise<boolean>;
   addParticipant(groupId: string, participantId: string): Promise<boolean>;
   removeParticipant(groupId: string, participantId: string): Promise<boolean>;
+  setMember(groupId: string, participantId: string, isMember: boolean): void;
   /** Drop someone from the groups on screen after they were removed */
   forgetParticipant(participantId: string): void;
   getById(id: string): Group | undefined;
@@ -69,11 +70,11 @@ export default (): GroupsStore => ({
       return false;
     }
 
-    const participantIds = [...group.participantIds, participantId];
     const saved = await attempt(this, () =>
-      storage.setGroupMembers(groupId, participantIds)
+      storage.addGroupMember(groupId, participantId)
     );
-    if (saved) group.participantIds = participantIds;
+    // The group may have changed while this was being saved
+    if (saved) this.setMember(groupId, participantId, true);
     return saved !== undefined;
   },
 
@@ -91,16 +92,31 @@ export default (): GroupsStore => ({
       return false;
     }
 
-    const participantIds = group.participantIds.filter(
-      (id) => id !== participantId
-    );
-    if (participantIds.length === 0) return this.remove(groupId);
-
     const saved = await attempt(this, () =>
-      storage.setGroupMembers(groupId, participantIds)
+      storage.removeGroupMember(groupId, participantId)
     );
-    if (saved) group.participantIds = participantIds;
+    if (saved) this.setMember(groupId, participantId, false);
     return saved !== undefined;
+  },
+
+  /**
+   * Show someone in a group or not. A group left empty disappears.
+   */
+  setMember(groupId: string, participantId: string, isMember: boolean): void {
+    this.groups = this.groups
+      .map((group) => {
+        if (group.id !== groupId) return group;
+        const others = group.participantIds.filter(
+          (id) => id !== participantId
+        );
+        return {
+          ...group,
+          participantIds: isMember ? [...others, participantId] : others,
+        };
+      })
+      .filter(
+        (group) => group.id !== groupId || group.participantIds.length > 0
+      );
   },
 
   forgetParticipant(participantId: string): void {

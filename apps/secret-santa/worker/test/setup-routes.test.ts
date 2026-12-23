@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { count, newList, signInAs, type Client } from './signed-in';
+import { count, newList, setMembers, signInAs, type Client } from './signed-in';
 
 interface Setup {
   meta: { name: string; lastVersion: number };
@@ -103,7 +103,7 @@ describe('people and groups', () => {
   it('changes a person without touching their groups', async () => {
     const [id, other] = [await person('Ana'), await person('Ivan')];
     const pair = await group('Pair');
-    await ana.put(`${list}/groups/${pair}`, { participantIds: [id, other] });
+    await setMembers(`${list}/groups/${pair}`, [id, other]);
     const change = (name: string, email: string) =>
       ana.put(`${list}/people/${id}`, { name, email });
 
@@ -126,8 +126,8 @@ describe('people and groups', () => {
   it('removes people, and groups left empty', async () => {
     const [a, b] = [await person('Ana'), await person('Ivan')];
     const [one, both] = [await group('One'), await group('Both')];
-    await ana.put(`${list}/groups/${one}`, { participantIds: [a] });
-    await ana.put(`${list}/groups/${both}`, { participantIds: [a, b] });
+    await setMembers(`${list}/groups/${one}`, [a]);
+    await setMembers(`${list}/groups/${both}`, [a, b]);
     expect((await ana.del(`${list}/people/${a}`)).status).toBe(204);
     expect((await setup()).groups).toMatchObject([
       { id: both, participantIds: [b] },
@@ -152,14 +152,37 @@ describe('people and groups', () => {
     ).toBe('errors.groupNameTaken');
 
     const path = `${list}/groups/${saved.id}`;
-    const participantIds = [...Array(100).keys()].map((i) => `p${i}`);
-    expect((await ana.put(path, { participantIds })).status).toBe(204);
+    await setMembers(
+      path,
+      [...Array(100).keys()].map((i) => `p${i}`)
+    );
     expect((await setup()).groups[0].participantIds).toHaveLength(100);
-    expect((await ana.put(path, { participantIds: ['p1'] })).status).toBe(204);
-    expect((await setup()).groups[0].participantIds).toEqual(['p1']);
-    expect((await ana.put(path, { participantIds: [] })).status).toBe(204);
+    expect((await ana.del(path)).status).toBe(204);
     expect((await setup()).groups).toEqual([]);
     expect((await ana.del(path)).status).toBe(404);
+  });
+
+  it('adds and removes single members without affecting others', async () => {
+    await fill(3);
+    const pair = await group('Pair');
+    const member = (id: string) => `${list}/groups/${pair}/members/${id}`;
+    const members = async () =>
+      (await setup()).groups[0]?.participantIds.sort();
+
+    await Promise.all(['p0', 'p1', 'p2'].map((id) => ana.put(member(id))));
+    expect(await members()).toEqual(['p0', 'p1', 'p2']);
+    expect((await ana.put(member('p0'))).status).toBe(204);
+    await Promise.all(['p0', 'p1'].map((id) => ana.del(member(id))));
+    expect(await members()).toEqual(['p2']);
+    expect((await ana.del(member('p2'))).status).toBe(204);
+    expect(await members()).toBeUndefined();
+
+    const other = await newList(ana, 'Family');
+    const stranger = await person('Eva', other);
+    const kept = await group('Kept');
+    const wrong = `${list}/groups/${kept}/members/${stranger}`;
+    expect((await ana.put(wrong)).status).toBe(404);
+    expect((await ana.put(member('p1'))).status).toBe(404);
   });
 
   it('stops at 50 groups', async () => {
@@ -178,15 +201,13 @@ describe('people and groups', () => {
     const other = await newList(ana, 'Family');
     const [mine, theirs] = [await person('Ana'), await person('Eva', other)];
     const [pair, family] = [await group('Pair'), await group('Kids', other)];
-    await ana.put(`${list}/groups/${pair}`, { participantIds: [mine] });
+    await setMembers(`${list}/groups/${pair}`, [mine]);
 
-    const mixed = { participantIds: [mine, theirs] };
-    expect((await ana.put(`${list}/groups/${pair}`, mixed)).status).toBe(400);
     const values = { name: 'Xy', email: 'x@example.com' };
     for (const response of [
       await ana.put(`${list}/people/${theirs}`, values),
       await ana.del(`${list}/people/${theirs}`),
-      await ana.put(`${list}/groups/${family}`, { participantIds: [mine] }),
+      await ana.put(`${list}/groups/${family}/members/${mine}`),
       await ana.del(`${list}/groups/${family}`),
     ]) {
       expect(response.status).toBe(404);
@@ -201,8 +222,9 @@ describe('people and groups', () => {
       await ivan.del(`${list}/people/${mine}`),
       await ivan.del(`${list}/people`),
       await ivan.post(`${list}/groups`, { name: 'Mine' }),
-      await ivan.put(`${list}/groups/${pair}`, { participantIds: [] }),
       await ivan.del(`${list}/groups/${pair}`),
+      await ivan.put(`${list}/groups/${pair}/members/${mine}`),
+      await ivan.del(`${list}/groups/${pair}/members/${mine}`),
       await ivan.put(`${list}/draw-name`, { name: 'Mine' }),
       await ivan.put(`${list}/history-limit`, { count: 1 }),
     ]) {

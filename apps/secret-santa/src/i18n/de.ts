@@ -85,6 +85,7 @@ export default {
     emailInvalid: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
     emailTaken: 'Jemand in dieser Liste hat bereits diese Adresse.',
     tooManyGroups: 'Eine Liste kann höchstens {max} Gruppen haben.',
+    refreshFailed: 'Gespeichert, aber die Seite konnte nicht aktualisiert werden. Bitte laden Sie sie neu.',
     nameEmpty: 'Bitte geben Sie einen Namen ein.',
     nameTooShort: 'Der Name muss mindestens 2 Zeichen lang sein.',
     nameTooLong: 'Der Name darf höchstens 50 Zeichen lang sein.',
@@ -410,6 +411,8 @@ export default {
     tooMany: 'Sie können höchstens {max} Listen haben.',
     gone: 'Diese Liste gibt es nicht mehr.',
     saveFailed: 'Speichern fehlgeschlagen. Bitte versuchen Sie es erneut.',
+    restorePrompt: 'Die Personen, Adressen und Gruppen dieser Liste werden durch die der alten Auslosung ersetzt. Seitdem hinzugefügte Personen werden entfernt. Fortfahren?',
+    clearDrawsPrompt: 'Die alten Auslosungen dieser Liste löschen? Die aktuelle Auslosung bleibt. Das kann nicht rückgängig gemacht werden.',
     savedTip: 'Ihre Listen sind online gespeichert, Sie können auf jedem Gerät weitermachen',
   },
 

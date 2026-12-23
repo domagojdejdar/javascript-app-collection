@@ -119,8 +119,9 @@ describe('browser storage', () => {
   it('removes a person from groups and drops groups left empty', async () => {
     const solo = await storage.createGroup('Solo');
     const pair = await storage.createGroup('Pair');
-    await storage.setGroupMembers(solo.id, ['p0']);
-    await storage.setGroupMembers(pair.id, ['p0', 'p1']);
+    await storage.addGroupMember(solo.id, 'p0');
+    await storage.addGroupMember(pair.id, 'p0');
+    await storage.addGroupMember(pair.id, 'p1');
     await storage.removeParticipant('p0');
 
     const { groups } = await storage.load();
@@ -131,10 +132,11 @@ describe('browser storage', () => {
 
   it('starts fresh but keeps people, groups and history', async () => {
     const pair = await storage.createGroup('Pair');
-    await storage.setGroupMembers(pair.id, ['p0', 'p1']);
+    await storage.addGroupMember(pair.id, 'p0');
+    await storage.addGroupMember(pair.id, 'p1');
     await storage.removeGroup(pair.id);
     const kept = await storage.createGroup('Kept');
-    await storage.setGroupMembers(kept.id, ['p0']);
+    await storage.addGroupMember(kept.id, 'p0');
     seed('history', [oldDraw]);
     seed('current-list', oldDraw);
 

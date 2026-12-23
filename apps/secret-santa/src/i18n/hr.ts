@@ -85,6 +85,7 @@ export default {
     emailInvalid: 'Upišite ispravnu adresu e-pošte.',
     emailTaken: 'Netko na ovom popisu već ima tu adresu.',
     tooManyGroups: 'Popis može imati najviše {max} grupa.',
+    refreshFailed: 'Spremljeno, ali stranicu nije bilo moguće osvježiti. Ponovno je učitajte.',
     nameEmpty: 'Upišite ime.',
     nameTooShort: 'Ime mora imati najmanje 2 znaka.',
     nameTooLong: 'Ime može imati najviše 50 znakova.',
@@ -410,6 +411,8 @@ export default {
     tooMany: 'Možete imati najviše {max} popisa.',
     gone: 'Ovaj popis više ne postoji.',
     saveFailed: 'Spremanje nije uspjelo. Pokušajte ponovno.',
+    restorePrompt: 'Sudionici, adrese i grupe na ovom popisu zamijenit će se onima iz starog izvlačenja. Kasnije dodani sudionici bit će uklonjeni. Nastaviti?',
+    clearDrawsPrompt: 'Obrisati stara izvlačenja ovog popisa? Trenutačno izvlačenje ostaje. To se ne može poništiti.',
     savedTip: 'Popisi su spremljeni na mreži pa možete nastaviti na bilo kojem uređaju',
   },
 

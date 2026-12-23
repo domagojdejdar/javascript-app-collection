@@ -85,6 +85,7 @@ export default {
     emailInvalid: 'Please enter a valid email address.',
     emailTaken: 'Someone in this list already has this address.',
     tooManyGroups: 'A list can have at most {max} groups.',
+    refreshFailed: 'Saved, but the page could not be refreshed. Please reload it.',
     nameEmpty: 'Name cannot be empty',
     nameTooShort: 'Name must be at least 2 characters long',
     nameTooLong: 'Name cannot exceed 50 characters',
@@ -410,6 +411,8 @@ export default {
     tooMany: 'You can have at most {max} lists.',
     gone: 'This list no longer exists.',
     saveFailed: 'Failed to save. Please try again.',
+    restorePrompt: 'This replaces the people, addresses and groups now in this list with those of the old draw. People added since will be removed. Continue?',
+    clearDrawsPrompt: 'Delete the old draws of this list? The current draw stays. This cannot be undone.',
     savedTip: 'Your lists are saved online, so you can continue on any device',
   },
 

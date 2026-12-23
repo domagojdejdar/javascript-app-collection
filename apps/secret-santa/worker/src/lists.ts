@@ -56,12 +56,13 @@ async function createList(
 ): Promise<Response> {
   const id = crypto.randomUUID();
   const now = Date.now();
-  // The limit is part of the statement, so simultaneous calls cannot pass it
+  // The limit is part of the statement, so simultaneous calls cannot pass it.
+  // CAST, because Cloudflare's database API may turn numbers into text.
   const created = await env.DB.prepare(
     `INSERT INTO lists
        (id, user_id, name, name_key, draw_name, created_at, updated_at)
      SELECT ?1, ?2, ?3, ?4, ?3, ?5, ?5
-     WHERE (SELECT COUNT(*) FROM lists WHERE user_id = ?2) < ?6
+     WHERE (SELECT COUNT(*) FROM lists WHERE user_id = ?2) < CAST(?6 AS INTEGER)
      ON CONFLICT DO NOTHING RETURNING id`
   )
     .bind(id, userId, normalizeName(name), nameKey(name), now, MAX_LISTS)

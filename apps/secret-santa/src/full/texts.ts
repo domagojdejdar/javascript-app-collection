@@ -6,6 +6,8 @@ import i18next, { LANGUAGES } from '@/i18n';
 const REPLACED = {
   'errors.saveFailed': 'lists.saveFailed',
   'howTo.tips.tip3': 'lists.savedTip',
+  'history.remakePrompt': 'lists.restorePrompt',
+  'history.clearPrompt': 'lists.clearDrawsPrompt',
 };
 
 export function useFullTexts(): void {

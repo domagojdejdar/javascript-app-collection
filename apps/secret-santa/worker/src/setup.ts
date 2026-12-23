@@ -67,7 +67,7 @@ async function savePerson(
       ).bind(name, key, email, personId, listId)
     : env.DB.prepare(
         `INSERT INTO people SELECT ?1, ?2, ?3, ?4, ?5, ?6
-         WHERE (SELECT COUNT(*) FROM people WHERE list_id = ?2) < ?7
+         WHERE (SELECT COUNT(*) FROM people WHERE list_id = ?2) < CAST(?7 AS INTEGER)
          ON CONFLICT DO NOTHING RETURNING ${PERSON}`
       ).bind(
         crypto.randomUUID(),
@@ -144,7 +144,7 @@ async function createGroup(
   const [created] = await env.DB.batch([
     env.DB.prepare(
       `INSERT INTO groups SELECT ?1, ?2, ?3, ?4, ?5
-       WHERE (SELECT COUNT(*) FROM groups WHERE list_id = ?2) < ?6
+       WHERE (SELECT COUNT(*) FROM groups WHERE list_id = ?2) < CAST(?6 AS INTEGER)
        ON CONFLICT DO NOTHING RETURNING id`
     ).bind(
       group.id,
@@ -171,39 +171,43 @@ async function createGroup(
       });
 }
 
-async function setMembers(
-  request: Request,
+/**
+ * Adds or removes one member. The browser never sends the whole group, so
+ * changes made at the same time cannot undo each other.
+ */
+async function changeMember(
   env: Env,
   listId: string,
-  groupId: string
+  groupId: string,
+  personId: string,
+  isMember: boolean
 ): Promise<Response> {
-  const given = (await readBody(request))?.participantIds;
-  if (!Array.isArray(given) || given.some((id) => typeof id !== 'string')) {
-    return fail(400, 'bad_request');
-  }
-  const ids = JSON.stringify([...new Set(given)]);
   const found = await env.DB.prepare(
-    `SELECT (SELECT COUNT(*) FROM groups WHERE id = ?1 AND list_id = ?2) AS groups,
-       (SELECT COUNT(*) FROM people WHERE list_id = ?2
-          AND id IN (SELECT value FROM json_each(?3))) AS people`
+    `SELECT 1 FROM groups, people WHERE groups.id = ?1 AND groups.list_id = ?3
+       AND people.id = ?2 AND people.list_id = ?3`
   )
-    .bind(groupId, listId, ids)
-    .first<{ groups: number; people: number }>();
-  if (!found?.groups) return fail(404, 'not_found');
-  if (found.people !== new Set(given).size) return fail(400, 'bad_request');
+    .bind(groupId, personId, listId)
+    .first();
+  if (!found) return fail(404, 'not_found');
 
   await env.DB.batch([
-    env.DB.prepare('DELETE FROM group_members WHERE group_id = ?').bind(
-      groupId
-    ),
-    env.DB.prepare(
-      `INSERT INTO group_members SELECT groups.id, people.id FROM groups, people
-       WHERE groups.id = ?1 AND people.list_id = ?2
-         AND people.id IN (SELECT value FROM json_each(?3))`
-    ).bind(groupId, listId, ids),
-    ...(given.length === 0
-      ? [env.DB.prepare('DELETE FROM groups WHERE id = ?').bind(groupId)]
-      : []),
+    ...(isMember
+      ? [
+          env.DB.prepare(
+            `INSERT INTO group_members SELECT groups.id, people.id
+             FROM groups, people WHERE groups.id = ? AND people.id = ?
+             ON CONFLICT DO NOTHING`
+          ).bind(groupId, personId),
+        ]
+      : [
+          env.DB.prepare(
+            'DELETE FROM group_members WHERE group_id = ? AND person_id = ?'
+          ).bind(groupId, personId),
+          env.DB.prepare(
+            `DELETE FROM groups WHERE id = ?1
+               AND NOT EXISTS (SELECT 1 FROM group_members WHERE group_id = ?1)`
+          ).bind(groupId),
+        ]),
     touch(env, listId),
   ]);
   return empty();
@@ -300,11 +304,16 @@ export async function handleSetup(
     return setHistoryLimit(request, env, list.id);
   }
 
+  const [, method, groupId, personId] =
+    route.match(/^(PUT|DELETE) \/groups\/([\w-]+)\/members\/([\w-]+)$/) ?? [];
+  if (method) {
+    return changeMember(env, list.id, groupId, personId, method === 'PUT');
+  }
+
   const [, action, id] =
     route.match(/^((?:PUT|DELETE) \/(?:people|groups))\/([\w-]+)$/) ?? [];
   if (action === 'PUT /people') return savePerson(request, env, list.id, id);
   if (action === 'DELETE /people') return removePeople(env, list.id, id);
-  if (action === 'PUT /groups') return setMembers(request, env, list.id, id);
   if (action === 'DELETE /groups') return removeGroup(env, list.id, id);
   return null;
 }

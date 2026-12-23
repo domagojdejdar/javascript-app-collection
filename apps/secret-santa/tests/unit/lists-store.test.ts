@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Alpine from 'alpinejs';
 import { changeLanguage, initI18n } from '@/i18n';
+import GroupManager from '@/components/GroupManager';
 import NameInput from '@/components/NameInput';
 import accessStore from '@/full/access-store';
 import listsStore from '@/full/lists-store';
@@ -217,6 +218,46 @@ describe('lists on screen', () => {
     expect(store('lists').open).toBeNull();
     expect(store('lists').lists).toHaveLength(1);
     expect(store('lists').error).toBe('This list no longer exists.');
+  });
+
+  it('does not close another list when a slow check finishes', async () => {
+    await store('lists').openList('a');
+    let finish!: () => void;
+    answers['POST /api/lists/a/people'] = () =>
+      json({ error: 'not_found' }, 404);
+    answers['GET /api/lists'] = () =>
+      new Promise((resolve) => {
+        finish = () => resolve(Response.json({ lists: lists.slice(1) }));
+      });
+    const adding = store('participants').add('Eva', 'e@b.co');
+    await flush();
+    await store('lists').openList('b');
+    finish();
+    await adding;
+    expect(store('lists').open?.name).toBe('Family');
+    expect(store('lists').error).toBeNull();
+  });
+
+  it('loads the lists of a user who signed in while a change ran', async () => {
+    answers['PUT /api/lists/a'] = () => json({ error: 'bad_csrf' }, 403);
+    user = 'ivan@example.com';
+    lists = [{ id: 'z', name: 'Club', peopleCount: 0 }];
+    store('lists').startRename({ id: 'a', name: 'Office' });
+    await store('lists').rename();
+    expect(store('lists').user).toBe('ivan@example.com');
+    expect(store('lists').lists).toEqual(lists);
+  });
+
+  it('creates a group once, however often the button is pressed', async () => {
+    await store('lists').openList('a');
+    answers['POST /api/lists/a/groups'] = () =>
+      json({ group: { id: 'g', name: 'Pair', participantIds: [] } }, 201);
+    const manager = GroupManager() as any;
+    manager.newGroupName = 'Pair';
+    await Promise.all([manager.createGroup(), manager.createGroup()]);
+    expect(calls.filter((c) => c === 'POST /api/lists/a/groups')).toHaveLength(
+      1
+    );
   });
 
   it('refreshes the list if only a person was removed elsewhere', async () => {

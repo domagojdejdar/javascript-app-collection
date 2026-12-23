@@ -8,6 +8,7 @@ import { showConfirm } from '@/utils/modal';
 export default () => ({
   newGroupName: '',
   isCreatingGroup: false,
+  isSaving: false,
   expandedGroups: [] as string[],
   selectedParticipants: {} as Record<string, string[]>, // groupId -> participantIds
 
@@ -112,9 +113,11 @@ export default () => ({
    * Create a new group
    */
   async createGroup() {
-    if (!this.newGroupName.trim()) return;
+    if (!this.newGroupName.trim() || this.isSaving) return;
 
+    this.isSaving = true;
     const success = await this.groupsStore?.create(this.newGroupName);
+    this.isSaving = false;
 
     if (success) {
       this.newGroupName = '';

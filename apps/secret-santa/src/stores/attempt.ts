@@ -33,6 +33,14 @@ function messageFor(error: unknown): string {
     : error.message;
 }
 
+/** Changes that are being saved right now */
+const running = new Set<Promise<unknown>>();
+
+/** Resolves when every change made so far is saved or has failed */
+export async function whenSaved(): Promise<void> {
+  await Promise.allSettled([...running]);
+}
+
 /**
  * Runs a change that must be saved, and puts any failure in store.error
  *
@@ -47,7 +55,9 @@ export async function attempt<T>(
   store.error = null;
 
   try {
-    const value = await work();
+    const saving = work();
+    running.add(saving);
+    const value = await saving.finally(() => running.delete(saving));
     return storage === usedStorage ? { value } : undefined;
   } catch (error) {
     if (storage !== usedStorage) return undefined;

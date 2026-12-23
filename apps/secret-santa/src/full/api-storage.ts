@@ -70,8 +70,10 @@ export function createApiStorage(
 
     createGroup: async (name) =>
       (await send<{ group: Group }>('POST', '/groups', { name })).group,
-    setGroupMembers: (id, participantIds) =>
-      send('PUT', `/groups/${id}`, { participantIds }),
+    addGroupMember: (id, personId) =>
+      send('PUT', `/groups/${id}/members/${personId}`),
+    removeGroupMember: (id, personId) =>
+      send('DELETE', `/groups/${id}/members/${personId}`),
     removeGroup: (id) => send('DELETE', `/groups/${id}`),
 
     createDraw: () =>

@@ -71,7 +71,8 @@ describe('storage through the backend', () => {
     await s.removeParticipant('p');
     await s.clearParticipants();
     expect(await s.createGroup('Pair')).toBe(answer.group);
-    await s.setGroupMembers('g', ['p']);
+    await s.addGroupMember('g', 'p');
+    await s.removeGroupMember('g', 'p');
     await s.removeGroup('g');
     await s.setDrawName('Office');
     await store('i18n').setLanguage('hr');
@@ -89,7 +90,8 @@ describe('storage through the backend', () => {
       ['DELETE', '/api/lists/l1/people/p'],
       ['DELETE', '/api/lists/l1/people'],
       ['POST', '/api/lists/l1/groups', { name: 'Pair' }],
-      ['PUT', '/api/lists/l1/groups/g', { participantIds: ['p'] }],
+      ['PUT', '/api/lists/l1/groups/g/members/p'],
+      ['DELETE', '/api/lists/l1/groups/g/members/p'],
       ['DELETE', '/api/lists/l1/groups/g'],
       ['PUT', '/api/lists/l1/draw-name', { name: 'Office' }],
       ['POST', '/api/lists/l1/draws', { language: 'hr' }],
@@ -179,6 +181,70 @@ describe('storage through the backend', () => {
     finish(snapshot);
     await loading;
     expect(store('draw').name).toBe('');
+  });
+
+  it('keeps every group change when several are made quickly', async () => {
+    const slow: (() => void)[] = [];
+    call.mockImplementation(
+      () => new Promise<void>((resolve) => slow.push(resolve))
+    );
+    const groups = store('groups');
+    groups.groups = [
+      { id: 'g', name: 'Pair', participantIds: [], createdAt: 1 },
+    ];
+    const adding = ['a', 'b', 'c'].map((id) => groups.addParticipant('g', id));
+    slow.reverse().forEach((finish) => finish());
+    await Promise.all(adding);
+    expect([...groups.groups[0].participantIds].sort()).toEqual([
+      'a',
+      'b',
+      'c',
+    ]);
+
+    slow.length = 0;
+    const removing = ['a', 'b'].map((id) => groups.removeParticipant('g', id));
+    slow.forEach((finish) => finish());
+    await Promise.all(removing);
+    expect(groups.groups[0].participantIds).toEqual(['c']);
+  });
+
+  it('draws only after earlier changes are saved', async () => {
+    let finish!: () => void;
+    call.mockReturnValueOnce(new Promise<void>((done) => (finish = done)));
+    const groups = store('groups');
+    groups.groups = [
+      { id: 'g', name: 'Pair', participantIds: [], createdAt: 1 },
+    ];
+    const adding = groups.addParticipant('g', 'a');
+    call.mockResolvedValue(snapshot);
+    const drawing = store('history').generate();
+    await Promise.resolve();
+    expect(call).toHaveBeenCalledTimes(1);
+    finish();
+    await Promise.all([adding, drawing]);
+    expect(call.mock.calls[1][1]).toBe('/api/lists/l1/draws');
+  });
+
+  it('does not call a saved draw a failure when refreshing fails', async () => {
+    call
+      .mockResolvedValueOnce({ id: 'd' })
+      .mockRejectedValueOnce(new ApiError('offline', 0));
+    expect(await store('history').generate()).toBe(true);
+    expect(store('history').error).toMatch(/^Saved/);
+  });
+
+  it('keeps what is typed while an earlier draw name is saved', async () => {
+    let finish!: (meta: unknown) => void;
+    call.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    store('draw').draft = 'Office';
+    const saving = store('draw').saveDraft();
+    store('draw').draft = 'Office party';
+    finish({ name: 'Office', lastVersion: 0 });
+    await saving;
+    expect(store('draw')).toMatchObject({
+      name: 'Office',
+      draft: 'Office party',
+    });
   });
 
   it('can be the browser again', () => {

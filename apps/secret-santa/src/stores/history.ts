@@ -4,7 +4,7 @@
 
 import type { GeneratedList, Assignment } from '@/types';
 import { storage } from '@/storage';
-import { attempt } from './attempt';
+import { attempt, translate, whenSaved } from './attempt';
 import { loadAll } from './draw';
 
 export interface HistoryStore {
@@ -33,6 +33,24 @@ export interface HistoryStore {
   getMaxHistoryCount(): number;
 }
 
+/**
+ * Saves a change and shows the result. If only the second part fails, the
+ * change still counts as saved, so nobody repeats it.
+ */
+async function saveAndReload(
+  store: { error: string | null },
+  work: () => Promise<unknown>
+): Promise<boolean> {
+  if (!(await attempt(store, work))) return false;
+  if (!(await attempt(store, loadAll)) && store.error) {
+    store.error = translate(
+      'errors.refreshFailed',
+      'Saved, but the page could not be refreshed. Please reload it.'
+    );
+  }
+  return true;
+}
+
 export default (): HistoryStore => ({
   currentList: null,
   history: [],
@@ -47,35 +65,29 @@ export default (): HistoryStore => ({
     if (this.isGenerating) return false;
     this.isGenerating = true;
 
-    const saved = await attempt(this, async () => {
-      await storage.createDraw();
-      await loadAll();
-    });
+    // The draw must include changes that are still being saved
+    await whenSaved();
+
+    const saved = await saveAndReload(this, () => storage.createDraw());
 
     this.isGenerating = false;
-    return saved !== undefined;
+    return saved;
   },
 
   /**
    * Open a list from history as the current draw
    */
   async loadFromHistory(listId: string): Promise<boolean> {
-    const saved = await attempt(this, async () => {
-      await storage.selectDraw(listId);
-      await loadAll();
-    });
-    return saved !== undefined;
+    const saved = await saveAndReload(this, () => storage.selectDraw(listId));
+    return saved;
   },
 
   /**
    * Clear all history
    */
   async clearHistory(): Promise<boolean> {
-    const saved = await attempt(this, async () => {
-      await storage.clearHistory();
-      await loadAll();
-    });
-    return saved !== undefined;
+    const saved = await saveAndReload(this, () => storage.clearHistory());
+    return saved;
   },
 
   /**
@@ -91,22 +103,18 @@ export default (): HistoryStore => ({
    * Begin a new draw, keeping people, groups and history
    */
   async startFresh(): Promise<boolean> {
-    const saved = await attempt(this, async () => {
-      await storage.startFresh();
-      await loadAll();
-    });
-    return saved !== undefined;
+    const saved = await saveAndReload(this, () => storage.startFresh());
+    return saved;
   },
 
   /**
    * Set up a new draw with the people, groups and name of an old one
    */
   async remake(list: GeneratedList): Promise<boolean> {
-    const saved = await attempt(this, async () => {
-      await storage.restoreSetup(list.id);
-      await loadAll();
-    });
-    return saved !== undefined;
+    const saved = await saveAndReload(this, () =>
+      storage.restoreSetup(list.id)
+    );
+    return saved;
   },
 
   /**
@@ -175,11 +183,10 @@ export default (): HistoryStore => ({
    * @param maxCount - Maximum number of history items to keep
    */
   async setLimit(maxCount: number): Promise<boolean> {
-    const saved = await attempt(this, async () => {
-      await storage.setHistoryLimit(maxCount);
-      await loadAll();
-    });
-    return saved !== undefined;
+    const saved = await saveAndReload(this, () =>
+      storage.setHistoryLimit(maxCount)
+    );
+    return saved;
   },
 
   /**
