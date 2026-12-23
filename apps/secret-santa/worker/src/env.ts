@@ -9,3 +9,14 @@ export interface Env {
   GMAIL_USER: string;
   GMAIL_APP_PASSWORD: string;
 }
+
+/** Anything but an exact "local" is treated as deployed, the stricter one */
+export function isLocal(env: Env): boolean {
+  return env.ENVIRONMENT === 'local';
+}
+
+export function isConfigured(env: Env): boolean {
+  return [env.SHARED_PASSWORD, env.APP_SECRET].every((secret) =>
+    Boolean(secret?.trim())
+  );
+}

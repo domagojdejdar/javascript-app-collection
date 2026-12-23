@@ -23,3 +23,28 @@ export function empty(headers?: HeadersInit): Response {
 export function fail(status: number, code: string): Response {
   return json({ error: code }, status);
 }
+
+const MAX_BODY_BYTES = 10_000;
+
+/** Reads a small JSON object, or returns null for anything else */
+export async function readBody(
+  request: Request
+): Promise<Record<string, unknown> | null> {
+  const type = request.headers.get('Content-Type') ?? '';
+  if (!/^application\/json\s*(;|$)/i.test(type)) return null;
+  if (Number(request.headers.get('Content-Length')) > MAX_BODY_BYTES) {
+    return null;
+  }
+
+  const text = await request.text();
+  if (text.length > MAX_BODY_BYTES) return null;
+
+  try {
+    const body: unknown = JSON.parse(text);
+    return typeof body === 'object' && body !== null && !Array.isArray(body)
+      ? (body as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}

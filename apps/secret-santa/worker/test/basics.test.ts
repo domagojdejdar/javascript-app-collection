@@ -1,14 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
-import worker from '../src/index';
-
-const call = (path: string, init?: RequestInit) =>
-  worker.fetch(
-    new Request(`https://app.test${path}`, init) as Parameters<
-      typeof worker.fetch
-    >[0],
-    env
-  );
+import { call } from './helpers';
 
 describe('worker basics', () => {
   it('creates every table, with emails logged by default', async () => {
