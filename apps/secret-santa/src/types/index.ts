@@ -80,18 +80,6 @@ export interface AppState {
 }
 
 /**
- * Configuration options for assignment generation
- */
-export interface GenerationConfig {
-  /** Whether to allow a participant to draw themselves (should be false) */
-  allowSelfAssignment: boolean;
-  /** Whether to enforce group constraints */
-  enforceGroupConstraints: boolean;
-  /** Maximum attempts to generate valid assignments */
-  maxAttempts: number;
-}
-
-/**
  * Result of an assignment generation attempt
  */
 export interface GenerationResult {
@@ -101,8 +89,6 @@ export interface GenerationResult {
   assignments?: Assignment[];
   /** Error message if failed */
   error?: string;
-  /** Number of attempts taken */
-  attempts: number;
 }
 
 /**

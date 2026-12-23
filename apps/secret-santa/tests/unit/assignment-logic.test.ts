@@ -92,6 +92,22 @@ describe('assignment logic', () => {
       expect(result.error).toBeDefined();
     });
 
+    it('explains when groups leave no valid draw', () => {
+      const participants: Participant[] = ['1', '2', '3', '4', '5'].map(
+        (id) => ({ id, name: `Person ${id}`, createdAt: 1 })
+      );
+      const groups: Group[] = [
+        { id: 'g', name: 'Big', participantIds: ['1', '2', '3'], createdAt: 1 },
+      ];
+
+      const result = generateAssignments(participants, groups);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe(
+        'No valid draw is possible with these groups. Remove someone from a group and try again.'
+      );
+    });
+
     it('should not allow self-assignment', () => {
       const participants: Participant[] = [
         { id: '1', name: 'Alice', createdAt: Date.now() },
