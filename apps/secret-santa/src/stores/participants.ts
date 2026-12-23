@@ -10,6 +10,7 @@ import { attempt } from './attempt';
 export interface ParticipantsStore {
   participants: Participant[];
   error: string | null;
+  errorKey: string | null;
 
   // Actions
   add(name: string, email?: string): Promise<boolean>;
@@ -23,6 +24,7 @@ export interface ParticipantsStore {
 export default (): ParticipantsStore => ({
   participants: [],
   error: null,
+  errorKey: null,
 
   /**
    * Add a new participant

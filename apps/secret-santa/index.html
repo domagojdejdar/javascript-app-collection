@@ -240,7 +240,8 @@
                     @keydown="handleKeyPress($event)"
                     :placeholder="$t('participants.addPlaceholder')"
                     class="input"
-                    :class="{ 'input-error': error }"
+                    :class="{ 'input-error': isWrong('name') }"
+                    :aria-invalid="isWrong('name')"
                     maxlength="50"
                   />
                 </div>

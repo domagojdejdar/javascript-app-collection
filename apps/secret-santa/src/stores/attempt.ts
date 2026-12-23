@@ -33,6 +33,17 @@ function messageFor(error: unknown): string {
     : error.message;
 }
 
+/** Where a failure is shown. The key says which text it is. */
+export interface ErrorHolder {
+  error: string | null;
+  errorKey?: string | null;
+}
+
+/** Whether the failure shown is about this field of a person */
+export function isAbout(store: ErrorHolder, field: 'name' | 'email'): boolean {
+  return !!store.error && !!store.errorKey?.startsWith(`errors.${field}`);
+}
+
 /** Changes that are being saved right now */
 const running = new Set<Promise<unknown>>();
 
@@ -48,11 +59,12 @@ export async function whenSaved(): Promise<void> {
  *   was opened in the meantime
  */
 export async function attempt<T>(
-  store: { error: string | null },
+  store: ErrorHolder,
   work: () => Promise<T>
 ): Promise<{ value: T } | undefined> {
   const usedStorage = storage;
   store.error = null;
+  store.errorKey = null;
 
   try {
     const saving = work();
@@ -62,6 +74,7 @@ export async function attempt<T>(
   } catch (error) {
     if (storage !== usedStorage) return undefined;
     store.error = messageFor(error);
+    store.errorKey = (error instanceof SecretSantaError && error.key) || null;
     return undefined;
   }
 }

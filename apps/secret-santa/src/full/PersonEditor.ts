@@ -2,7 +2,7 @@
  * Alpine component for changing a saved person's name and address
  */
 import { storage } from '@/storage';
-import { attempt } from '@/stores/attempt';
+import { attempt, isAbout } from '@/stores/attempt';
 import type { Participant } from '@/types';
 
 export default (person: Participant) => ({
@@ -11,6 +11,12 @@ export default (person: Participant) => ({
   name: '',
   email: '',
   error: null as string | null,
+  errorKey: null as string | null,
+
+  /** Whether the error is about this field */
+  isWrong(field: 'name' | 'email'): boolean {
+    return isAbout(this, field);
+  },
 
   start(): void {
     const { participants } = (window as any).Alpine.store('participants');

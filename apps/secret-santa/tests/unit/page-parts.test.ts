@@ -22,6 +22,15 @@ describe('page of each version', () => {
     expect(times(page, '<div id="app"')).toBe(1);
   });
 
+  it('can mark the name and the address field in both forms', () => {
+    const page = buildPage(source, true);
+    for (const field of ['name', 'email']) {
+      const mark = `:class="{ 'input-error': isWrong('${field}') }"`;
+      expect(times(page, mark), field).toBe(2);
+      expect(times(page, `:aria-invalid="isWrong('${field}')"`)).toBe(2);
+    }
+  });
+
   it('stops if a part is missing', () => {
     expect(() => buildPage('<!-- full:nothing -->', true)).toThrow();
   });

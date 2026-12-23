@@ -8,6 +8,8 @@
                     :placeholder="$t('access.admin.newEmail')"
                     :aria-label="$t('access.admin.newEmail')"
                     class="input"
+                    :class="{ 'input-error': isWrong('email') }"
+                    :aria-invalid="isWrong('email')"
                     maxlength="254"
                     autocomplete="off"
                   />

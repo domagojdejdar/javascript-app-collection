@@ -260,6 +260,33 @@ describe('lists on screen', () => {
     );
   });
 
+  it.each([
+    ['errors.emailInvalid', 'email'],
+    ['errors.emailTaken', 'email'],
+    ['errors.nameTaken', 'name'],
+    ['errors.tooManyPeople', null],
+  ])('marks the field that %s is about', async (key, field) => {
+    await store('lists').openList('a');
+    const refuse = () => json({ error: 'invalid', key }, 422);
+    answers['POST /api/lists/a/people'] = refuse;
+    answers['PUT /api/lists/a/people/Office-p'] = refuse;
+
+    const input = NameInput() as any;
+    Object.assign(input, { name: 'Ana', email: 'ana@example' });
+    await input.submit();
+    const editor = PersonEditor(store('participants').participants[0]) as any;
+    editor.start();
+    await editor.save();
+
+    for (const form of [input, editor]) {
+      expect(form.error).toBeTruthy();
+      expect(form.isWrong('name')).toBe(field === 'name');
+      expect(form.isWrong('email')).toBe(field === 'email');
+    }
+    input.clearError();
+    expect(input.isWrong('email')).toBe(false);
+  });
+
   it('refreshes the list if only a person was removed elsewhere', async () => {
     await store('lists').openList('a');
     answers['DELETE /api/lists/a/people/old'] = () =>

@@ -4,6 +4,7 @@
  */
 
 import { storage } from '@/storage';
+import { isAbout } from '@/stores/attempt';
 
 export default () => ({
   name: '',
@@ -30,6 +31,13 @@ export default () => ({
    */
   get error() {
     return this.participantsStore?.error || null;
+  },
+
+  /**
+   * Whether the error is about this field
+   */
+  isWrong(field: 'name' | 'email'): boolean {
+    return !!this.participantsStore && isAbout(this.participantsStore, field);
   },
 
   /**
