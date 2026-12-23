@@ -107,7 +107,7 @@ The steps are: name the draw, add people, set groups, draw, check, send emails.
 
 | Order | Provider | Daily cap | Notes |
 |---|---|---|---|
-| 1 | Gmail over SMTP, port 465, app password | 400 (my call) | Google's limit is believed to be about 500. Unverified. |
+| 1 | Gmail over SMTP, port 465, app password | 400 (my call) | Google's limit is believed to be about 500. Unverified. Sending from a deployed Worker was tested on 2026-12-23: Gmail accepted 16 of 16 messages (one request with 1, three with 5) in 5 to 6 ms CPU and 1 to 6 seconds per request. |
 | 2 | Brevo HTTP API | 300 | Replaces the sender address when there is no domain. |
 | 3 | Mailjet HTTP API | 200 | Verifies one address. Gmail senders may land in spam. |
 
