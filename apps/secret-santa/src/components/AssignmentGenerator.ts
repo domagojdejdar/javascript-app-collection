@@ -2,7 +2,7 @@
  * Alpine component for generating Secret Santa assignments
  */
 
-import { REDRAW_PROMPT } from '@/stores/history';
+import { REDRAW_PROMPTS } from '@/stores/history';
 import { showConfirm } from '@/utils/modal';
 import { onPageChange } from '@/utils/router';
 
@@ -126,11 +126,19 @@ export default () => ({
     if (await this.historyStore?.generate(confirmed)) {
       (this as any).$nextTick(() => {
         const assignmentViewer = document.getElementById('assignment-viewer');
-        assignmentViewer?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        assignmentViewer?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
       });
-    } else if (this.historyStore?.errorKey === REDRAW_PROMPT) {
+    } else if (
+      Object.values(REDRAW_PROMPTS).includes(this.historyStore?.errorKey)
+    ) {
+      const question = this.historyStore.error;
       this.historyStore.error = null;
-      showConfirm(REDRAW_PROMPT, () => this.draw(true));
+      (window as any).Alpine.store('globalModal').confirm(question, () =>
+        this.draw(true)
+      );
     }
   },
 
@@ -149,8 +157,16 @@ export default () => ({
   get minimumParticipantsMessage(): string {
     const i18nStore = (window as any).Alpine?.store('i18n');
     const count = this.participantCount;
-    if (count === 0) return i18nStore?.t('assignments.minParticipants') || 'Add at least 2 participants to generate assignments';
-    if (count === 1) return i18nStore?.t('assignments.oneMore') || 'Add 1 more participant to generate assignments';
+    if (count === 0)
+      return (
+        i18nStore?.t('assignments.minParticipants') ||
+        'Add at least 2 participants to generate assignments'
+      );
+    if (count === 1)
+      return (
+        i18nStore?.t('assignments.oneMore') ||
+        'Add 1 more participant to generate assignments'
+      );
     return '';
   },
 });

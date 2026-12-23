@@ -58,7 +58,9 @@ const reasonOf = (step: string, { code, detail }: Reply) =>
 function refusal(step: string, reply: Reply): MailResult {
   const reason = reasonOf(step, reply);
   if (reply.detail === '5.4.5') return { status: 'quota', reason };
-  const aboutThisMail = step === 'RCPT' || step === 'message';
+  // 5.7.x is about the sender or a suspicion of spam, not about the address
+  const aboutThisMail =
+    (step === 'RCPT' || step === 'message') && !/^\d\.7\./.test(reply.detail);
   return {
     status: aboutThisMail && reply.code >= 500 ? 'rejected' : 'unavailable',
     reason,

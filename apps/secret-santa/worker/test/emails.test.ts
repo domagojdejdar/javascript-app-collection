@@ -1,3 +1,4 @@
+import { createExecutionContext } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { decodeMatch } from '../../src/shared/match-link';
@@ -10,6 +11,7 @@ interface Person {
   assignmentId: string;
   name: string;
   email: string;
+  listed: string | null;
   status: string;
   reason: string | null;
 }
@@ -190,7 +192,8 @@ describe('emailing a draw', () => {
       new Request('https://app.test', { method: 'POST' }),
       { ...env, MATCH_PAGE_URL: '' },
       { id: listId } as Parameters<typeof handleEmails>[3],
-      'ana@example.com'
+      'ana@example.com',
+      createExecutionContext()
     );
     expect(await errorOf(answer!)).toEqual([500, 'not_configured']);
     expect(await count('deliveries')).toBe(0);
@@ -364,6 +367,29 @@ describe('emailing a draw', () => {
       expect((await show(second)).isNewest).toBe(true);
     });
 
+    it('warns before cancelling waiting emails, whatever the draw is called', async () => {
+      await addPeople(NAMES.slice(4));
+      const first = await draw();
+      await setMode('live');
+      await start(first, 'live');
+      await next(first);
+      await ana.put(`${list}/draw-name`, { name: 'Family' });
+      const refused = await redraw();
+      expect(refused.status).toBe(409);
+      expect(await refused.json()).toEqual({
+        error: 'emails_waiting',
+        params: { count: 2 },
+      });
+      expect((await next(first)).counts).toEqual({ sent: 7 });
+      expect((await redraw()).status).toBe(201);
+    });
+
+    it('does not warn about emails that are only logged', async () => {
+      const first = await draw();
+      await start(first, 'log');
+      expect((await redraw()).status).toBe(201);
+    });
+
     it('cannot send an older draw', async () => {
       const first = await draw();
       const second = await draw();
@@ -444,6 +470,42 @@ describe('emailing a draw', () => {
         expect(await count("deliveries WHERE status = 'sending'")).toBe(0);
       }
     });
+  });
+
+  it('shows where the list has another address by now', async () => {
+    const path = await draw();
+    const { results } = await env.DB.prepare(
+      "SELECT id FROM people WHERE name IN ('Ana', 'Ivan') ORDER BY name"
+    ).all<{ id: string }>();
+    await ana.put(`${list}/people/${results[0].id}`, {
+      name: 'Ana',
+      email: 'new@example.com',
+    });
+    await ana.del(`${list}/people/${results[1].id}`);
+    const { people } = await show(path);
+    expect(people.map((p) => [p.email, p.listed]).slice(0, 3)).toEqual([
+      ['ana@example.com', 'new@example.com'],
+      ['ivan@example.com', null],
+      ['marta@example.com', 'marta@example.com'],
+    ]);
+  });
+
+  it('finishes a step even if the browser leaves', async () => {
+    const path = await draw();
+    await start(path, 'log');
+    const [listId, drawId] = path.match(/[\w-]{36}/g)!;
+    const { handleEmails } = await import('../src/emails');
+    const waitUntil = vi.fn();
+    await handleEmails(
+      `POST /draws/${drawId}/send/next`,
+      new Request('https://app.test', { method: 'POST' }),
+      env,
+      { id: listId } as Parameters<typeof handleEmails>[3],
+      'ana@example.com',
+      { waitUntil } as unknown as ExecutionContext
+    );
+    expect(waitUntil).toHaveBeenCalledTimes(1);
+    expect(waitUntil.mock.calls[0][0]).toBeInstanceOf(Promise);
   });
 
   describe('correcting an address', () => {

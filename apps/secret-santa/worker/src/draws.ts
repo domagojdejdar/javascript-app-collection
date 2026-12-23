@@ -70,29 +70,44 @@ const setCurrent = (
      WHERE id = ?`
   ).bind(drawId, drawName, Date.now(), listId);
 
+const WAITING_EMAILS = `
+  FROM deliveries JOIN draws ON draws.id = deliveries.draw_id
+  JOIN sends ON sends.draw_id = draws.id AND sends.mode = 'live'
+  WHERE draws.list_id = ?1 AND status = 'pending'`;
+
 /**
  * No new draw while emails are leaving, and only on purpose if people
- * already know their match. Part of the statements that save the draw, so
- * no email can start in between. ?1 list, ?2 name, ?3 confirmed.
+ * already know their match or would never get their email. Part of the
+ * statements that save the draw, so no email can start in between.
+ * ?1 list, ?2 name, ?3 confirmed.
  */
 const MAY_DRAW = `
   NOT EXISTS (SELECT 1 FROM deliveries JOIN draws ON draws.id = draw_id
               WHERE draws.list_id = ?1 AND status = 'sending')
-  AND (?3 = 'yes' OR NOT EXISTS (SELECT 1 FROM emailed_versions
-                                 WHERE list_id = ?1 AND name_key = ?2))`;
+  AND (?3 = 'yes' OR (
+    NOT EXISTS (SELECT 1 FROM emailed_versions
+                WHERE list_id = ?1 AND name_key = ?2)
+    AND NOT EXISTS (SELECT 1 ${WAITING_EMAILS})))`;
 
-/** Why a draw was refused */
-async function findObstacle(
+/** Says why a draw was refused */
+async function explainRefusal(
   env: Env,
-  listId: string
-): Promise<'emails_running' | 'already_emailed'> {
-  const running = await env.DB.prepare(
-    `SELECT 1 FROM deliveries JOIN draws ON draws.id = draw_id
-     WHERE draws.list_id = ? AND status = 'sending'`
+  listId: string,
+  key: string
+): Promise<Response> {
+  const why = await env.DB.prepare(
+    `SELECT
+       (SELECT COUNT(*) FROM deliveries JOIN draws ON draws.id = draw_id
+        WHERE draws.list_id = ?1 AND status = 'sending') AS running,
+       (SELECT COUNT(*) FROM emailed_versions
+        WHERE list_id = ?1 AND name_key = ?2) AS emailed,
+       (SELECT COUNT(*) ${WAITING_EMAILS}) AS waiting`
   )
-    .bind(listId)
-    .first();
-  return running ? 'emails_running' : 'already_emailed';
+    .bind(listId, key)
+    .first<{ running: number; emailed: number; waiting: number }>();
+  if (why?.running) return fail(409, 'emails_running');
+  if (why?.emailed || !why?.waiting) return fail(409, 'already_emailed');
+  return json({ error: 'emails_waiting', params: { count: why.waiting } }, 409);
 }
 
 async function createDraw(
@@ -174,7 +189,7 @@ async function createDraw(
     trimDraws(env, list.id),
   ]);
   if (made.results.length === 0) {
-    return fail(409, await findObstacle(env, list.id));
+    return explainRefusal(env, list.id, key);
   }
   return json({ id }, 201);
 }

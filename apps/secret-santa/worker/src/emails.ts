@@ -73,17 +73,16 @@ const rememberEmailed = (env: Env, draw: DrawRow) =>
 
 /** A step that never finished may have sent its emails */
 async function giveUpOldSteps(env: Env, draw: DrawRow): Promise<void> {
-  const { results } = await env.DB.prepare(
-    `UPDATE deliveries
+  await env.DB.batch([
+    env.DB.prepare(
+      `UPDATE deliveries
      SET claim = NULL, reason = 'no answer', status = iif(
        (SELECT mode FROM sends WHERE draw_id = ?1) = 'live',
        'unknown', 'pending')
-     WHERE draw_id = ?1 AND status = 'sending' AND claimed_at < ?2
-     RETURNING assignment_id`
-  )
-    .bind(draw.id, Date.now() - GIVE_UP_AFTER_MS)
-    .all();
-  if (results.length > 0) await rememberEmailed(env, draw).run();
+     WHERE draw_id = ?1 AND status = 'sending' AND claimed_at < ?2`
+    ).bind(draw.id, Date.now() - GIVE_UP_AFTER_MS),
+    rememberEmailed(env, draw),
+  ]);
 }
 
 /** The same for every draw of a list */
@@ -116,10 +115,9 @@ async function startSending(
   if ((await readSend(env, draw.id))?.mode === 'live') {
     return fail(409, 'already_sent');
   }
-  if (!(await isNewest(env, listId, draw))) return fail(409, 'not_newest');
-
   // Only logged emails are replaced. If another tab started a moment ago,
   // the last two statements change nothing.
+  // The draw must still be the newest when this is saved.
   await env.DB.batch([
     env.DB.prepare(
       `DELETE FROM deliveries WHERE draw_id = ?1 AND EXISTS (
@@ -130,15 +128,17 @@ async function startSending(
     ),
     env.DB.prepare(
       `INSERT INTO sends (draw_id, mode, reply_to, started_at)
-       VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING`
-    ).bind(draw.id, mode, replyTo, Date.now()),
+       SELECT id, ?4, ?5, ?6 FROM draws WHERE id = ?2 AND ${IS_NEWEST}
+       ON CONFLICT DO NOTHING`
+    ).bind(listId, draw.id, nameKey(draw.name), mode, replyTo, Date.now()),
     env.DB.prepare(
       `INSERT INTO deliveries (assignment_id, draw_id, status)
-       SELECT id, draw_id, 'pending' FROM assignments WHERE draw_id = ?
+       SELECT id, draw_id, 'pending' FROM assignments
+       WHERE draw_id = ?1 AND EXISTS (SELECT 1 FROM sends WHERE draw_id = ?1)
        ON CONFLICT DO NOTHING`
     ).bind(draw.id),
   ]);
-  return empty();
+  return (await readSend(env, draw.id)) ? empty() : fail(409, 'not_newest');
 }
 
 const NEW_STATUS: Record<MailResult['status'], DeliveryStatus> = {
@@ -295,8 +295,12 @@ async function showDeliveries(
     readSend(env, draw.id),
     isNewest(env, listId, draw),
     env.DB.prepare(
-      `SELECT assignments.id AS assignmentId, name, email, status, reason
+      `SELECT assignments.id AS assignmentId, assignments.name,
+         assignments.email, status, reason,
+         -- The address in the list by now, null if the person was removed
+         people.email AS listed
        FROM assignments
+       LEFT JOIN people ON people.id = assignments.person_id
        LEFT JOIN deliveries ON deliveries.assignment_id = assignments.id
        WHERE assignments.draw_id = ? ORDER BY position`
     )
@@ -386,7 +390,8 @@ export async function handleEmails(
   request: Request,
   env: Env,
   list: ListRow,
-  hostEmail: string
+  hostEmail: string,
+  ctx: ExecutionContext
 ): Promise<Response | null> {
   const [, method, drawId, action] =
     route.match(
@@ -400,7 +405,12 @@ export async function handleEmails(
   if (call === 'POST send') {
     return startSending(request, env, list.id, draw, hostEmail);
   }
-  if (call === 'POST send/next') return sendNext(env, list.id, draw.id);
+  if (call === 'POST send/next') {
+    const step = sendNext(env, list.id, draw.id);
+    // The result must be saved even if the browser is closed meanwhile
+    ctx.waitUntil(step.catch(() => undefined));
+    return step;
+  }
   if (call === 'POST resend') return resend(request, env, list.id, draw);
   if (call === 'GET deliveries') return showDeliveries(env, list.id, draw);
 

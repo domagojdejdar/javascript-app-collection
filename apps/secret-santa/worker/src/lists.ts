@@ -117,7 +117,8 @@ async function showList(env: Env, list: ListRow): Promise<Response> {
 export async function handleLists(
   request: Request,
   env: Env,
-  session: Session
+  session: Session,
+  ctx: ExecutionContext
 ): Promise<Response | null> {
   const { method } = request;
   const { pathname } = new URL(request.url);
@@ -147,7 +148,7 @@ export async function handleLists(
   const route = `${method} ${rest}`;
   return (
     (await handleSetup(route, request, env, list)) ??
-    (await handleEmails(route, request, env, list, session.user.email)) ??
+    (await handleEmails(route, request, env, list, session.user.email, ctx)) ??
     (await handleDraws(route, request, env, list))
   );
 }

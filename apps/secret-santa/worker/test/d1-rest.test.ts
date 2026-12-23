@@ -1,3 +1,4 @@
+import { createExecutionContext } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { restDatabase } from '../src/d1-rest';
@@ -99,7 +100,12 @@ describe('database through the API, for rescue mode', () => {
       body: JSON.stringify({ name: 'One more' }),
     });
     const session = { user, csrf: '' };
-    const answer = await handleLists(request, { ...env, DB }, session);
+    const answer = await handleLists(
+      request,
+      { ...env, DB },
+      session,
+      createExecutionContext()
+    );
     expect(await answer?.json()).toMatchObject({ key: 'lists.tooMany' });
   });
 

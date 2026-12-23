@@ -201,6 +201,9 @@ const commands = {
     secrets();
     writePrivate(LOCAL, { ...readJson(LOCAL), moving: false });
     console.log(
+      '\nIf you use Mailjet or Brevo, enter their keys again: npm run provider mailjet, or brevo'
+    );
+    console.log(
       `\nThe app has moved. Check that the new address works, then delete the old one:\n${howToDelete}`
     );
   },

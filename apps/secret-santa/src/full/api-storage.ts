@@ -3,7 +3,7 @@
  */
 import { getCurrentLanguage } from '@/i18n';
 import type { AppSnapshot, DrawMeta, DrawStorage } from '@/storage/types';
-import { REDRAW_PROMPT } from '@/stores/history';
+import { REDRAW_PROMPTS } from '@/stores/history';
 import {
   ErrorType,
   SecretSantaError,
@@ -21,8 +21,7 @@ type SavedList = Omit<AppSnapshot, 'currentList' | 'history'> & {
 
 /** Where a refused call has its own text or question */
 function keyOf({ code, key }: ApiError): string | undefined {
-  if (code === 'already_emailed') return REDRAW_PROMPT;
-  return code === 'invalid' ? key : undefined;
+  return code === 'invalid' ? key : REDRAW_PROMPTS[code];
 }
 
 /** Turns a refused call into an error the stores can show */

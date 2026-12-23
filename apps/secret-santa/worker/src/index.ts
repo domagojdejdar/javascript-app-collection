@@ -49,7 +49,7 @@ async function handle(
   if (route === 'POST /api/logout') return signOut(request, env);
 
   return (
-    (await handleLists(request, env, session)) ??
+    (await handleLists(request, env, session, ctx)) ??
     (await handleAdmin(route, request, env, session)) ??
     fail(404, 'not_found')
   );

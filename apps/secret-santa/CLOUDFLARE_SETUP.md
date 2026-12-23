@@ -72,7 +72,7 @@ Open **Access and emails** below your lists to choose the mode:
 
 The mode counts for all users. It is always shown while a list is open, and again before anything is sent.
 
-1. Draw, then check a match by typing a name.
+1. Draw, then check a match by typing a name. If you change people after drawing, the app shows where the draw still has the old address.
 2. Press the button under **Emails** and confirm. Keep the page open until it is done. If it stops, open the draw again and press **Continue**. Nobody gets the email twice.
 3. Look at the result:
 
@@ -125,7 +125,7 @@ The app's name ends in random characters, so strangers cannot find it and use up
 - do not post the address publicly.
 - keep a copy of `deploy.local.json` in your password manager. Without it, `npm run setup` finds the same database but makes a new address.
 
-**If the app's address leaks,** run `npm run move-address`. It moves the app to a new address with the same data and asks for the secrets again. Everyone has to sign in again. Then delete the old address with the command it prints, so visits to it stop using your limit. If the move stops partway, run the same command again and it continues. Old names stay listed in `deploy.local.json`. The match page stays where it is, so links already sent keep working.
+**If the app's address leaks,** run `npm run move-address`. It moves the app to a new address with the same data and asks for the secrets again. If you use Mailjet or Brevo, also run `npm run provider …` again. Everyone has to sign in again. Then delete the old address with the command it prints, so visits to it stop using your limit. If the move stops partway, run the same command again and it continues. Old names stay listed in `deploy.local.json`. The match page stays where it is, so links already sent keep working.
 
 ## When the daily limit is reached
 

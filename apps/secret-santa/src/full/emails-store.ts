@@ -4,6 +4,7 @@
 import type { Alpine } from 'alpinejs';
 import { loadAll } from '@/stores/draw';
 import { showConfirm } from '@/utils/modal';
+import { getCurrentPage, onPageChange } from '@/utils/router';
 import { getCurrentLanguage } from '@/i18n';
 import { messageFor, nextReset, type EmailMode } from './access-store';
 import { ApiError, type api } from './client';
@@ -22,6 +23,8 @@ export interface Recipient {
   assignmentId: string;
   name: string;
   email: string;
+  /** Their address in the list by now, null if they were removed */
+  listed: string | null;
   /** Null until the host presses Send emails */
   status: Status | null;
   reason: string | null;
@@ -88,8 +91,31 @@ export default () => ({
   /** Never sent, or only logged so far */
   get canStart(): boolean {
     return (
-      this.isNewest && !this.running && !this.isPaused && this.mode !== 'live'
+      this.isNewest &&
+      !this.running &&
+      !this.isPaused &&
+      this.mode !== 'live' &&
+      !store('history').isGenerating
     );
+  },
+
+  /** A send keeps its mode, even if the setting changes later */
+  get shownMode(): EmailMode | null {
+    const isDecided = this.mode === 'live' || this.running || this.isPaused;
+    return isDecided ? this.mode : store('access').emailMode;
+  },
+
+  /** The email would not go where the list says by now */
+  differs({ email, listed, status }: Recipient): boolean {
+    return (
+      this.isNewest &&
+      listed !== email &&
+      !['sent', 'sending', 'cancelled'].includes(status ?? '')
+    );
+  },
+
+  get differing(): number {
+    return this.people.filter((person) => this.differs(person)).length;
   },
 
   get summary(): string {
@@ -98,12 +124,14 @@ export default () => ({
       .join(' · ');
   },
 
-  /** Everyone if asked for, otherwise only those who may have no email */
+  /** Everyone if asked for, otherwise only those who need attention */
   get visible(): Recipient[] {
     return this.showAll
       ? this.people
-      : this.people.filter(({ status }) =>
-          ['failed', 'unknown'].includes(status ?? '')
+      : this.people.filter(
+          (person) =>
+            ['failed', 'unknown'].includes(person.status ?? '') ||
+            this.differs(person)
         );
   },
 
@@ -199,14 +227,26 @@ export default () => ({
     this.counts = counts;
   },
 
+  /** Asks first. Does nothing if another draw is on screen by then. */
+  confirmFor(key: string, work: () => Promise<void>, params?: object): void {
+    const { visit } = this;
+    showConfirm(
+      `emails.${key}`,
+      () => {
+        if (visit === this.visit) void work();
+      },
+      params
+    );
+  },
+
   /** Says exactly what will happen before anything does */
   ask(): void {
-    if (this.running) return;
+    if (!this.canStart) return;
     const mode: EmailMode = store('access').emailMode;
     const { name, version } = store('history').currentList ?? {};
-    showConfirm(
-      mode === 'live' ? 'emails.confirmLive' : 'emails.confirmLog',
-      () => void this.start(mode),
+    this.confirmFor(
+      mode === 'live' ? 'confirmLive' : 'confirmLog',
+      () => this.start(mode),
       { name, version, count: this.total }
     );
   },
@@ -236,6 +276,15 @@ export default () => ({
       const { failure } = this;
       await this.load();
       if (visit === this.visit) this.failure = failure;
+    }
+  },
+
+  /** Nobody should send for real while the setting says otherwise */
+  askToContinue(): void {
+    if (this.mode === 'live' && store('access').emailMode !== 'live') {
+      this.confirmFor('confirmContinue', () => this.resume());
+    } else {
+      void this.resume();
     }
   },
 
@@ -287,9 +336,9 @@ export default () => ({
   },
 
   askAgain(person: Recipient): void {
-    showConfirm(
-      'emails.resendPrompt',
-      () => void this.sendAgain(person.assignmentId),
+    this.confirmFor(
+      this.isPaused ? 'resendPromptWaiting' : 'resendPrompt',
+      () => this.sendAgain(person.assignmentId),
       { name: person.name, email: person.email }
     );
   },
@@ -315,6 +364,15 @@ export default () => ({
     this.editing = person.assignmentId;
     this.newEmail = person.email;
     this.updatePerson = true;
+  },
+
+  /** Send to the address the list has by now */
+  async useListed(person: Recipient): Promise<void> {
+    if (!person.listed) return;
+    this.edit(person);
+    this.newEmail = person.listed;
+    this.updatePerson = false;
+    await this.saveAddress();
   },
 
   async saveAddress(): Promise<void> {
@@ -368,5 +426,11 @@ export function followOpenDraw(alpine: Alpine): void {
     const draw = listId && drawId ? { listId, drawId } : null;
     // Later, so this only runs again for another list or draw
     queueMicrotask(() => void store('emails').follow(draw));
+  });
+  // People may have been changed on another page
+  onPageChange(() => {
+    const emails = store('emails');
+    const isShown = getCurrentPage() === 'assignments';
+    if (isShown && emails.draw && !emails.running) void emails.load();
   });
 }

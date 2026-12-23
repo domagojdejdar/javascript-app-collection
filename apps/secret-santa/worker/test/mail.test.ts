@@ -83,6 +83,15 @@ describe('building a message', () => {
 });
 
 describe('sending through Gmail', () => {
+  it('does not blame the addresses when Gmail blocks the sender', async () => {
+    const { statuses } = await send(
+      (command) =>
+        command.startsWith('RCPT') ? '550 5.7.1 Blocked\r\n' : undefined,
+      three
+    );
+    expect(statuses).toEqual(Array(3).fill('unavailable'));
+  });
+
   it('sends several mails over one connection', async () => {
     const { server, statuses } = await send(undefined, three.slice(0, 2));
     expect(statuses).toEqual(['sent', 'sent']);

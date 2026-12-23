@@ -7,8 +7,11 @@ import { storage } from '@/storage';
 import { attempt, translate, whenSaved } from './attempt';
 import { loadAll } from './draw';
 
-/** Error key of a draw that needs a confirmation, and its question */
-export const REDRAW_PROMPT = 'emails.redrawPrompt';
+/** Error keys of draws that need a confirmation. The error is the question. */
+export const REDRAW_PROMPTS: Record<string, string> = {
+  already_emailed: 'emails.redrawPrompt',
+  emails_waiting: 'emails.cancelPrompt',
+};
 
 export interface HistoryStore {
   currentList: GeneratedList | null;

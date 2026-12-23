@@ -12,6 +12,7 @@ import groupsStore from '@/stores/groups';
 import historyStore from '@/stores/history';
 import i18nStore from '@/stores/i18n';
 import participantsStore from '@/stores/participants';
+import { navigateTo } from '@/utils/router';
 
 const store = (name: string) => Alpine.store(name) as any;
 const json = (body: unknown, status = 200) =>
@@ -31,6 +32,7 @@ const people = (...statuses: (string | null)[]) =>
     assignmentId: `as${i}`,
     name: ['Ana', 'Ivan', 'Marta'][i],
     email: `p${i}@example.com`,
+    listed: `p${i}@example.com`,
     status,
     reason: null,
   }));
@@ -136,6 +138,86 @@ describe('emails on screen', () => {
     await store('access').refresh();
     store('emails').ask();
     expect(store('globalModal').message).toContain('Nothing is sent');
+  });
+
+  it('forgets a confirmation when another draw is on screen by now', async () => {
+    store('emails').ask();
+    const { confirmCallback } = store('globalModal');
+    store('emails').askAgain(store('emails').people[0]);
+    const again = store('globalModal').confirmCallback;
+    store('history').currentList = draws[1];
+    await vi.waitFor(() => expect(store('emails').draw.drawId).toBe('d1'));
+    confirmCallback();
+    again();
+    await flush();
+    expect(sends()).toEqual([]);
+  });
+
+  it('cannot be started while a new draw is made', () => {
+    expect(store('emails').canStart).toBe(true);
+    store('history').isGenerating = true;
+    expect(store('emails').canStart).toBe(false);
+  });
+
+  it('shows the mode of a send that has started, and asks before going on', async () => {
+    mode = 'log';
+    await store('access').refresh();
+    expect(store('emails').shownMode).toBe('log');
+    deliveries = {
+      mode: 'live',
+      isNewest: true,
+      people: people('sent', 'pending', 'failed'),
+    };
+    await store('emails').load();
+    expect(store('emails').shownMode).toBe('live');
+    store('emails').askToContinue();
+    expect(store('globalModal').message).toContain('really sent');
+    await flush();
+    expect(sends()).toEqual([]);
+    answers[`POST ${DRAW}/send/next`] = () => step({ sent: 2, failed: 1 });
+    store('globalModal').handleConfirm();
+    await vi.waitFor(() => expect(sends()).toHaveLength(1));
+    await vi.waitFor(() => expect(store('emails').running).toBe(false));
+
+    store('emails').askAgain(store('emails').people[2]);
+    expect(store('globalModal').message).toContain('Really send');
+    // Others are still waiting, and would get theirs too
+    expect(store('globalModal').message).toContain('still waiting');
+  });
+
+  it('points out addresses that differ from the list', async () => {
+    const [ana, ivan, marta] = people(null, null, null);
+    deliveries.people = [
+      { ...ana, listed: 'new@example.com' },
+      { ...ivan, listed: null },
+      marta,
+    ];
+    navigateTo('groups');
+    navigateTo('assignments');
+    await vi.waitFor(() => expect(store('emails').people[1].listed).toBeNull());
+    expect(store('emails').visible.map((p: any) => p.name)).toEqual([
+      'Ana',
+      'Ivan',
+    ]);
+    const path = `PUT ${DRAW}/addresses/as0`;
+    answers[path] = () => json({ personUpdated: false });
+    await store('emails').useListed(store('emails').people[0]);
+    expect(bodies[path]).toEqual({
+      email: 'new@example.com',
+      updatePerson: false,
+    });
+    expect(store('emails').note).toBeNull();
+  });
+
+  it('can be loaded again after a failure', async () => {
+    answers[`GET ${DRAW}/deliveries`] = () => Promise.reject(new Error('x'));
+    await store('emails').follow(null);
+    await store('emails').follow({ listId: 'a', drawId: 'd2' });
+    expect(store('emails').error).toContain('No connection');
+    delete answers[`GET ${DRAW}/deliveries`];
+    await store('emails').load();
+    expect(store('emails').error).toBeNull();
+    expect(store('emails').total).toBe(3);
   });
 
   it('sends step by step and shows the result', async () => {
@@ -379,6 +461,19 @@ describe('emails on screen', () => {
         expect(calls.filter((c) => c === path)).toHaveLength(3)
       );
       expect(bodies[path]).toMatchObject({ confirmed: true });
+    });
+
+    it('says how many people would never get their email', async () => {
+      answers[path] = () =>
+        bodies[path].confirmed
+          ? json({ id: 'd3' }, 201)
+          : json({ error: 'emails_waiting', params: { count: 2 } }, 409);
+      await generator().generate();
+      expect(store('globalModal').message).toContain('2');
+      expect(store('globalModal').message).toContain('never');
+      expect(store('history').error).toBeNull();
+      store('globalModal').handleConfirm();
+      await vi.waitFor(() => expect(bodies[path].confirmed).toBe(true));
     });
 
     it('explains that emails are leaving right now', async () => {
