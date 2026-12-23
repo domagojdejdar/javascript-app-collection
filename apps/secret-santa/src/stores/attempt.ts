@@ -1,3 +1,4 @@
+import { storage } from '@/storage';
 import { ErrorType, SecretSantaError } from '@/types';
 
 /**
@@ -35,17 +36,21 @@ function messageFor(error: unknown): string {
 /**
  * Runs a change that must be saved, and puts any failure in store.error
  *
- * @returns the saved result, or undefined if it failed
+ * @returns the saved result, or undefined if it failed or if another list
+ *   was opened in the meantime
  */
 export async function attempt<T>(
   store: { error: string | null },
   work: () => Promise<T>
 ): Promise<{ value: T } | undefined> {
+  const usedStorage = storage;
   store.error = null;
 
   try {
-    return { value: await work() };
+    const value = await work();
+    return storage === usedStorage ? { value } : undefined;
   } catch (error) {
+    if (storage !== usedStorage) return undefined;
     store.error = messageFor(error);
     return undefined;
   }

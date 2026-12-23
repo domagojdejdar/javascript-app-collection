@@ -18,13 +18,20 @@ export interface AppSnapshot {
   groups: Group[];
   currentList: GeneratedList | null;
   history: GeneratedList[];
+  /** Only if it is saved with the list */
+  historyLimit?: number;
 }
 
 /** Every method rejects if the change could not be saved */
 export interface DrawStorage {
   load(): Promise<AppSnapshot>;
   setDrawName(name: string): Promise<DrawMeta>;
-  addParticipant(input: { name: string }): Promise<Participant>;
+  addParticipant(input: { name: string; email?: string }): Promise<Participant>;
+  /** Only in the full version */
+  updateParticipant?(
+    id: string,
+    input: { name: string; email: string }
+  ): Promise<Participant>;
   /** Also removes them from groups. Groups left empty are removed. */
   removeParticipant(id: string): Promise<void>;
   /** Also removes all groups */
@@ -32,10 +39,11 @@ export interface DrawStorage {
   createGroup(name: string): Promise<Group>;
   setGroupMembers(id: string, participantIds: string[]): Promise<void>;
   removeGroup(id: string): Promise<void>;
-  replaceSetup(participants: Participant[], groups: Group[]): Promise<void>;
   /** Rejects with a readable message and changes nothing if no draw is possible */
-  createDraw(): Promise<GeneratedList>;
-  selectDraw(id: string): Promise<GeneratedList>;
+  createDraw(): Promise<unknown>;
+  selectDraw(id: string): Promise<unknown>;
+  /** Sets up a new draw with the people, groups and name of an old one */
+  restoreSetup(drawId: string): Promise<void>;
   /** Resolves to the receiver's name, or null if the typed name is wrong */
   reveal(
     drawId: string,
@@ -44,8 +52,8 @@ export interface DrawStorage {
   ): Promise<string | null>;
   clearCurrentDraw(): Promise<void>;
   clearHistory(): Promise<void>;
-  /** Keeps only the newest draws */
-  trimHistory(maxCount: number): Promise<void>;
+  /** Keeps only the newest draws, now and after each new draw */
+  setHistoryLimit(count: number): Promise<void>;
   /** Clears the current draw and its name. Keeps people, groups and history. */
   startFresh(): Promise<void>;
 }

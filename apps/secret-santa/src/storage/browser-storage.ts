@@ -151,7 +151,7 @@ function findDraw(id: string): GeneratedList {
   return draw;
 }
 
-export function createBrowserStorage(): DrawStorage {
+export function createBrowserStorage() {
   return {
     async load() {
       return {
@@ -228,10 +228,13 @@ export function createBrowserStorage(): DrawStorage {
         local.saveGroups(local.loadGroups().filter((g) => g.id !== id));
       }),
 
-    replaceSetup: (participants, groups) =>
+    restoreSetup: (drawId) =>
       change(() => {
-        local.saveParticipants(participants);
-        local.saveGroups(groups);
+        const draw = findDraw(drawId);
+        local.saveParticipants(draw.participants);
+        local.saveGroups(draw.groups);
+        local.clearCurrentList();
+        saveMeta(draw.name ? metaFor(draw.name) : { name: '', lastVersion: 0 });
       }),
 
     createDraw: () =>
@@ -322,7 +325,8 @@ export function createBrowserStorage(): DrawStorage {
 
     clearHistory: () => change(() => local.clearHistory()),
 
-    trimHistory: (maxCount) =>
+    // The limit itself is saved with the other settings
+    setHistoryLimit: (maxCount) =>
       change(() => {
         localStorage.setItem(
           StorageKeys.HISTORY,
@@ -335,5 +339,5 @@ export function createBrowserStorage(): DrawStorage {
         local.clearCurrentList();
         saveMeta({ name: '', lastVersion: 0 });
       }),
-  };
+  } satisfies DrawStorage;
 }

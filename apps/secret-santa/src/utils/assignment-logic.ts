@@ -163,7 +163,8 @@ export function validateAssignments(
 
   // Check that all assignments are valid
   for (const assignment of assignments) {
-    if (!isValidAssignment(assignment.giverId, assignment.receiverId, groups)) {
+    const { giverId, receiverId } = assignment;
+    if (!receiverId || !isValidAssignment(giverId, receiverId, groups)) {
       return false;
     }
   }

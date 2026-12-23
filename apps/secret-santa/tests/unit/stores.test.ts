@@ -178,7 +178,7 @@ describe('stores', () => {
     await draw.setName('Office');
     await history.generate();
     await history.generate();
-    await history.trimHistory(1);
+    await history.setLimit(1);
 
     expect(history.history.map((list) => list.version)).toEqual([2]);
     expect((await storage.load()).history).toHaveLength(1);

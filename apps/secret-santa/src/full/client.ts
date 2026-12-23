@@ -4,7 +4,10 @@
 export class ApiError extends Error {
   constructor(
     public code: string,
-    public status: number
+    public status: number,
+    /** Translation key and values, for input that breaks a rule */
+    public key?: string,
+    public params?: Record<string, string | number>
   ) {
     super(code);
     this.name = 'ApiError';
@@ -60,7 +63,12 @@ export async function api<T = void>(
     throw new ApiError('unavailable', response.status);
   }
   if (!response.ok) {
-    throw new ApiError(data?.error ?? 'unavailable', response.status);
+    throw new ApiError(
+      data?.error ?? 'unavailable',
+      response.status,
+      data?.key,
+      data?.params
+    );
   }
   return data;
 }

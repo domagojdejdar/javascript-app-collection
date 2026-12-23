@@ -23,8 +23,14 @@ function loadConfig(): AppConfig {
 
     const parsed = JSON.parse(stored);
     return {
-      maxHistoryCount: typeof parsed.maxHistoryCount === 'number' ? parsed.maxHistoryCount : DEFAULT_CONFIG.maxHistoryCount,
-      allowHistoryAssignmentView: typeof parsed.allowHistoryAssignmentView === 'boolean' ? parsed.allowHistoryAssignmentView : DEFAULT_CONFIG.allowHistoryAssignmentView,
+      maxHistoryCount:
+        typeof parsed.maxHistoryCount === 'number'
+          ? parsed.maxHistoryCount
+          : DEFAULT_CONFIG.maxHistoryCount,
+      allowHistoryAssignmentView:
+        typeof parsed.allowHistoryAssignmentView === 'boolean'
+          ? parsed.allowHistoryAssignmentView
+          : DEFAULT_CONFIG.allowHistoryAssignmentView,
     };
   } catch (error) {
     console.error('Error loading config:', error);
@@ -49,7 +55,8 @@ export interface ConfigStore extends AppConfig {
   /** Resolves to false, changing nothing, if old draws could not be removed */
   setMaxHistoryCount(count: number): Promise<boolean>;
   setAllowHistoryAssignmentView(allow: boolean): void;
-  resetToDefaults(): void;
+  /** Resolves to false, changing nothing, if saving failed */
+  resetToDefaults(): Promise<boolean>;
 }
 
 export default (): ConfigStore => ({
@@ -73,11 +80,9 @@ export default (): ConfigStore => ({
       return false;
     }
 
-    // If reduced, remove the oldest draws first
-    if (count < this.maxHistoryCount) {
-      const historyStore = (window as any).Alpine?.store('history');
-      if (historyStore && !(await historyStore.trimHistory(count))) return false;
-    }
+    // Draws over the new limit are removed first
+    const historyStore = (window as any).Alpine?.store('history');
+    if (historyStore && !(await historyStore.setLimit(count))) return false;
 
     this.maxHistoryCount = count;
     saveConfig({
@@ -101,9 +106,13 @@ export default (): ConfigStore => ({
   /**
    * Reset all settings to defaults
    */
-  resetToDefaults() {
-    this.maxHistoryCount = DEFAULT_CONFIG.maxHistoryCount;
-    this.allowHistoryAssignmentView = DEFAULT_CONFIG.allowHistoryAssignmentView;
-    saveConfig({ ...DEFAULT_CONFIG });
+  async resetToDefaults(): Promise<boolean> {
+    if (!(await this.setMaxHistoryCount(DEFAULT_CONFIG.maxHistoryCount))) {
+      return false;
+    }
+    this.setAllowHistoryAssignmentView(
+      DEFAULT_CONFIG.allowHistoryAssignmentView
+    );
+    return true;
   },
 });

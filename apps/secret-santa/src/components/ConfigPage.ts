@@ -34,7 +34,11 @@ export default () => ({
    * Initialize component
    */
   init() {
-    this.tempMaxHistoryCount = this.configStore?.maxHistoryCount || 5;
+    this.cancelMaxHistoryCount();
+    // In the full version each list has its own limit
+    (this as any).$watch?.('maxHistoryCount', () =>
+      this.cancelMaxHistoryCount()
+    );
   },
 
   /**
@@ -78,13 +82,23 @@ export default () => ({
       return;
     }
 
-    const removed = this.currentHistoryCount - this.tempMaxHistoryCount;
-    if (!(await this.configStore?.setMaxHistoryCount(this.tempMaxHistoryCount))) {
+    await this.change(() =>
+      this.configStore?.setMaxHistoryCount(this.tempMaxHistoryCount)
+    );
+  },
+
+  /**
+   * Change the settings, and say if that failed or removed old draws
+   */
+  async change(work: () => Promise<boolean>) {
+    const before = this.currentHistoryCount;
+    if (!(await work())) {
       showStoreError('history');
       return;
     }
-    this.hasUnsavedChanges = false;
+    this.cancelMaxHistoryCount();
 
+    const removed = before - this.currentHistoryCount;
     if (removed > 0) {
       showAlert('config.maxHistory.trimmed', { count: removed });
     }
@@ -102,7 +116,9 @@ export default () => ({
    * Toggle allow history assignment view
    */
   toggleAllowHistoryAssignmentView() {
-    this.configStore?.setAllowHistoryAssignmentView(!this.allowHistoryAssignmentView);
+    this.configStore?.setAllowHistoryAssignmentView(
+      !this.allowHistoryAssignmentView
+    );
   },
 
   /**
@@ -110,9 +126,7 @@ export default () => ({
    */
   resetToDefaults() {
     showConfirm('config.resetDefaults.prompt', () => {
-      this.configStore?.resetToDefaults();
-      this.tempMaxHistoryCount = 5;
-      this.hasUnsavedChanges = false;
+      void this.change(() => this.configStore?.resetToDefaults());
     });
   },
 

@@ -12,7 +12,7 @@ export interface ParticipantsStore {
   error: string | null;
 
   // Actions
-  add(name: string): Promise<boolean>;
+  add(name: string, email?: string): Promise<boolean>;
   remove(id: string): Promise<boolean>;
   clear(): Promise<boolean>;
   getById(id: string): Participant | undefined;
@@ -27,10 +27,13 @@ export default (): ParticipantsStore => ({
   /**
    * Add a new participant
    * @param name - Name of the participant to add
+   * @param email - Address, only in the full version
    * @returns true if successful, false if validation or saving fails
    */
-  async add(name: string): Promise<boolean> {
-    const saved = await attempt(this, () => storage.addParticipant({ name }));
+  async add(name: string, email?: string): Promise<boolean> {
+    const saved = await attempt(this, () =>
+      storage.addParticipant({ name, email })
+    );
     if (saved) this.participants.push(saved.value);
     return saved !== undefined;
   },

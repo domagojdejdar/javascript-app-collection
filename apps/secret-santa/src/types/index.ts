@@ -10,6 +10,8 @@ export interface Participant {
   id: string;
   /** Display name of the participant */
   name: string;
+  /** Only in the full version */
+  email?: string;
   /** Timestamp when the participant was added */
   createdAt: number;
 }
@@ -37,8 +39,11 @@ export interface Assignment {
   id: string;
   /** ID of the participant who gives the gift (giver) */
   giverId: string;
-  /** ID of the participant who receives the gift (receiver) */
-  receiverId: string;
+  /**
+   * ID of the participant who receives the gift (receiver).
+   * The full version leaves it out and tells one match at a time.
+   */
+  receiverId?: string;
   /** Whether this assignment has been revealed to the giver */
   revealed: boolean;
   /** Timestamp when the assignment was revealed (if revealed) */

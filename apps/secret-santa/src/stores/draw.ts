@@ -3,7 +3,7 @@
  */
 
 import { storage } from '@/storage';
-import type { DrawMeta } from '@/storage/types';
+import type { AppSnapshot, DrawMeta } from '@/storage/types';
 import { validateDrawName } from '@/utils/validation';
 import { attempt } from './attempt';
 
@@ -59,10 +59,9 @@ export default (): DrawStore => ({
 });
 
 /**
- * Fill every store from storage
+ * Fill every store with what was saved
  */
-export async function loadAll(): Promise<void> {
-  const snapshot = await storage.load();
+export function showSnapshot(snapshot: AppSnapshot): void {
   const store = (name: string) => (window as any).Alpine.store(name);
 
   store('draw').apply(snapshot.meta);
@@ -70,4 +69,16 @@ export async function loadAll(): Promise<void> {
   store('groups').groups = snapshot.groups;
   store('history').currentList = snapshot.currentList;
   store('history').history = snapshot.history;
+  if (snapshot.historyLimit) {
+    store('config').maxHistoryCount = snapshot.historyLimit;
+  }
+}
+
+/**
+ * Load everything from storage, unless another list was opened meanwhile
+ */
+export async function loadAll(): Promise<void> {
+  const usedStorage = storage;
+  const snapshot = await storage.load();
+  if (storage === usedStorage) showSnapshot(snapshot);
 }

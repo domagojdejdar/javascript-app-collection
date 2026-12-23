@@ -29,7 +29,7 @@ export interface HistoryStore {
   revealed(): Assignment[];
   getAssignmentForGiver(giverId: string): Assignment | undefined;
   canGenerate(): boolean;
-  trimHistory(maxCount: number): Promise<boolean>;
+  setLimit(maxCount: number): Promise<boolean>;
   getMaxHistoryCount(): number;
 }
 
@@ -47,8 +47,10 @@ export default (): HistoryStore => ({
     if (this.isGenerating) return false;
     this.isGenerating = true;
 
-    const saved = await attempt(this, () => storage.createDraw());
-    if (saved) await loadAll();
+    const saved = await attempt(this, async () => {
+      await storage.createDraw();
+      await loadAll();
+    });
 
     this.isGenerating = false;
     return saved !== undefined;
@@ -58,8 +60,10 @@ export default (): HistoryStore => ({
    * Open a list from history as the current draw
    */
   async loadFromHistory(listId: string): Promise<boolean> {
-    const saved = await attempt(this, () => storage.selectDraw(listId));
-    if (saved) await loadAll();
+    const saved = await attempt(this, async () => {
+      await storage.selectDraw(listId);
+      await loadAll();
+    });
     return saved !== undefined;
   },
 
@@ -67,8 +71,10 @@ export default (): HistoryStore => ({
    * Clear all history
    */
   async clearHistory(): Promise<boolean> {
-    const saved = await attempt(this, () => storage.clearHistory());
-    if (saved) this.history = [];
+    const saved = await attempt(this, async () => {
+      await storage.clearHistory();
+      await loadAll();
+    });
     return saved !== undefined;
   },
 
@@ -85,8 +91,10 @@ export default (): HistoryStore => ({
    * Begin a new draw, keeping people, groups and history
    */
   async startFresh(): Promise<boolean> {
-    const saved = await attempt(this, () => storage.startFresh());
-    if (saved) await loadAll();
+    const saved = await attempt(this, async () => {
+      await storage.startFresh();
+      await loadAll();
+    });
     return saved !== undefined;
   },
 
@@ -95,11 +103,9 @@ export default (): HistoryStore => ({
    */
   async remake(list: GeneratedList): Promise<boolean> {
     const saved = await attempt(this, async () => {
-      await storage.replaceSetup(list.participants, list.groups);
-      await storage.startFresh();
-      if (list.name) await storage.setDrawName(list.name);
+      await storage.restoreSetup(list.id);
+      await loadAll();
     });
-    await loadAll();
     return saved !== undefined;
   },
 
@@ -165,12 +171,14 @@ export default (): HistoryStore => ({
   },
 
   /**
-   * Trim history to a specific maximum count
+   * Keep at most this many draws
    * @param maxCount - Maximum number of history items to keep
    */
-  async trimHistory(maxCount: number): Promise<boolean> {
-    const saved = await attempt(this, () => storage.trimHistory(maxCount));
-    if (saved) this.history = this.history.slice(0, maxCount);
+  async setLimit(maxCount: number): Promise<boolean> {
+    const saved = await attempt(this, async () => {
+      await storage.setHistoryLimit(maxCount);
+      await loadAll();
+    });
     return saved !== undefined;
   },
 

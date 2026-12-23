@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createBrowserStorage } from '@/storage/browser-storage';
-import type { DrawStorage } from '@/storage/types';
 
 const people = ['Ana', 'Ivan', 'Marta'].map((name, i) => ({
   id: `p${i}`,
@@ -22,7 +21,7 @@ const seed = (key: string, value: unknown) =>
   localStorage.setItem(`secret-santa-${key}`, JSON.stringify(value));
 
 describe('browser storage', () => {
-  let storage: DrawStorage;
+  let storage: ReturnType<typeof createBrowserStorage>;
 
   beforeEach(() => {
     localStorage.clear();
@@ -74,6 +73,34 @@ describe('browser storage', () => {
     await storage.clearCurrentDraw();
     await storage.setDrawName('Office');
     expect((await storage.createDraw()).version).toBe(3);
+  });
+
+  it('puts the setup of an old draw back, or changes nothing', async () => {
+    await storage.setDrawName('Office');
+    const { id } = await storage.createDraw();
+    await storage.removeParticipant('p0');
+    await storage.setDrawName('Other');
+    const before = await storage.load();
+
+    const save = localStorage.setItem.bind(localStorage);
+    const full = vi
+      .spyOn(localStorage, 'setItem')
+      .mockImplementation((key, value) => {
+        if (key === 'secret-santa-draw-meta' && value.includes('Office')) {
+          throw new DOMException('full', 'QuotaExceededError');
+        }
+        save(key, value);
+      });
+    await expect(storage.restoreSetup(id)).rejects.toThrow();
+    expect(await storage.load()).toEqual(before);
+
+    full.mockRestore();
+    await storage.restoreSetup(id);
+    expect(await storage.load()).toMatchObject({
+      meta: { name: 'Office', lastVersion: 1 },
+      participants: people,
+      currentList: null,
+    });
   });
 
   it('keeps names in a draw after a person is removed', async () => {

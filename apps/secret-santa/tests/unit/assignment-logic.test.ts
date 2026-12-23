@@ -161,7 +161,7 @@ describe('assignment logic', () => {
         groups.forEach((group) => {
           const bothInGroup =
             group.participantIds.includes(assignment.giverId) &&
-            group.participantIds.includes(assignment.receiverId);
+            group.participantIds.includes(assignment.receiverId!);
           expect(bothInGroup).toBe(false);
         });
       });
