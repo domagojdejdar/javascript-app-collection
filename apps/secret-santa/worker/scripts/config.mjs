@@ -23,6 +23,18 @@ export function newName() {
   return `secret-santa-${suffix}`;
 }
 
+const MATCH_NAME = 'secret-santa-match';
+
+/** Every account has one workers.dev address for all its apps */
+export function matchUrlFrom(subdomain) {
+  if (!/^[a-z0-9-]+$/.test(subdomain ?? '')) {
+    throw new Error(
+      'Your workers.dev address was not found. Open Workers & Pages on Cloudflare once to choose it.'
+    );
+  }
+  return `https://${MATCH_NAME}.${subdomain}.workers.dev/`;
+}
+
 const isName = (value) => /^secret-santa-[a-z0-9]{10}$/.test(value ?? '');
 
 export function checkLocal(local) {
@@ -30,7 +42,9 @@ export function checkLocal(local) {
     isName(local?.name) &&
     /^[0-9a-f-]{36}$/.test(local?.databaseId ?? '') &&
     /^[0-9a-f]{32}$/.test(local?.accountId ?? '') &&
-    (local.oldNames ?? []).every(isName);
+    (local.oldNames ?? []).every(isName) &&
+    (local.matchUrl === undefined ||
+      /^https:\/\/[a-z0-9.-]+\/$/.test(local.matchUrl));
   if (!isComplete) {
     throw new Error(
       'deploy.local.json is missing or incomplete. Run "npm run setup" first.'
@@ -71,19 +85,36 @@ export function startMove(local) {
   };
 }
 
-export const deployConfig = (base, { name, databaseId, accountId }) => ({
+export const deployConfig = (
+  base,
+  { name, databaseId, accountId, matchUrl = '' }
+) => ({
   ...base,
   name,
   account_id: accountId,
-  vars: { ...base.vars, ENVIRONMENT: 'deployed' },
+  vars: { ...base.vars, ENVIRONMENT: 'deployed', MATCH_PAGE_URL: matchUrl },
   d1_databases: base.d1_databases.map((database) => ({
     ...database,
     database_id: databaseId,
   })),
 });
 
+/** The page behind "See your match": static files, so visits cost nothing */
+export const matchConfig = (base, { accountId }) => ({
+  name: MATCH_NAME,
+  account_id: accountId,
+  compatibility_date: base.compatibility_date,
+  workers_dev: true,
+  preview_urls: false,
+  assets: { directory: '../dist-match' },
+});
+
 /** The database is reached through databaseUrl, see database-proxy.mjs */
-export const rescueConfig = (base, { accountId }, databaseUrl) => ({
+export const rescueConfig = (
+  base,
+  { accountId, matchUrl = '' },
+  databaseUrl
+) => ({
   ...base,
   name: 'secret-santa-rescue',
   account_id: accountId,
@@ -91,6 +122,7 @@ export const rescueConfig = (base, { accountId }, databaseUrl) => ({
     ...base.vars,
     ENVIRONMENT: 'local',
     RESCUE: 'yes',
+    MATCH_PAGE_URL: matchUrl,
     DB_PROXY_URL: databaseUrl,
   },
   d1_databases: [],

@@ -5,6 +5,8 @@ import {
   checkLocal,
   databaseFrom,
   deployConfig,
+  matchConfig,
+  matchUrlFrom,
   newName,
   parseBase,
   rescueConfig,
@@ -16,7 +18,8 @@ const base = parseBase(`{
   "name": "secret-santa-local",
   "assets": { "run_worker_first": ["/api/*"] },
   "d1_databases": [{ "binding": "DB", "database_name": "secret-santa", "database_id": "local" }],
-  "vars": { "ENVIRONMENT": "local" },
+  "compatibility_date": "2026-12-01",
+  "vars": { "ENVIRONMENT": "local", "MATCH_PAGE_URL": "http://127.0.0.1:8788/" },
 }`);
 const local = {
   name: 'secret-santa-abcdefghij',
@@ -39,6 +42,38 @@ test('rescue mode runs locally on the deployed database', () => {
   assert.equal(config.vars.DB_PROXY_URL, 'http://127.0.0.1:1/key');
   assert.equal(config.vars.RESCUE, 'yes');
   assert.deepEqual(config.d1_databases, []);
+});
+
+test('the match page is only static files', () => {
+  const config = matchConfig(base, local);
+  assert.deepEqual(config, {
+    name: 'secret-santa-match',
+    account_id: local.accountId,
+    compatibility_date: '2026-12-01',
+    workers_dev: true,
+    preview_urls: false,
+    assets: { directory: '../dist-match' },
+  });
+});
+
+test('emails link to the deployed match page, also in rescue mode', () => {
+  const matchUrl = matchUrlFrom('someone');
+  assert.equal(matchUrl, 'https://secret-santa-match.someone.workers.dev/');
+  const known = checkLocal({ ...local, matchUrl });
+  assert.equal(deployConfig(base, known).vars.MATCH_PAGE_URL, matchUrl);
+  assert.equal(
+    rescueConfig(base, known, 'http://x').vars.MATCH_PAGE_URL,
+    matchUrl
+  );
+  // Never the address on the own computer, which nobody else can open
+  assert.equal(deployConfig(base, local).vars.MATCH_PAGE_URL, '');
+  assert.equal(rescueConfig(base, local, 'x').vars.MATCH_PAGE_URL, '');
+  assert.throws(() => matchUrlFrom(undefined), /workers\.dev/);
+  assert.throws(
+    () => checkLocal({ ...local, matchUrl: 'http://127.0.0.1:8788/' }),
+    /npm run setup/
+  );
+  assert.equal(startMove(known).matchUrl, matchUrl);
 });
 
 test('does not change what it was given', () => {

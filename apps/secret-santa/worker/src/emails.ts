@@ -108,6 +108,7 @@ async function startSending(
   draw: DrawRow,
   replyTo: string
 ): Promise<Response> {
+  if (!env.MATCH_PAGE_URL) return fail(500, 'not_configured');
   const mode = (await readBody(request))?.mode;
   if (mode !== 'log' && mode !== 'live') return fail(400, 'bad_request');
   // The host confirmed one mode, so nothing may happen in the other one

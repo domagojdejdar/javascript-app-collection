@@ -181,6 +181,21 @@ describe('emailing a draw', () => {
     expect(new Set(await statuses(path))).toEqual(new Set(['logged']));
   });
 
+  it('never sends links that lead nowhere', async () => {
+    const path = await draw();
+    const [listId, drawId] = path.match(/[\w-]{36}/g)!;
+    const { handleEmails } = await import('../src/emails');
+    const answer = await handleEmails(
+      `POST /draws/${drawId}/send`,
+      new Request('https://app.test', { method: 'POST' }),
+      { ...env, MATCH_PAGE_URL: '' },
+      { id: listId } as Parameters<typeof handleEmails>[3],
+      'ana@example.com'
+    );
+    expect(await errorOf(answer!)).toEqual([500, 'not_configured']);
+    expect(await count('deliveries')).toBe(0);
+  });
+
   it('can really send after logging, but starts only once', async () => {
     const path = await draw();
     await sendAll(path, 'log');

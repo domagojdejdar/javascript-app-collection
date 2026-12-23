@@ -1,6 +1,6 @@
 /**
- * The commands from CLOUDFLARE_SETUP.md: setup, deploy, secrets,
- * move-address and rescue
+ * The commands from CLOUDFLARE_SETUP.md: setup, deploy, secrets, provider,
+ * move-address, rescue and dev
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -13,6 +13,8 @@ import {
   checkLocal,
   databaseFrom,
   deployConfig,
+  matchConfig,
+  matchUrlFrom,
   newName,
   parseBase,
   rescueConfig,
@@ -24,6 +26,7 @@ const inFolder = (name) => join(folder, name);
 const LOCAL = inFolder('deploy.local.json');
 const DEPLOY = 'wrangler.deploy.jsonc';
 const RESCUE = 'wrangler.rescue.jsonc';
+const MATCH = 'wrangler.match.jsonc';
 const DATABASE = 'secret-santa';
 const TYPED_SECRETS = [
   ['SHARED_PASSWORD', 'the password everyone types on the first screen'],
@@ -31,6 +34,14 @@ const TYPED_SECRETS = [
   ['GMAIL_USER', 'the Gmail address that sends the emails'],
   ['GMAIL_APP_PASSWORD', 'its 16-character app password'],
 ];
+
+const PROVIDERS = {
+  mailjet: [
+    ['MAILJET_KEY', 'the API key of your Mailjet account'],
+    ['MAILJET_SECRET', 'its secret key'],
+  ],
+  brevo: [['BREVO_KEY', 'the API key of your Brevo account']],
+};
 
 const readJson = (path) =>
   existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
@@ -81,11 +92,35 @@ function writeDeployConfig() {
   return local;
 }
 
-function deploy() {
+/** Publishes the match page and remembers its address for the emails */
+async function deployMatchPage() {
+  const local = checkLocal(readJson(LOCAL));
+  const response = await fetch(
+    `https://api.cloudflare.com/client/v4/accounts/${local.accountId}/workers/subdomain`,
+    { headers: { Authorization: `Bearer ${signInToken()()}` } }
+  );
+  const { result } = await response.json().catch(() => ({}));
+  const matchUrl = matchUrlFrom(result?.subdomain);
+
+  writePrivate(inFolder(MATCH), matchConfig(base(), local));
+  run('npm', ['--prefix', '..', 'run', 'build:match']);
+  wrangler(['deploy', '-c', MATCH]);
+  writePrivate(LOCAL, { ...local, matchUrl });
+}
+
+async function deploy() {
+  await deployMatchPage();
   writeDeployConfig();
   run('npm', ['--prefix', '..', 'run', 'build:full']);
   wrangler(['d1', 'migrations', 'apply', 'DB', '--remote', '-c', DEPLOY]);
   wrangler(['deploy', '-c', DEPLOY]);
+}
+
+function askForSecrets(list) {
+  for (const [name, meaning] of list) {
+    console.log(`\n${name}: ${meaning}`);
+    wrangler(['secret', 'put', name, '-c', DEPLOY]);
+  }
 }
 
 function secrets() {
@@ -96,10 +131,7 @@ function secrets() {
     input: randomBytes(32).toString('hex'),
     stdio: ['pipe', 'inherit', 'inherit'],
   });
-  for (const [name, meaning] of TYPED_SECRETS) {
-    console.log(`\n${name}: ${meaning}`);
-    wrangler(['secret', 'put', name, '-c', DEPLOY]);
-  }
+  askForSecrets(TYPED_SECRETS);
 }
 
 const commands = {
@@ -129,7 +161,35 @@ const commands = {
   deploy,
   secrets,
 
-  'move-address'() {
+  provider() {
+    const list = PROVIDERS[process.argv[3]];
+    if (!list) {
+      throw new Error('Choose one: npm run provider mailjet, or brevo');
+    }
+    writeDeployConfig();
+    askForSecrets(list);
+  },
+
+  async dev() {
+    run('npm', ['--prefix', '..', 'run', 'build:full']);
+    run('npm', ['--prefix', '..', 'run', 'build:match']);
+    wrangler(['d1', 'migrations', 'apply', 'DB', '--local']);
+    const page = spawn(
+      'npx',
+      ['vite', 'preview', '--config', 'vite.match.config.ts'],
+      { cwd: join(folder, '..'), stdio: 'inherit' }
+    );
+    const app = spawn('npx', ['wrangler', 'dev', '--ip', '127.0.0.1'], {
+      cwd: folder,
+      stdio: 'inherit',
+    });
+    // Ctrl+C reaches both. Wait for Wrangler, then make sure both stopped.
+    process.on('SIGINT', () => undefined);
+    await new Promise((resolve) => app.on('exit', resolve));
+    page.kill();
+  },
+
+  async 'move-address'() {
     const local = startMove(checkLocal(readJson(LOCAL)));
     // Saved and shown first, so the old address is not lost if this stops
     writePrivate(LOCAL, local);
@@ -137,9 +197,9 @@ const commands = {
       .map((name) => `  npx wrangler delete --name ${name} -c ${DEPLOY}`)
       .join('\n');
     console.log(`Old addresses, to delete after the move:\n${howToDelete}\n`);
-    deploy();
+    await deploy();
     secrets();
-    writePrivate(LOCAL, { ...local, moving: false });
+    writePrivate(LOCAL, { ...readJson(LOCAL), moving: false });
     console.log(
       `\nThe app has moved. Check that the new address works, then delete the old one:\n${howToDelete}`
     );
@@ -152,6 +212,9 @@ const commands = {
       );
     }
     const local = checkLocal(readJson(LOCAL));
+    if (!local.matchUrl) {
+      throw new Error('Run "npm run deploy" once, so emails can link to it.');
+    }
     run('npm', ['--prefix', '..', 'run', 'build:full']);
     const proxy = await startDatabaseProxy({
       target: `https://api.cloudflare.com/client/v4/accounts/${local.accountId}/d1/database/${local.databaseId}/query`,
