@@ -1,7 +1,9 @@
 import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { restDatabase } from '../src/d1-rest';
+import { sendNext } from '../src/emails';
 import { handleLists } from '../src/lists';
+import { deliverWith } from '../src/mail/deliver';
 import { call, cookieFrom } from './helpers';
 
 interface Query {
@@ -99,6 +101,30 @@ describe('database through the API, for rescue mode', () => {
     const session = { user, csrf: '' };
     const answer = await handleLists(request, { ...env, DB }, session);
     expect(await answer?.json()).toMatchObject({ key: 'lists.tooMany' });
+  });
+
+  it('can email a draw', async () => {
+    const DB = restDatabase(URL_WITH_KEY);
+    await env.DB.batch(
+      [
+        "INSERT INTO users VALUES ('u', 'u@b.co', 0, 1)",
+        `INSERT INTO lists (id, user_id, name, name_key, created_at, updated_at)
+         VALUES ('l', 'u', 'Office', 'office', 1, 1)`,
+        "INSERT INTO draws VALUES ('d', 'l', 'Office', 1, 'en', '[]', 1)",
+        `INSERT INTO assignments VALUES
+         ('a', 'd', 0, 'p', 'Ana', 'ana@b.co', 'q', NULL),
+         ('b', 'd', 1, 'q', 'Ivan', 'ivan@b.co', 'p', NULL)`,
+        "INSERT INTO sends VALUES ('d', 'live', 'u@b.co', 1)",
+        `INSERT INTO deliveries (assignment_id, draw_id, status)
+         VALUES ('a', 'd', 'pending'), ('b', 'd', 'pending')`,
+      ].map((sql) => env.DB.prepare(sql))
+    );
+    deliverWith(async (_env, mails) => mails.map(() => ({ status: 'sent' })));
+    vi.mocked(fetch).mockClear();
+    const answer = await sendNext({ ...env, DB }, 'l', 'd');
+    deliverWith(null);
+    expect(await answer.json()).toEqual({ counts: { sent: 2 }, stopped: null });
+    expect(vi.mocked(fetch).mock.calls.length).toBeLessThan(12);
   });
 
   it('is used for signing in, but never by the deployed app', async () => {

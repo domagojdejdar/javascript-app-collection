@@ -7,6 +7,7 @@ import {
   validateListName,
 } from '../../src/shared/rules';
 import { handleDraws, readDraws } from './draws';
+import { handleEmails } from './emails';
 import type { Env } from './env';
 import { empty, fail, invalid, json, jsonText, readBody } from './http';
 import type { Session } from './sessions';
@@ -146,6 +147,7 @@ export async function handleLists(
   const route = `${method} ${rest}`;
   return (
     (await handleSetup(route, request, env, list)) ??
+    (await handleEmails(route, request, env, list, session.user.email)) ??
     (await handleDraws(route, request, env, list))
   );
 }

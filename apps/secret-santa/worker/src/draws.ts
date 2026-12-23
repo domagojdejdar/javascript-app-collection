@@ -15,10 +15,14 @@ import { empty, fail, invalid, json, readBody } from './http';
 import type { ListRow } from './lists';
 import { readGroups, readPeople, touch } from './setup';
 
+/** Draws whose emails are not all sent must stay until they are */
+const HAS_NO_WAITING_EMAILS = `id NOT IN (
+  SELECT draw_id FROM deliveries WHERE status IN ('pending', 'sending'))`;
+
 /** Deletes the oldest draws over the list's limit, never the current one */
 export const trimDraws = (env: Env, listId: string) =>
   env.DB.prepare(
-    `DELETE FROM draws WHERE list_id = ?1
+    `DELETE FROM draws WHERE list_id = ?1 AND ${HAS_NO_WAITING_EMAILS}
        AND id IS NOT (SELECT current_draw_id FROM lists WHERE id = ?1)
        AND id NOT IN (
          SELECT id FROM draws WHERE list_id = ?1
@@ -223,7 +227,7 @@ export async function handleDraws(
   if (route === 'DELETE /draws') {
     await env.DB.batch([
       env.DB.prepare(
-        `DELETE FROM draws WHERE list_id = ?1
+        `DELETE FROM draws WHERE list_id = ?1 AND ${HAS_NO_WAITING_EMAILS}
            AND id IS NOT (SELECT current_draw_id FROM lists WHERE id = ?1)`
       ).bind(list.id),
       touch(env, list.id),
