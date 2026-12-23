@@ -1,0 +1,10 @@
+# Copy to .dev.vars and fill in. .dev.vars is never committed.
+# The password everyone types on the first screen
+SHARED_PASSWORD=
+# Long random text, for example from: openssl rand -hex 32
+APP_SECRET=
+# The first admin's email address
+ADMIN_EMAIL=
+# Only needed to really send emails from your computer
+GMAIL_USER=
+GMAIL_APP_PASSWORD=

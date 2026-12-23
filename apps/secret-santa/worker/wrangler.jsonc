@@ -1,0 +1,32 @@
+{
+  // For local use and tests. Deployments add the private name and database ID.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "secret-santa-local",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "assets": {
+    "directory": "../dist-full",
+    "not_found_handling": "single-page-application",
+    // Everything else is static, which is free and unlimited
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "secret-santa",
+      "database_id": "local",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "PASSWORD_LIMITER",
+      "namespace_id": "4201",
+      "simple": { "limit": 10, "period": 60 }
+    }
+  ],
+  "vars": { "ENVIRONMENT": "local" }
+}

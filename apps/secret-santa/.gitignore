@@ -35,3 +35,11 @@ coverage
 
 # Build files
 *.tsbuildinfo
+
+# Full version: local builds, secrets and the private deployment details
+dist-full
+.dev.vars
+.wrangler
+worker/deploy.local.json
+worker/wrangler.deploy.jsonc
+*.export.sql
