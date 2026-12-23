@@ -4,6 +4,7 @@
 
 import { navigateTo, getCurrentPage, onPageChange, type PageName } from '@/utils/router';
 import { showConfirm } from '@/utils/modal';
+import { resetSession } from './reset-session';
 
 export default () => ({
   isMenuOpen: false,
@@ -121,8 +122,7 @@ export default () => ({
    * Execute the session reset
    */
   async executeReset() {
-    await this.historyStore?.startFresh();
-    await this.participantsStore?.clear();
+    if (!(await resetSession())) return;
 
     // Close menu and navigate to home
     this.closeMenu();

@@ -78,6 +78,12 @@ export default {
     howToGuideLink: 'how-to guide',
   },
 
+  // Errors when drawing or saving
+  errors: {
+    noValidDraw: 'No valid draw is possible with these groups. Remove someone from a group and try again.',
+    saveFailed: 'Failed to save. Your browser storage might be full.',
+  },
+
   // Draw name and version
   draw: {
     nameLabel: 'Name this draw',
@@ -233,7 +239,7 @@ export default {
       currently: 'Currently:',
       inStorage: 'In storage:',
       error: 'Max history count must be between 1 and 50',
-      trimmed: 'History trimmed: {count} oldest {count, plural, one {entry} other {entries}} removed',
+      trimmed: 'Oldest draws removed from history: {count}',
     },
     allowHistoryView: {
       label: 'Allow Viewing Assignments in History',

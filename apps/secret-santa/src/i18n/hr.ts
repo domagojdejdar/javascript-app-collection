@@ -78,6 +78,12 @@ export default {
     howToGuideLink: 'upute',
   },
 
+  // Errors when drawing or saving
+  errors: {
+    noValidDraw: 'S ovim grupama izvlačenje nije moguće. Uklonite nekoga iz grupe i pokušajte ponovno.',
+    saveFailed: 'Spremanje nije uspjelo. Pohrana preglednika možda je puna.',
+  },
+
   // Draw name and version
   draw: {
     nameLabel: 'Naziv izvlačenja',
@@ -233,7 +239,7 @@ export default {
       currently: 'Trenutno:',
       inStorage: 'U memoriji:',
       error: 'Maksimalan broj povijesti mora biti između 1 i 50',
-      trimmed: 'Povijest skraćena: {count} {count, plural, one {najstariji unos} other {najstarijih unosa}} uklonjeno',
+      trimmed: 'Najstarija izvlačenja uklonjena iz povijesti: {count}',
     },
     allowHistoryView: {
       label: 'Dopusti pregled dodjela u povijesti',

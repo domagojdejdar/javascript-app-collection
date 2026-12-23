@@ -2,6 +2,7 @@
  * Alpine component for Home page
  */
 
+import { showStoreError } from '@/utils/modal';
 import { navigateTo } from '@/utils/router';
 
 export default () => ({
@@ -22,7 +23,11 @@ export default () => ({
    */
   async startFresh() {
     const history = (window as any).Alpine?.store('history');
-    if (await history?.startFresh()) this.goTo('participants');
+    if (await history?.startFresh()) {
+      this.goTo('participants');
+    } else {
+      showStoreError('history');
+    }
   },
 
   /**

@@ -494,7 +494,10 @@
             <div class="flex items-center justify-between mb-6">
               <h2 class="text-2xl font-bold text-gray-800">
                 🎅 <span x-text="$t('assignments.secretSantaAssignments')"></span>
-                <span x-show="currentList?.version" x-text="$t('draw.version', { version: currentList?.version })" class="badge badge-primary text-sm align-middle" x-cloak></span>
+                <span class="block text-lg mt-1 break-words">
+                  <span x-text="drawLabel"></span>
+                  <span x-show="currentList?.version" x-text="$t('draw.version', { version: currentList?.version })" class="badge badge-primary text-sm align-middle" x-cloak></span>
+                </span>
               </h2>
               <div class="text-sm text-gray-600">
                 <span x-text="revealedCount"></span>/<span x-text="assignments.length"></span> <span x-text="$t('assignments.revealed')"></span>

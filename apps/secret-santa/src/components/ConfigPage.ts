@@ -2,7 +2,8 @@
  * Alpine component for Configuration page
  */
 
-import { showAlert, showConfirm } from '@/utils/modal';
+import { showAlert, showConfirm, showStoreError } from '@/utils/modal';
+import { resetSession } from './reset-session';
 
 export default () => ({
   tempMaxHistoryCount: 5,
@@ -71,18 +72,20 @@ export default () => ({
   /**
    * Save max history count
    */
-  saveMaxHistoryCount() {
+  async saveMaxHistoryCount() {
     if (this.tempMaxHistoryCount < 1 || this.tempMaxHistoryCount > 50) {
       showAlert('config.maxHistory.error');
       return;
     }
 
-    const oldCount = this.maxHistoryCount;
-    this.configStore?.setMaxHistoryCount(this.tempMaxHistoryCount);
+    const removed = this.currentHistoryCount - this.tempMaxHistoryCount;
+    if (!(await this.configStore?.setMaxHistoryCount(this.tempMaxHistoryCount))) {
+      showStoreError('history');
+      return;
+    }
     this.hasUnsavedChanges = false;
 
-    if (this.tempMaxHistoryCount < oldCount && this.currentHistoryCount > this.tempMaxHistoryCount) {
-      const removed = this.currentHistoryCount - this.tempMaxHistoryCount;
+    if (removed > 0) {
       showAlert('config.maxHistory.trimmed', { count: removed });
     }
   },
@@ -119,8 +122,7 @@ export default () => ({
    */
   resetCurrentSession() {
     showConfirm('config.resetSession.prompt', async () => {
-      await (window as any).Alpine?.store('history')?.startFresh();
-      await (window as any).Alpine?.store('participants')?.clear();
+      if (!(await resetSession())) return;
 
       showAlert('config.resetSession.success');
     });

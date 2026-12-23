@@ -101,7 +101,7 @@ describe('stores', () => {
     expect(await participants.add('Marta')).toBe(false);
 
     expect(participants.error).toBe(
-      'Failed to save data. Your browser storage might be full.'
+      'Failed to save. Your browser storage might be full.'
     );
     expect(participants.count()).toBe(3);
   });

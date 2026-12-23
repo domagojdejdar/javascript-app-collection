@@ -46,7 +46,8 @@ function saveConfig(config: AppConfig): void {
 export interface ConfigStore extends AppConfig {
   // Actions
   init(): void;
-  setMaxHistoryCount(count: number): void;
+  /** Resolves to false, changing nothing, if old draws could not be removed */
+  setMaxHistoryCount(count: number): Promise<boolean>;
   setAllowHistoryAssignmentView(allow: boolean): void;
   resetToDefaults(): void;
 }
@@ -66,26 +67,24 @@ export default (): ConfigStore => ({
   /**
    * Set maximum history count
    */
-  setMaxHistoryCount(count: number) {
+  async setMaxHistoryCount(count: number): Promise<boolean> {
     if (count < 1 || count > 50) {
       console.error('Max history count must be between 1 and 50');
-      return;
+      return false;
     }
 
-    const oldCount = this.maxHistoryCount;
+    // If reduced, remove the oldest draws first
+    if (count < this.maxHistoryCount) {
+      const historyStore = (window as any).Alpine?.store('history');
+      if (historyStore && !(await historyStore.trimHistory(count))) return false;
+    }
+
     this.maxHistoryCount = count;
     saveConfig({
       maxHistoryCount: this.maxHistoryCount,
       allowHistoryAssignmentView: this.allowHistoryAssignmentView,
     });
-
-    // If reduced, trigger history cleanup
-    if (count < oldCount) {
-      const historyStore = (window as any).Alpine?.store('history');
-      if (historyStore) {
-        historyStore.trimHistory(count);
-      }
-    }
+    return true;
   },
 
   /**

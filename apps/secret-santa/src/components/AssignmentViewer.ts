@@ -47,6 +47,15 @@ export default () => ({
   },
 
   /**
+   * Name of the draw these matches belong to, or its date if it has none.
+   * The draw being set up may already have a different name.
+   */
+  get drawLabel(): string {
+    if (!this.currentList) return '';
+    return this.currentList.name || this.formatDate(this.currentList.timestamp);
+  },
+
+  /**
    * Get all assignments
    */
   get assignments(): Assignment[] {

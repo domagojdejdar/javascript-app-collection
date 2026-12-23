@@ -19,6 +19,15 @@ export function showAlert(translationKey: string, options?: any): void {
 }
 
 /**
+ * Show a store's error in the alert modal, for pages with no place for it
+ */
+export function showStoreError(storeName: string): void {
+  const alpine = (window as any).Alpine;
+  const message = alpine?.store(storeName)?.error;
+  if (message) alpine.store('globalModal')?.alert(message);
+}
+
+/**
  * Show confirm modal with translated message
  */
 export function showConfirm(

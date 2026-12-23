@@ -4,7 +4,7 @@
 
 import type { Assignment, GeneratedList } from '@/types';
 import { formatTimestamp, formatRelativeTime } from '@/utils/validation';
-import { showAlert, showConfirm } from '@/utils/modal';
+import { showAlert, showConfirm, showStoreError } from '@/utils/modal';
 import { navigateTo, onPageChange } from '@/utils/router';
 import { createRevealTimer, type RevealTimer } from '@/utils/reveal-timer';
 import { confirmReveal, createRevealModal, resetRevealModal } from './reveal';
@@ -127,7 +127,10 @@ export default () => ({
    * Execute the remake operation
    */
   async executeRemake(list: GeneratedList) {
-    if (!(await this.historyStore?.remake(list))) return;
+    if (!(await this.historyStore?.remake(list))) {
+      showStoreError('history');
+      return;
+    }
 
     this.close();
     navigateTo('participants');
@@ -137,9 +140,12 @@ export default () => ({
    * Clear all history
    */
   clearHistory() {
-    showConfirm('history.clearPrompt', () => {
-      this.historyStore?.clearHistory();
-      this.close();
+    showConfirm('history.clearPrompt', async () => {
+      if (await this.historyStore?.clearHistory()) {
+        this.close();
+      } else {
+        showStoreError('history');
+      }
     }, { count: this.history.length });
   },
 

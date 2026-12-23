@@ -78,6 +78,12 @@ export default {
     howToGuideLink: 'Anleitung',
   },
 
+  // Errors when drawing or saving
+  errors: {
+    noValidDraw: 'Mit diesen Gruppen ist keine Auslosung möglich. Entfernen Sie jemanden aus einer Gruppe und versuchen Sie es erneut.',
+    saveFailed: 'Speichern fehlgeschlagen. Möglicherweise ist der Browserspeicher voll.',
+  },
+
   // Draw name and version
   draw: {
     nameLabel: 'Name der Auslosung',
@@ -233,7 +239,7 @@ export default {
       currently: 'Aktuell:',
       inStorage: 'Im Speicher:',
       error: 'Maximale Verlaufsanzahl muss zwischen 1 und 50 liegen',
-      trimmed: 'Verlauf gekürzt: {count} älteste {count, plural, one {Eintrag} other {Einträge}} entfernt',
+      trimmed: 'Älteste Auslosungen aus dem Verlauf entfernt: {count}',
     },
     allowHistoryView: {
       label: 'Anzeigen von Zuweisungen im Verlauf erlauben',
