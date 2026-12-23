@@ -1,6 +1,6 @@
 declare module 'alpinejs' {
   export interface Alpine {
-    data(name: string, component: () => AlpineComponent): void;
+    data(name: string, component: (...args: any[]) => AlpineComponent): void;
     store(name: string, store?: object): any;
     magic(name: string, callback: () => any): void;
     start(): void;

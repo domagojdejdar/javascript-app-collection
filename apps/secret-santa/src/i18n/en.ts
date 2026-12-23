@@ -82,6 +82,9 @@ export default {
   errors: {
     noValidDraw: 'No valid draw is possible with these groups. Remove someone from a group and try again.',
     saveFailed: 'Failed to save. Your browser storage might be full.',
+    emailInvalid: 'Please enter a valid email address.',
+    emailTaken: 'Someone in this list already has this address.',
+    tooManyGroups: 'A list can have at most {max} groups.',
     nameEmpty: 'Name cannot be empty',
     nameTooShort: 'Name must be at least 2 characters long',
     nameTooLong: 'Name cannot exceed 50 characters',
@@ -355,12 +358,12 @@ export default {
     signOut: 'Sign out',
     tryAgain: 'Try again',
     rescue: 'Rescue mode: this is the real data.',
-    listsNext: 'You are signed in. Saved lists and draws are coming next.',
     mode: {
       log: 'Emails are only logged',
       live: 'Emails are really sent',
     },
     admin: {
+      title: 'Access and emails',
       usersTitle: 'Who has access',
       adminBadge: 'Admin',
       newEmail: 'Email address',
@@ -383,9 +386,31 @@ export default {
       admin_only: 'Only an admin can do that.',
       not_configured: 'The site is not fully set up yet. Its secrets are missing.',
       daily_limit: 'The site has reached its free limit for today. It will be back on {time}. Nothing is lost.',
+      not_found: 'This was changed somewhere else. The list has been refreshed, please try again.',
       offline: 'No connection. Check your internet and try again.',
       unavailable: 'The site cannot be reached right now. Please try again.',
     },
+  },
+
+  // Saved lists in the full version
+  lists: {
+    title: 'Your lists',
+    all: 'All lists',
+    none: 'You have no lists yet. Name your first one below.',
+    name: 'Name of the list',
+    create: 'Create list',
+    rename: 'Rename',
+    people_one: '{count} person',
+    people_few: '{count} people',
+    people_other: '{count} people',
+    personName: 'Name',
+    removePrompt: 'Delete "{name}" with its people ({count}), groups and draws? This cannot be undone.',
+    nameRequired: 'Name the list (2 to 60 characters).',
+    nameTaken: 'You already have a list with this name.',
+    tooMany: 'You can have at most {max} lists.',
+    gone: 'This list no longer exists.',
+    saveFailed: 'Failed to save. Please try again.',
+    savedTip: 'Your lists are saved online, so you can continue on any device',
   },
 
   // Common

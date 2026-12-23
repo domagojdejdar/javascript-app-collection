@@ -82,6 +82,9 @@ export default {
   errors: {
     noValidDraw: 'S ovim grupama izvlačenje nije moguće. Uklonite nekoga iz grupe i pokušajte ponovno.',
     saveFailed: 'Spremanje nije uspjelo. Pohrana preglednika možda je puna.',
+    emailInvalid: 'Upišite ispravnu adresu e-pošte.',
+    emailTaken: 'Netko na ovom popisu već ima tu adresu.',
+    tooManyGroups: 'Popis može imati najviše {max} grupa.',
     nameEmpty: 'Upišite ime.',
     nameTooShort: 'Ime mora imati najmanje 2 znaka.',
     nameTooLong: 'Ime može imati najviše 50 znakova.',
@@ -355,12 +358,12 @@ export default {
     signOut: 'Odjava',
     tryAgain: 'Pokušaj ponovno',
     rescue: 'Način za spašavanje: ovo su stvarni podaci.',
-    listsNext: 'Prijavljeni ste. Spremljeni popisi i izvlačenja stižu uskoro.',
     mode: {
       log: 'E-poruke se samo bilježe',
       live: 'E-poruke se stvarno šalju',
     },
     admin: {
+      title: 'Pristup i e-poruke',
       usersTitle: 'Tko ima pristup',
       adminBadge: 'Admin',
       newEmail: 'Adresa e-pošte',
@@ -383,9 +386,31 @@ export default {
       admin_only: 'To može samo admin.',
       not_configured: 'Stranica još nije do kraja postavljena. Nedostaju njezine tajne.',
       daily_limit: 'Stranica je iskoristila današnje besplatno ograničenje. Ponovno je dostupna: {time}. Ništa nije izgubljeno.',
+      not_found: 'Ovo je promijenjeno na drugom mjestu. Popis je osvježen, pokušajte ponovno.',
       offline: 'Nema veze. Provjerite internet i pokušajte ponovno.',
       unavailable: 'Stranica trenutačno nije dostupna. Pokušajte ponovno.',
     },
+  },
+
+  // Saved lists in the full version
+  lists: {
+    title: 'Vaši popisi',
+    all: 'Svi popisi',
+    none: 'Još nemate popisa. Dolje upišite naziv prvoga.',
+    name: 'Naziv popisa',
+    create: 'Izradi popis',
+    rename: 'Preimenuj',
+    people_one: '{count} osoba',
+    people_few: '{count} osobe',
+    people_other: '{count} osoba',
+    personName: 'Ime',
+    removePrompt: 'Obrisati „{name}“ sa sudionicima ({count}), grupama i izvlačenjima? To se ne može poništiti.',
+    nameRequired: 'Upišite naziv popisa (2 do 60 znakova).',
+    nameTaken: 'Već imate popis s tim nazivom.',
+    tooMany: 'Možete imati najviše {max} popisa.',
+    gone: 'Ovaj popis više ne postoji.',
+    saveFailed: 'Spremanje nije uspjelo. Pokušajte ponovno.',
+    savedTip: 'Popisi su spremljeni na mreži pa možete nastaviti na bilo kojem uređaju',
   },
 
   // Common

@@ -1,0 +1,14 @@
+                <div class="flex-1">
+                  <input
+                    type="email"
+                    id="person-email-input"
+                    x-model="email"
+                    @input="clearError"
+                    @keydown="handleKeyPress($event)"
+                    :placeholder="$t('access.admin.newEmail')"
+                    :aria-label="$t('access.admin.newEmail')"
+                    class="input"
+                    maxlength="254"
+                    autocomplete="off"
+                  />
+                </div>

@@ -1,15 +1,15 @@
-import { readFileSync } from 'fs';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { resolve } from 'path';
+import { buildPage } from './page-parts';
 
 /**
- * Puts the sign-in screens into the page. The list pages stay hidden until
- * they can save through the backend.
+ * Builds the page of the chosen version, and the headers Cloudflare adds to
+ * every static file of the full one
  */
-const fullVersionPage = (): Plugin => ({
-  name: 'full-version-page',
+const versionPage = (isFull: boolean): Plugin => ({
+  name: 'version-page',
   generateBundle() {
-    // Cloudflare adds these to every static file
+    if (!isFull) return;
     this.emitFile({
       type: 'asset',
       fileName: '_headers',
@@ -25,12 +25,7 @@ const fullVersionPage = (): Plugin => ({
   },
   transformIndexHtml: {
     order: 'pre',
-    handler: (html) =>
-      html.replace(
-        '<div id="app"',
-        () =>
-          `${readFileSync(resolve(__dirname, 'src/full/access.html'), 'utf8')}\n    <div id="app" hidden`
-      ),
+    handler: (html) => buildPage(html, isFull),
   },
 });
 
@@ -43,7 +38,7 @@ export default defineConfig(({ mode }) => {
       mode === 'production' && !isFull
         ? '/javascript-app-collection/secret-santa/'
         : '/',
-    plugins: isFull ? [fullVersionPage()] : [],
+    plugins: [versionPage(isFull)],
     define: {
       'import.meta.env.VITE_TARGET': JSON.stringify(isFull ? 'full' : 'free'),
     },

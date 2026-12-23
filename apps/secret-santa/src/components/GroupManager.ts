@@ -11,6 +11,13 @@ export default () => ({
   expandedGroups: [] as string[],
   selectedParticipants: {} as Record<string, string[]>, // groupId -> participantIds
 
+  init() {
+    window.addEventListener('list-changed', () => {
+      this.newGroupName = '';
+      this.isCreatingGroup = false;
+    });
+  },
+
   /**
    * Get i18n store
    */
@@ -74,9 +81,7 @@ export default () => ({
     });
 
     // Return only participants not in any group
-    return this.participants.filter(
-      (p) => !participantsInGroups.has(p.id)
-    );
+    return this.participants.filter((p) => !participantsInGroups.has(p.id));
   },
 
   /**
@@ -86,9 +91,7 @@ export default () => ({
     const group = this.groups.find((g: Group) => g.id === groupId);
     if (!group) return [];
 
-    return this.participants.filter((p) =>
-      group.participantIds.includes(p.id)
-    );
+    return this.participants.filter((p) => group.participantIds.includes(p.id));
   },
 
   /**
@@ -126,10 +129,14 @@ export default () => ({
     const group = this.groups.find((g: Group) => g.id === groupId);
     if (!group) return;
 
-    showConfirm('groups.removePrompt', () => {
-      this.groupsStore?.remove(groupId);
-      this.collapseGroup(groupId);
-    }, { name: group.name });
+    showConfirm(
+      'groups.removePrompt',
+      () => {
+        this.groupsStore?.remove(groupId);
+        this.collapseGroup(groupId);
+      },
+      { name: group.name }
+    );
   },
 
   /**

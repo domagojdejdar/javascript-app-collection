@@ -41,6 +41,7 @@ const KNOWN_ERRORS = [
   'not_configured',
   'daily_limit',
   'offline',
+  'not_found',
 ];
 
 /** The message for an error in the chosen language */
@@ -87,6 +88,8 @@ export default () => ({
       this.errorCode = null;
       if (!status.gate) this.step = 'password';
       else this.step = status.user ? 'ready' : 'email';
+      const lists = (window as any).Alpine.store('lists');
+      await lists?.follow(status.user?.email ?? null);
     } catch (error) {
       this.step = 'unavailable';
       this.errorCode = error instanceof ApiError ? error.code : '';
@@ -172,6 +175,7 @@ export default () => ({
   signOut(): Promise<void> {
     return this.submit(async () => {
       await api('POST', '/api/logout');
+      (window as any).Alpine.store('lists')?.forget();
       await this.refresh();
     });
   },

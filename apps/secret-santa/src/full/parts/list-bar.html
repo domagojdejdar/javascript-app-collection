@@ -1,0 +1,8 @@
+        <div id="list-bar" class="container mx-auto px-4 max-w-6xl mb-4">
+          <div class="bg-white rounded-2xl shadow-xl px-6 py-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <button type="button" @click="$store.lists.closeList()" class="text-christmas-green hover:underline">← <span x-text="$t('lists.all')"></span></button>
+            <strong class="order-last sm:order-none basis-full sm:basis-0 sm:flex-1 min-w-0 break-words text-lg text-gray-800" x-text="$store.lists.open?.name"></strong>
+            <span class="badge ml-auto" :class="$store.access.emailMode === 'live' ? 'badge-primary' : 'badge-secondary'" x-text="$t('access.mode.' + $store.access.emailMode)"></span>
+          </div>
+          <p x-show="$store.access.rescue" class="bg-yellow-50 border-2 border-yellow-400 rounded-lg p-3 mt-4 font-medium" x-text="$t('access.rescue')"></p>
+        </div>

@@ -8,6 +8,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body class="bg-gradient-to-br from-christmas-green via-gray-50 to-christmas-red min-h-screen">
+    <!-- full:access -->
     <div id="app" x-data="pageContainer" class="min-h-screen">
       <!-- Hamburger Navigation -->
       <nav x-data="navigation" @keydown.escape="handleKeyPress($event)" class="fixed top-0 left-0 right-0 bg-white shadow-lg z-50">
@@ -109,6 +110,7 @@
 
       <!-- Main Content - Add padding-top for fixed nav -->
       <main class="pt-20 pb-8">
+        <!-- full:list-bar -->
         <!-- Home Page -->
         <div x-show="isPage('home')" x-data="homePage" x-cloak class="container mx-auto px-4 max-w-4xl">
           <!-- Restore State Prompt -->
@@ -242,6 +244,7 @@
                     maxlength="50"
                   />
                 </div>
+                <!-- full:person-email -->
                 <button
                   @click="submit"
                   :disabled="!isValid || isSubmitting"
@@ -278,6 +281,7 @@
                     <div class="card flex items-center justify-between">
                       <div class="flex-1">
                         <p class="font-medium text-gray-800" x-text="participant.name"></p>
+                        <!-- full:person-edit -->
                         <p
                           x-show="hasGroups(participant.id)"
                           x-text="$t('participants.groupsLabel') + ' ' + getGroupsText(participant.id)"

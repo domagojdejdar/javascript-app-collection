@@ -1,4 +1,4 @@
-<div x-data class="min-h-screen flex flex-col items-center justify-center gap-6 p-4">
+<div x-data x-show="$store.access.step !== 'ready' || !$store.lists.open" class="min-h-screen flex flex-col items-center justify-center gap-6 p-4">
   <main class="bg-white rounded-2xl shadow-xl p-6 md:p-8 w-full max-w-lg">
     <div class="flex items-center justify-between gap-4 mb-6">
       <h1 class="text-2xl font-bold text-christmas-red">🎅 <span x-text="$t('home.title')"></span></h1>
@@ -58,10 +58,41 @@
           ></span>
         </div>
         <p x-show="$store.access.rescue" class="bg-yellow-50 border-2 border-yellow-400 rounded-lg p-3 mb-4 font-medium" x-text="$t('access.rescue')"></p>
-        <p class="text-gray-700 mb-6" x-text="$t('access.listsNext')"></p>
+
+        <section class="mb-6">
+          <h2 class="text-xl font-bold text-gray-800 mb-4" x-text="$t('lists.title')"></h2>
+          <p x-show="$store.lists.lists.length === 0" class="text-gray-600 mb-4" x-text="$t('lists.none')"></p>
+          <ul class="divide-y divide-gray-200 mb-4">
+            <template x-for="list in $store.lists.lists" :key="list.id">
+              <li class="py-2">
+                <div x-show="$store.lists.renaming !== list.id" class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <button type="button" @click="$store.lists.openList(list.id)" class="flex-1 min-w-0 text-left rounded-lg p-2 -ml-2 hover:bg-gray-100">
+                    <span class="block font-medium text-gray-800 break-words" x-text="list.name"></span>
+                    <span class="text-sm text-gray-600" x-text="$t('lists.people', { count: list.peopleCount })"></span>
+                  </button>
+                  <button type="button" @click="$store.lists.startRename(list)" class="text-christmas-green hover:underline" :aria-label="$t('lists.rename') + ' ' + list.name" x-text="$t('lists.rename')"></button>
+                  <button type="button" @click="$store.lists.remove(list)" :disabled="$store.lists.busy" class="text-red-600 hover:underline" :aria-label="$t('common.delete') + ' ' + list.name" x-text="$t('common.delete')"></button>
+                </div>
+                <template x-if="$store.lists.renaming === list.id">
+                  <form @submit.prevent="$store.lists.rename()" @keydown.escape="$store.lists.renaming = null" class="flex flex-col sm:flex-row gap-2">
+                    <input type="text" x-model="$store.lists.renamed" x-init="$nextTick(() => $el.focus())" class="input" maxlength="60" required :aria-label="$t('lists.name')" />
+                    <button :disabled="$store.lists.busy" class="btn btn-primary disabled:opacity-50" x-text="$t('common.save')"></button>
+                    <button type="button" @click="$store.lists.renaming = null" class="btn btn-outline" x-text="$t('common.cancel')"></button>
+                  </form>
+                </template>
+              </li>
+            </template>
+          </ul>
+          <form @submit.prevent="$store.lists.create()" class="flex flex-col sm:flex-row gap-3">
+            <input type="text" x-model="$store.lists.newName" class="input" maxlength="60" required :aria-label="$t('lists.name')" :placeholder="$t('lists.name')" />
+            <button :disabled="$store.lists.busy" class="btn btn-primary whitespace-nowrap disabled:opacity-50" x-text="$t('lists.create')"></button>
+          </form>
+          <p x-show="$store.lists.error" x-text="$store.lists.error" class="text-red-600 text-sm mt-2" role="alert"></p>
+        </section>
 
         <template x-if="$store.access.user?.isAdmin">
-          <section x-data="adminPage" class="border-t border-gray-200 pt-6 mb-6">
+          <details x-data="adminPage" class="border-t border-gray-200 pt-4 mb-6">
+            <summary class="cursor-pointer font-medium text-gray-800 py-2 mb-4" x-text="$t('access.admin.title')"></summary>
             <h2 class="text-xl font-bold text-gray-800 mb-4" x-text="$t('access.admin.usersTitle')"></h2>
             <ul class="divide-y divide-gray-200 mb-4">
               <template x-for="user in users" :key="user.id">
@@ -93,7 +124,7 @@
                 ></button>
               </template>
             </div>
-          </section>
+          </details>
         </template>
 
         <button type="button" @click="$store.access.signOut()" :disabled="$store.access.busy" class="btn btn-outline w-full" x-text="$t('access.signOut')"></button>

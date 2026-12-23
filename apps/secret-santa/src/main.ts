@@ -40,8 +40,9 @@ Alpine.store('groups', groupsStore());
 Alpine.store('history', historyStore());
 Alpine.store('globalModal', GlobalModal());
 
-// Fill the stores with everything saved so far
-await loadAll();
+// Fill the stores with everything saved so far. The full version does this
+// when a list is opened.
+if (import.meta.env.VITE_TARGET !== 'full') await loadAll();
 
 // Register Alpine components
 Alpine.data('navigation', Navigation);
@@ -70,7 +71,11 @@ Alpine.magic('t', () => {
   if (modal) modal.alert(message);
 };
 
-(window as any).showConfirm = (message: string, onConfirm: () => void, onCancel?: () => void) => {
+(window as any).showConfirm = (
+  message: string,
+  onConfirm: () => void,
+  onCancel?: () => void
+) => {
   const modal = (window as any).Alpine?.store('globalModal');
   if (modal) modal.confirm(message, onConfirm, onCancel);
 };

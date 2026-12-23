@@ -82,6 +82,9 @@ export default {
   errors: {
     noValidDraw: 'Mit diesen Gruppen ist keine Auslosung möglich. Entfernen Sie jemanden aus einer Gruppe und versuchen Sie es erneut.',
     saveFailed: 'Speichern fehlgeschlagen. Möglicherweise ist der Browserspeicher voll.',
+    emailInvalid: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
+    emailTaken: 'Jemand in dieser Liste hat bereits diese Adresse.',
+    tooManyGroups: 'Eine Liste kann höchstens {max} Gruppen haben.',
     nameEmpty: 'Bitte geben Sie einen Namen ein.',
     nameTooShort: 'Der Name muss mindestens 2 Zeichen lang sein.',
     nameTooLong: 'Der Name darf höchstens 50 Zeichen lang sein.',
@@ -355,12 +358,12 @@ export default {
     signOut: 'Abmelden',
     tryAgain: 'Erneut versuchen',
     rescue: 'Rettungsmodus: Das sind die echten Daten.',
-    listsNext: 'Sie sind angemeldet. Gespeicherte Listen und Auslosungen folgen als Nächstes.',
     mode: {
       log: 'E-Mails werden nur protokolliert',
       live: 'E-Mails werden wirklich gesendet',
     },
     admin: {
+      title: 'Zugang und E-Mails',
       usersTitle: 'Wer hat Zugang',
       adminBadge: 'Admin',
       newEmail: 'E-Mail-Adresse',
@@ -383,9 +386,31 @@ export default {
       admin_only: 'Das kann nur ein Admin.',
       not_configured: 'Die Seite ist noch nicht fertig eingerichtet. Ihre Geheimnisse fehlen.',
       daily_limit: 'Die Seite hat ihr kostenloses Limit für heute erreicht. Sie ist wieder verfügbar: {time}. Es ist nichts verloren.',
+      not_found: 'Das wurde an anderer Stelle geändert. Die Liste wurde aktualisiert, bitte versuchen Sie es erneut.',
       offline: 'Keine Verbindung. Prüfen Sie Ihr Internet und versuchen Sie es erneut.',
       unavailable: 'Die Seite ist gerade nicht erreichbar. Bitte versuchen Sie es erneut.',
     },
+  },
+
+  // Saved lists in the full version
+  lists: {
+    title: 'Ihre Listen',
+    all: 'Alle Listen',
+    none: 'Sie haben noch keine Listen. Geben Sie unten der ersten einen Namen.',
+    name: 'Name der Liste',
+    create: 'Liste erstellen',
+    rename: 'Umbenennen',
+    people_one: '{count} Person',
+    people_few: '{count} Personen',
+    people_other: '{count} Personen',
+    personName: 'Name',
+    removePrompt: '„{name}“ mit Personen ({count}), Gruppen und Auslosungen löschen? Das kann nicht rückgängig gemacht werden.',
+    nameRequired: 'Geben Sie der Liste einen Namen (2 bis 60 Zeichen).',
+    nameTaken: 'Sie haben bereits eine Liste mit diesem Namen.',
+    tooMany: 'Sie können höchstens {max} Listen haben.',
+    gone: 'Diese Liste gibt es nicht mehr.',
+    saveFailed: 'Speichern fehlgeschlagen. Bitte versuchen Sie es erneut.',
+    savedTip: 'Ihre Listen sind online gespeichert, Sie können auf jedem Gerät weitermachen',
   },
 
   // Common
