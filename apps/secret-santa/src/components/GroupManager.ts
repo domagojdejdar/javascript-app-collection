@@ -108,10 +108,10 @@ export default () => ({
   /**
    * Create a new group
    */
-  createGroup() {
+  async createGroup() {
     if (!this.newGroupName.trim()) return;
 
-    const success = this.groupsStore?.create(this.newGroupName);
+    const success = await this.groupsStore?.create(this.newGroupName);
 
     if (success) {
       this.newGroupName = '';

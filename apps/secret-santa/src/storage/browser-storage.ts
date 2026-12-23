@@ -275,6 +275,14 @@ export function createBrowserStorage(): DrawStorage {
 
     clearHistory: () => change(() => local.clearHistory()),
 
+    trimHistory: (maxCount) =>
+      change(() => {
+        localStorage.setItem(
+          StorageKeys.HISTORY,
+          JSON.stringify(local.loadHistory().slice(0, maxCount))
+        );
+      }),
+
     startFresh: () =>
       change(() => {
         local.clearCurrentList();

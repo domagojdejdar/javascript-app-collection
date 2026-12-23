@@ -228,13 +228,13 @@ it('refuses to draw without a name', async () => { await expect(storage.createDr
 - [ ] **Step 4:** Run `npx vitest run`. Expected: PASS.
 - [ ] **Step 5:** Commit `feat: add draw storage interface with names and versions`.
 
-### Task 6: Stores use the interface, and saved data always loads
+### Task 6: Stores use the interface, and Start fresh keeps people
 
 **Files:** Create `src/stores/draw.ts`, `tests/unit/stores.test.ts`. Modify `src/stores/participants.ts`, `src/stores/groups.ts`, `src/stores/history.ts`, `src/main.ts`, `src/components/HomePage.ts`, `NameInput.ts`, `ParticipantList.ts`, `GroupManager.ts`, `AssignmentGenerator.ts`, `AssignmentViewer.ts`, `HistoryModal.ts`.
 
 **Interfaces:** Consumes `storage`, `DrawMeta`. Produces store `draw`: `{ name: string; lastVersion: number; error: string | null; apply(meta: DrawMeta): void; setName(name: string): Promise<boolean> }`, and `loadAll(): Promise<void>` in `src/stores/draw.ts`, which fills every store from one `storage.load()`. Store methods that change data keep their names and return promises. `history.generate(): Promise<boolean>`, `history.reveal(listId, assignmentId, typedName): Promise<string | null>`, `history.startFresh(): Promise<void>`.
 
-Cause being fixed: today stores stay empty until Restore is pressed, and Restore is hidden when a draw exists. Adding one person then overwrites the saved list.
+Cause being fixed: Start fresh deletes saved people and groups. (Correction: an earlier version of this plan said saved people were not loaded at startup. Alpine runs each store's `init()` on registration, so they are.)
 
 - [ ] **Step 1: Write failing tests:**
 ```ts
@@ -259,7 +259,7 @@ it('ignores a second generate while one is running', async () => { /* two calls 
 - [ ] **Step 2:** Run `npx vitest run tests/unit/stores.test.ts`. Expected: FAIL.
 - [ ] **Step 3:** Implement. Stores change in-memory data only after storage succeeds. `main.ts` awaits `loadAll()` before `Alpine.start()`. The home page shows Continue and Start fresh whenever saved people, groups or a draw exist. Components await store calls and get the receiver's name from `history.reveal`, not from the draw.
 - [ ] **Step 4:** Run `npx vitest run && npx tsc --noEmit`. Expected: PASS, no type errors.
-- [ ] **Step 5:** Commit `fix: always load saved people and groups`.
+- [ ] **Step 5:** Commit `feat: keep people and groups when starting a new draw`.
 
 ### Task 7: Draw name and version on screen
 

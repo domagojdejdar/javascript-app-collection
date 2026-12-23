@@ -3,26 +3,21 @@
  */
 
 import type { Group } from '@/types';
-import { loadGroups, saveGroups, clearGroups } from '@/utils/local-storage';
-import {
-  validateGroupName,
-  validateGroupConfiguration,
-  createGroup,
-  getGroupById,
-} from '@/utils/validation';
+import { storage } from '@/storage';
+import { getGroupById, validateGroupConfiguration } from '@/utils/validation';
+import { attempt } from './attempt';
 
 export interface GroupsStore {
   groups: Group[];
   error: string | null;
 
   // Actions
-  init(): void;
-  create(name: string): boolean;
-  remove(id: string): void;
-  clear(): void;
-  addParticipant(groupId: string, participantId: string): boolean;
-  removeParticipant(groupId: string, participantId: string): void;
-  removeParticipantFromAllGroups(participantId: string): void;
+  create(name: string): Promise<boolean>;
+  remove(id: string): Promise<boolean>;
+  addParticipant(groupId: string, participantId: string): Promise<boolean>;
+  removeParticipant(groupId: string, participantId: string): Promise<boolean>;
+  /** Drop someone from the groups on screen after they were removed */
+  forgetParticipant(participantId: string): void;
   getById(id: string): Group | undefined;
   getGroupsForParticipant(participantId: string): Group[];
   isInSameGroup(participantId1: string, participantId2: string): boolean;
@@ -34,76 +29,31 @@ export default (): GroupsStore => ({
   error: null,
 
   /**
-   * Initialize the store by loading from localStorage
-   */
-  init() {
-    this.groups = loadGroups();
-  },
-
-  /**
    * Create a new group
-   * @param name - Name of the group to create
-   * @returns true if successful, false if validation fails
+   * @returns true if successful, false if validation or saving fails
    */
-  create(name: string): boolean {
-    this.error = null;
-
-    // Validate the name
-    const validation = validateGroupName(name, this.groups);
-
-    if (!validation.isValid) {
-      this.error = validation.errorMessage || 'Invalid group name';
-      return false;
-    }
-
-    // Create and add the group
-    const newGroup = createGroup(name);
-    this.groups.push(newGroup);
-
-    // Save to localStorage
-    saveGroups(this.groups);
-
-    return true;
+  async create(name: string): Promise<boolean> {
+    const saved = await attempt(this, () => storage.createGroup(name));
+    if (saved) this.groups.push(saved.value);
+    return saved !== undefined;
   },
 
   /**
    * Remove a group by ID
-   * @param id - ID of the group to remove
    */
-  remove(id: string): void {
-    this.error = null;
-
-    const index = this.groups.findIndex((g) => g.id === id);
-
-    if (index === -1) {
-      this.error = 'Group not found';
-      return;
-    }
-
-    this.groups.splice(index, 1);
-
-    // Save to localStorage
-    saveGroups(this.groups);
-  },
-
-  /**
-   * Clear all groups
-   */
-  clear(): void {
-    this.groups = [];
-    this.error = null;
-    clearGroups();
+  async remove(id: string): Promise<boolean> {
+    const saved = await attempt(this, () => storage.removeGroup(id));
+    if (saved) this.groups = this.groups.filter((g) => g.id !== id);
+    return saved !== undefined;
   },
 
   /**
    * Add a participant to a group
-   * @param groupId - ID of the group
-   * @param participantId - ID of the participant to add
-   * @returns true if successful
    */
-  addParticipant(groupId: string, participantId: string): boolean {
-    this.error = null;
-
+  async addParticipant(
+    groupId: string,
+    participantId: string
+  ): Promise<boolean> {
     const group = this.groups.find((g) => g.id === groupId);
 
     if (!group) {
@@ -111,75 +61,54 @@ export default (): GroupsStore => ({
       return false;
     }
 
-    // Check if participant is already in the group
     if (group.participantIds.includes(participantId)) {
       this.error = 'Participant is already in this group';
       return false;
     }
 
-    // Add the participant
-    group.participantIds.push(participantId);
-
-    // Save to localStorage
-    saveGroups(this.groups);
-
-    return true;
+    const participantIds = [...group.participantIds, participantId];
+    const saved = await attempt(this, () =>
+      storage.setGroupMembers(groupId, participantIds)
+    );
+    if (saved) group.participantIds = participantIds;
+    return saved !== undefined;
   },
 
   /**
-   * Remove a participant from a group
-   * @param groupId - ID of the group
-   * @param participantId - ID of the participant to remove
+   * Remove a participant from a group. A group left empty is removed.
    */
-  removeParticipant(groupId: string, participantId: string): void {
-    this.error = null;
-
+  async removeParticipant(
+    groupId: string,
+    participantId: string
+  ): Promise<boolean> {
     const group = this.groups.find((g) => g.id === groupId);
 
     if (!group) {
       this.error = 'Group not found';
-      return;
+      return false;
     }
 
-    const index = group.participantIds.indexOf(participantId);
+    const participantIds = group.participantIds.filter(
+      (id) => id !== participantId
+    );
+    if (participantIds.length === 0) return this.remove(groupId);
 
-    if (index === -1) {
-      this.error = 'Participant not in this group';
-      return;
-    }
-
-    group.participantIds.splice(index, 1);
-
-    // If group is now empty, remove it
-    if (group.participantIds.length === 0) {
-      this.remove(groupId);
-    } else {
-      // Save to localStorage
-      saveGroups(this.groups);
-    }
+    const saved = await attempt(this, () =>
+      storage.setGroupMembers(groupId, participantIds)
+    );
+    if (saved) group.participantIds = participantIds;
+    return saved !== undefined;
   },
 
-  /**
-   * Remove a participant from all groups
-   * @param participantId - ID of the participant to remove
-   */
-  removeParticipantFromAllGroups(participantId: string): void {
-    let modified = false;
-
-    this.groups.forEach((group) => {
-      const index = group.participantIds.indexOf(participantId);
-      if (index !== -1) {
-        group.participantIds.splice(index, 1);
-        modified = true;
-      }
-    });
-
-    // Remove empty groups
-    this.groups = this.groups.filter((group) => group.participantIds.length > 0);
-
-    if (modified) {
-      saveGroups(this.groups);
-    }
+  forgetParticipant(participantId: string): void {
+    this.groups = this.groups
+      .map((group) => ({
+        ...group,
+        participantIds: group.participantIds.filter(
+          (id) => id !== participantId
+        ),
+      }))
+      .filter((group) => group.participantIds.length > 0);
   },
 
   /**

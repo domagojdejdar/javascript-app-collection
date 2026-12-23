@@ -31,12 +31,12 @@ export default () => ({
   /**
    * Handle form submission
    */
-  submit() {
+  async submit() {
     if (!this.isValid || this.isSubmitting) return;
 
     this.isSubmitting = true;
 
-    const success = this.participantsStore?.add(this.name);
+    const success = await this.participantsStore?.add(this.name);
 
     if (success) {
       // Clear input on success

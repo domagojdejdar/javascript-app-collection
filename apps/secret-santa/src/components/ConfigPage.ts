@@ -118,29 +118,9 @@ export default () => ({
    * If current list has assignments, it will be kept in history
    */
   resetCurrentSession() {
-    showConfirm('config.resetSession.prompt', () => {
-      // Get stores
-      const participantsStore = (window as any).Alpine?.store('participants');
-      const groupsStore = (window as any).Alpine?.store('groups');
-      const historyStore = (window as any).Alpine?.store('history');
-
-      // Save current list to history if it exists and has assignments
-      if (historyStore?.currentList && historyStore.currentList.assignments.length > 0) {
-        // The current list should already be in history from when it was generated
-        // Just clear the current reference
-        historyStore.clearCurrent();
-      } else if (historyStore) {
-        // No assignments or no current list, just clear
-        historyStore.clearCurrent();
-      }
-
-      // Clear participants and groups
-      if (participantsStore) {
-        participantsStore.clear();
-      }
-      if (groupsStore) {
-        groupsStore.clear();
-      }
+    showConfirm('config.resetSession.prompt', async () => {
+      await (window as any).Alpine?.store('history')?.startFresh();
+      await (window as any).Alpine?.store('participants')?.clear();
 
       showAlert('config.resetSession.success');
     });

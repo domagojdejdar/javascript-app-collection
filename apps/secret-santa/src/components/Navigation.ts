@@ -101,15 +101,9 @@ export default () => ({
   },
 
   /**
-   * Start/continue action - goes to participants and resets assignments if starting fresh
+   * Start/continue action - goes to participants
    */
   handleGetStarted() {
-    // If no session data, clear any lingering assignments
-    if (!this.hasSessionData) {
-      if (this.historyStore) {
-        this.historyStore.clearCurrent();
-      }
-    }
     navigateTo('participants');
   },
 
@@ -126,24 +120,9 @@ export default () => ({
   /**
    * Execute the session reset
    */
-  executeReset() {
-    // Save current list to history if it exists and has assignments
-    if (this.historyStore?.currentList && this.historyStore.currentList.assignments.length > 0) {
-      // The current list should already be in history from when it was generated
-      // Just clear the current reference
-      this.historyStore.clearCurrent();
-    } else if (this.historyStore) {
-      // No assignments or no current list, just clear
-      this.historyStore.clearCurrent();
-    }
-
-    // Clear participants and groups
-    if (this.participantsStore) {
-      this.participantsStore.clear();
-    }
-    if (this.groupsStore) {
-      this.groupsStore.clear();
-    }
+  async executeReset() {
+    await this.historyStore?.startFresh();
+    await this.participantsStore?.clear();
 
     // Close menu and navigate to home
     this.closeMenu();

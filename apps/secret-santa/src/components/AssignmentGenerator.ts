@@ -88,27 +88,21 @@ export default () => ({
   /**
    * Generate new assignments
    */
-  generate() {
+  async generate() {
     // If there's a current list with revealed assignments, confirm first
     if (this.hasCurrentList && this.hasRevealedAssignments) {
-      showConfirm('assignments.regeneratePrompt', () => {
-        const success = this.historyStore?.generate();
-
-        if (success) {
-          // Scroll to assignments view
-          (this as any).$nextTick(() => {
-            const assignmentViewer = document.getElementById('assignment-viewer');
-            assignmentViewer?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          });
-        }
-      });
+      showConfirm('assignments.regeneratePrompt', () => this.draw());
       return;
     }
 
-    const success = this.historyStore?.generate();
+    await this.draw();
+  },
 
-    if (success) {
-      // Scroll to assignments view
+  /**
+   * Draw and scroll to the result
+   */
+  async draw() {
+    if (await this.historyStore?.generate()) {
       (this as any).$nextTick(() => {
         const assignmentViewer = document.getElementById('assignment-viewer');
         assignmentViewer?.scrollIntoView({ behavior: 'smooth', block: 'start' });

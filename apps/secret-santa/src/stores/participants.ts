@@ -3,27 +3,18 @@
  */
 
 import type { Participant } from '@/types';
-import {
-  loadParticipants,
-  saveParticipants,
-  clearParticipants,
-} from '@/utils/local-storage';
-import {
-  validateParticipantName,
-  createParticipant,
-  getParticipantById,
-  sameName,
-} from '@/utils/validation';
+import { storage } from '@/storage';
+import { getParticipantById, sameName } from '@/utils/validation';
+import { attempt } from './attempt';
 
 export interface ParticipantsStore {
   participants: Participant[];
   error: string | null;
 
   // Actions
-  init(): void;
-  add(name: string): boolean;
-  remove(id: string): void;
-  clear(): void;
+  add(name: string): Promise<boolean>;
+  remove(id: string): Promise<boolean>;
+  clear(): Promise<boolean>;
   getById(id: string): Participant | undefined;
   exists(name: string): boolean;
   count(): number;
@@ -34,77 +25,40 @@ export default (): ParticipantsStore => ({
   error: null,
 
   /**
-   * Initialize the store by loading from localStorage
+   * Add a new participant
+   * @param name - Name of the participant to add
+   * @returns true if successful, false if validation or saving fails
    */
-  init() {
-    this.participants = loadParticipants();
+  async add(name: string): Promise<boolean> {
+    const saved = await attempt(this, () => storage.addParticipant({ name }));
+    if (saved) this.participants.push(saved.value);
+    return saved !== undefined;
   },
 
   /**
-   * Add a new participant
-   * @param name - Name of the participant to add
-   * @returns true if successful, false if validation fails
+   * Remove a participant, also from their groups
+   * @param id - ID of the participant to remove
    */
-  add(name: string): boolean {
-    this.error = null;
+  async remove(id: string): Promise<boolean> {
+    const saved = await attempt(this, () => storage.removeParticipant(id));
+    if (!saved) return false;
 
-    // Validate the name
-    const validation = validateParticipantName(name, this.participants);
-
-    if (!validation.isValid) {
-      this.error = validation.errorMessage || 'Invalid participant name';
-      return false;
-    }
-
-    // Create and add the participant
-    const newParticipant = createParticipant(name);
-    this.participants.push(newParticipant);
-
-    // Save to localStorage
-    saveParticipants(this.participants);
-
+    this.participants = this.participants.filter((p) => p.id !== id);
+    (window as any).Alpine?.store('groups')?.forgetParticipant(id);
     return true;
   },
 
   /**
-   * Remove a participant by ID
-   * @param id - ID of the participant to remove
+   * Clear all participants and groups
    */
-  remove(id: string): void {
-    this.error = null;
+  async clear(): Promise<boolean> {
+    const saved = await attempt(this, () => storage.clearParticipants());
+    if (!saved) return false;
 
-    const index = this.participants.findIndex((p) => p.id === id);
-
-    if (index === -1) {
-      this.error = 'Participant not found';
-      return;
-    }
-
-    this.participants.splice(index, 1);
-
-    // Save to localStorage
-    saveParticipants(this.participants);
-
-    // Also need to remove from groups
-    const groupsStore = (window as any).Alpine?.store('groups');
-    if (groupsStore) {
-      groupsStore.removeParticipantFromAllGroups(id);
-    }
-  },
-
-  /**
-   * Clear all participants
-   */
-  clear(): void {
     this.participants = [];
-    this.error = null;
-    clearParticipants();
-
-    // Also clear all groups
     const groupsStore = (window as any).Alpine?.store('groups');
-    if (groupsStore) {
-      groupsStore.clear();
-    }
+    if (groupsStore) groupsStore.groups = [];
+    return true;
   },
 
   /**

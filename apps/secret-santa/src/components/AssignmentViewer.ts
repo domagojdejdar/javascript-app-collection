@@ -5,18 +5,11 @@
 
 import type { Assignment, Participant } from '@/types';
 import { onPageChange } from '@/utils/router';
-import { sameName } from '@/utils/validation';
-import { createRevealTimer, REVEAL_SECONDS, type RevealTimer } from '@/utils/reveal-timer';
+import { createRevealTimer, type RevealTimer } from '@/utils/reveal-timer';
+import { confirmReveal, createRevealModal, resetRevealModal } from './reveal';
 
 export default () => ({
-  verificationModal: {
-    isOpen: false,
-    assignment: null as Assignment | null,
-    inputName: '',
-    error: null as string | null,
-    isRevealing: false,
-    revealCountdown: REVEAL_SECONDS,
-  },
+  verificationModal: createRevealModal(),
   revealTimer: null as RevealTimer | null,
 
   /**
@@ -93,14 +86,8 @@ export default () => ({
    * Open verification modal for an assignment
    */
   openVerificationModal(assignment: Assignment) {
-    const giver = this.participants.find((p) => p.id === assignment.giverId);
-    if (!giver) return;
-
-    this.verificationModal.isOpen = true;
-    this.verificationModal.assignment = assignment;
-    this.verificationModal.inputName = '';
-    this.verificationModal.error = null;
-    this.verificationModal.isRevealing = false;
+    this.revealTimer?.stop();
+    resetRevealModal(this.verificationModal, assignment);
 
     // Focus input after modal opens
     (this as any).$nextTick(() => {
@@ -114,41 +101,19 @@ export default () => ({
    */
   closeVerificationModal() {
     this.revealTimer?.stop();
-
-    this.verificationModal.isOpen = false;
-    this.verificationModal.assignment = null;
-    this.verificationModal.inputName = '';
-    this.verificationModal.error = null;
-    this.verificationModal.isRevealing = false;
-    this.verificationModal.revealCountdown = REVEAL_SECONDS;
+    resetRevealModal(this.verificationModal, null);
   },
 
   /**
    * Verify name and reveal receiver
    */
-  verifyAndReveal() {
-    const { assignment, inputName } = this.verificationModal;
-    if (!assignment || this.verificationModal.isRevealing) return;
-
-    const giver = this.participants.find((p) => p.id === assignment.giverId);
-    if (!giver) return;
-
-    // Validate name (case-insensitive)
-    if (!sameName(inputName, giver.name)) {
-      this.verificationModal.error = 'Name does not match. Please try again.';
-      return;
-    }
-
-    // Clear error and start reveal
-    this.verificationModal.error = null;
-    this.verificationModal.isRevealing = true;
-    this.verificationModal.revealCountdown = REVEAL_SECONDS;
-
-    // Mark as revealed in store
-    this.historyStore?.revealAssignment(assignment.id);
-
-    // The countdown starts only now that the match is visible
-    this.revealTimer?.start();
+  async verifyAndReveal() {
+    if (!this.currentList) return;
+    await confirmReveal(
+      this.verificationModal,
+      this.revealTimer,
+      this.currentList.id
+    );
   },
 
   /**
@@ -174,9 +139,7 @@ export default () => ({
    * Get receiver name for modal
    */
   get receiverName(): string {
-    const { assignment } = this.verificationModal;
-    if (!assignment) return '';
-    return this.getParticipantName(assignment.receiverId);
+    return this.verificationModal.receiverName;
   },
 
   /**

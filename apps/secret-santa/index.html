@@ -112,11 +112,11 @@
         <!-- Home Page -->
         <div x-show="isPage('home')" x-data="homePage" x-cloak class="container mx-auto px-4 max-w-4xl">
           <!-- Restore State Prompt -->
-          <div x-show="showRestorePrompt" class="mb-8 bg-yellow-50 border-2 border-yellow-300 rounded-xl p-6" x-cloak>
+          <div x-show="hasSavedSetup" class="mb-8 bg-yellow-50 border-2 border-yellow-300 rounded-xl p-6" x-cloak>
             <h3 class="text-xl font-bold text-gray-800 mb-2">💾 <span x-text="$t('home.restore.title')"></span></h3>
             <p class="text-gray-600 mb-4" x-text="$t('home.restore.description')"></p>
             <div class="flex gap-3">
-              <button @click="restoreState" class="btn btn-primary" x-text="$t('home.restore.restoreButton')"></button>
+              <button @click="goTo('participants')" class="btn btn-primary" x-text="$t('home.restore.restoreButton')"></button>
               <button @click="startFresh" class="btn btn-outline" x-text="$t('home.restore.startFreshButton')"></button>
             </div>
           </div>

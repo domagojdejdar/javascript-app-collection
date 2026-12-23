@@ -44,6 +44,8 @@ export interface DrawStorage {
   ): Promise<string | null>;
   clearCurrentDraw(): Promise<void>;
   clearHistory(): Promise<void>;
+  /** Keeps only the newest draws */
+  trimHistory(maxCount: number): Promise<void>;
   /** Clears the current draw and its name. Keeps people, groups and history. */
   startFresh(): Promise<void>;
 }

@@ -4,6 +4,7 @@ import { resetToHome } from '@/utils/router';
 import { initI18n } from '@/i18n';
 
 // Import stores
+import drawStore, { loadAll } from '@/stores/draw';
 import participantsStore from '@/stores/participants';
 import groupsStore from '@/stores/groups';
 import historyStore from '@/stores/history';
@@ -27,21 +28,20 @@ import GlobalModal from '@/components/GlobalModal';
 // Initialize i18n before Alpine
 await initI18n();
 
+// Stores and components find each other through the global Alpine
+window.Alpine = Alpine;
+
 // Register Alpine stores
 Alpine.store('i18n', i18nStore());
 Alpine.store('config', configStore());
+Alpine.store('draw', drawStore());
 Alpine.store('participants', participantsStore());
 Alpine.store('groups', groupsStore());
 Alpine.store('history', historyStore());
 Alpine.store('globalModal', GlobalModal());
 
-// Initialize config store immediately (needed for other stores)
-document.addEventListener('alpine:init', () => {
-  const config = Alpine.store('config');
-  if (config) config.init();
-
-  console.log('✅ Stores created (config initialized, others waiting for user choice)');
-});
+// Fill the stores with everything saved so far
+await loadAll();
 
 // Register Alpine components
 Alpine.data('navigation', Navigation);
@@ -55,9 +55,6 @@ Alpine.data('assignmentGenerator', AssignmentGenerator);
 Alpine.data('assignmentViewer', AssignmentViewer);
 Alpine.data('historyModal', HistoryModal);
 Alpine.data('configPage', ConfigPage);
-
-// Make Alpine available globally for debugging
-window.Alpine = Alpine;
 
 // Add global translation magic property
 Alpine.magic('t', () => {
