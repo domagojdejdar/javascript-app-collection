@@ -34,11 +34,11 @@ test('deploys under the private name, in deployed mode', () => {
 });
 
 test('rescue mode runs locally on the deployed database', () => {
-  const config = rescueConfig(base, local);
+  const config = rescueConfig(base, local, 'http://127.0.0.1:1/key');
   assert.equal(config.vars.ENVIRONMENT, 'local');
+  assert.equal(config.vars.DB_PROXY_URL, 'http://127.0.0.1:1/key');
   assert.equal(config.vars.RESCUE, 'yes');
-  assert.equal(config.d1_databases[0].database_id, local.databaseId);
-  assert.equal(config.d1_databases[0].remote, true);
+  assert.deepEqual(config.d1_databases, []);
 });
 
 test('does not change what it was given', () => {

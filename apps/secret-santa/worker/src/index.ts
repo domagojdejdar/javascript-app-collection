@@ -1,5 +1,6 @@
 import { handleAdmin } from './admin';
-import { isConfigured, type Env } from './env';
+import { restDatabase } from './d1-rest';
+import { isConfigured, isLocal, type Env } from './env';
 import { enterPassword, isOwnOrigin, isPastGate, requireGate } from './gate';
 import { fail, json } from './http';
 import { requestCode, signIn } from './login';
@@ -25,6 +26,10 @@ async function handle(
   ctx: ExecutionContext
 ): Promise<Response> {
   if (!isConfigured(env)) return fail(500, 'not_configured');
+  // Browsers already insist on https for .dev addresses
+  if (!isLocal(env) && new URL(request.url).protocol !== 'https:') {
+    return fail(403, 'https_required');
+  }
   if (request.method !== 'GET' && !isOwnOrigin(request, env)) {
     return fail(403, 'bad_origin');
   }
@@ -54,7 +59,12 @@ export default {
     ctx: ExecutionContext
   ): Promise<Response> {
     try {
-      return await handle(request, env, ctx);
+      const proxyUrl = isLocal(env) ? env.DB_PROXY_URL : undefined;
+      return await handle(
+        request,
+        proxyUrl ? { ...env, DB: restDatabase(proxyUrl) } : env,
+        ctx
+      );
     } catch (error) {
       // The message could hold private data, so only the kind is logged
       console.error(

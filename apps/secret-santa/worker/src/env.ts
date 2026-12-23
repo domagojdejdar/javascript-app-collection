@@ -6,6 +6,8 @@ export interface Env {
   ENVIRONMENT: 'local' | 'deployed';
   /** Set only by rescue mode: local, but with the deployed database */
   RESCUE?: string;
+  /** Set only by rescue mode, see d1-rest.ts */
+  DB_PROXY_URL?: string;
   // Secrets
   SHARED_PASSWORD: string;
   APP_SECRET: string;

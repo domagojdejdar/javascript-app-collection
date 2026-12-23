@@ -120,6 +120,27 @@ describe('getting into the full version', () => {
     expect(calls().map((c) => c.call)).not.toContain('POST /api/login/code');
   });
 
+  it('changes every text on screen with the language, errors too', async () => {
+    await access().refresh();
+    access().haveCode();
+    const page = AdminPage() as any;
+    page.errorCode = 'already_added';
+    const shown = { label: '', error: '', admin: '' };
+    (Alpine as any).effect(() => {
+      shown.label = Alpine.store('i18n').t('access.emailLabel');
+      shown.error = access().error;
+      shown.admin = page.error;
+    });
+    expect(shown.label).toBe('Your email address');
+    await Alpine.store('i18n').setLanguage('hr');
+    await (Alpine as any).nextTick();
+    expect(shown).toEqual({
+      label: 'Vaša adresa e-pošte',
+      error: 'Provjerite što ste upisali.',
+      admin: 'Ova osoba već ima pristup.',
+    });
+  });
+
   it('explains the daily limit, with the time it ends', async () => {
     answers['GET /api/status'] = 'limit';
     await access().refresh();

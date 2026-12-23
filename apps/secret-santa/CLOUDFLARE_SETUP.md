@@ -85,7 +85,7 @@ The free plan allows 100,000 requests a day for your whole account. After that t
 
 ### Rescue mode
 
-Rescue mode runs the app on your computer with the real online data, so you can still use it.
+Rescue mode runs the app on your computer with the real online data, so you can still use it. It reaches the database through Cloudflare's own API, which does not count towards the daily request limit of the app.
 
 Prepare this once:
 

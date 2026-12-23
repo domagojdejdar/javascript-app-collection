@@ -2,7 +2,7 @@
  * Alpine component where admins manage users and the email mode
  */
 import { showConfirm } from '@/utils/modal';
-import type { EmailMode } from './access-store';
+import { messageFor, type EmailMode } from './access-store';
 import { api } from './client';
 
 interface User {
@@ -15,7 +15,11 @@ export default () => ({
   users: [] as User[],
   newEmail: '',
   busy: false,
-  error: null as string | null,
+  errorCode: null as string | null,
+
+  get error(): string | null {
+    return messageFor(this.errorCode);
+  },
 
   get access() {
     return (window as any).Alpine.store('access');
@@ -31,7 +35,7 @@ export default () => ({
   async run(work: () => Promise<void>): Promise<void> {
     if (this.busy) return;
     this.busy = true;
-    this.error = await this.access.attempt(work);
+    this.errorCode = await this.access.attempt(work);
     this.busy = false;
   },
 

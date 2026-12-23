@@ -1,7 +1,13 @@
 /**
  * Alpine.js store for i18n
  */
-import { changeLanguage, getCurrentLanguage, t, type Language, LANGUAGES } from '@/i18n';
+import {
+  changeLanguage,
+  getCurrentLanguage,
+  t,
+  type Language,
+  LANGUAGES,
+} from '@/i18n';
 
 export interface I18nStore {
   currentLanguage: Language;
@@ -26,13 +32,17 @@ export default (): I18nStore => ({
     this.currentLanguage = lang;
 
     // Trigger a re-render by dispatching a custom event
-    window.dispatchEvent(new CustomEvent('language-changed', { detail: { language: lang } }));
+    window.dispatchEvent(
+      new CustomEvent('language-changed', { detail: { language: lang } })
+    );
   },
 
   /**
    * Translate a key
    */
   t(key: string, options?: any): string {
+    // Reading the language makes Alpine update the text when it changes
+    void this.currentLanguage;
     return t(key, options);
   },
 

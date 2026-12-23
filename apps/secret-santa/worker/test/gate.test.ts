@@ -133,11 +133,6 @@ describe('shared password', () => {
     expect(local.headers.get('Set-Cookie')).toMatch(
       /^gate=[^;]+; Path=\/; HttpOnly; SameSite=Strict; Max-Age=2592000$/
     );
-    const deployed = await tryPassword('test-password', {
-      origin: 'http://app.test',
-      env: { ENVIRONMENT: 'deployed' },
-    });
-    expect(deployed.headers.get('Set-Cookie')).toContain('__Host-gate=');
   });
 
   it('refuses changes coming from another site', async () => {
@@ -158,6 +153,21 @@ describe('shared password', () => {
         })
       ).status
     ).toBe(403);
+  });
+
+  it('refuses unencrypted connections when deployed', async () => {
+    const plain = {
+      origin: 'http://app.test',
+      env: { ENVIRONMENT: 'deployed' as const },
+    };
+    for (const response of [
+      await call('/api/status', plain),
+      await tryPassword('test-password', plain),
+    ]) {
+      expect(response.status).toBe(403);
+      expect(await response.json()).toEqual({ error: 'https_required' });
+      expect(response.headers.get('Set-Cookie')).toBeNull();
+    }
   });
 
   it('refuses bodies that are not small JSON objects', async () => {

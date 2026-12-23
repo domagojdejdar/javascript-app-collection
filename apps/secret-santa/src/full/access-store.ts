@@ -2,7 +2,7 @@
  * Alpine.js store for getting into the full version:
  * shared password, then email address, then the code sent to it
  */
-import { getCurrentLanguage, t } from '@/i18n';
+import { getCurrentLanguage } from '@/i18n';
 import { ApiError, api, setCsrf } from './client';
 
 export type AccessStep =
@@ -43,12 +43,15 @@ const KNOWN_ERRORS = [
   'offline',
 ];
 
-function messageFor(code: string): string {
+/** The message for an error in the chosen language */
+export function messageFor(code: string | null): string | null {
+  if (code === null) return null;
+
   const time = nextReset(new Date()).toLocaleString(getCurrentLanguage(), {
     dateStyle: 'medium',
     timeStyle: 'short',
   });
-  return t(
+  return (window as any).Alpine.store('i18n').t(
     `access.errors.${KNOWN_ERRORS.includes(code) ? code : 'unavailable'}`,
     { time }
   );
@@ -60,7 +63,11 @@ export default () => ({
   emailMode: null as EmailMode | null,
   rescue: false,
   busy: false,
-  error: null as string | null,
+  errorCode: null as string | null,
+
+  get error(): string | null {
+    return messageFor(this.errorCode);
+  },
 
   // What is typed in the forms
   password: '',
@@ -77,18 +84,18 @@ export default () => ({
       this.user = status.user;
       this.emailMode = status.emailMode;
       this.rescue = status.rescue ?? false;
-      this.error = null;
+      this.errorCode = null;
       if (!status.gate) this.step = 'password';
       else this.step = status.user ? 'ready' : 'email';
     } catch (error) {
       this.step = 'unavailable';
-      this.error = messageFor(error instanceof ApiError ? error.code : '');
+      this.errorCode = error instanceof ApiError ? error.code : '';
     }
   },
 
   /**
    * Run a call and handle everything that can go wrong the same way
-   * @returns an error to show, or null
+   * @returns the code of an error to show, or null
    */
   async attempt(work: () => Promise<void>): Promise<string | null> {
     try {
@@ -96,7 +103,6 @@ export default () => ({
       return null;
     } catch (error) {
       const code = error instanceof ApiError ? error.code : '';
-      const message = messageFor(code);
       if (['password_required', 'signed_out', 'bad_csrf'].includes(code)) {
         // Ended elsewhere, or signed in again in another tab
         await this.refresh();
@@ -104,9 +110,9 @@ export default () => ({
       }
       if (code === 'daily_limit') {
         this.step = 'unavailable';
-        this.error = message;
+        this.errorCode = code;
       }
-      return message;
+      return code;
     }
   },
 
@@ -114,9 +120,9 @@ export default () => ({
   async submit(work: () => Promise<void>): Promise<void> {
     if (this.busy) return;
     this.busy = true;
-    this.error = null;
-    const error = await this.attempt(work);
-    if (error) this.error = error;
+    this.errorCode = null;
+    const code = await this.attempt(work);
+    if (code !== null) this.errorCode = code;
     this.busy = false;
   },
 
@@ -142,7 +148,7 @@ export default () => ({
   /** For a page that was reloaded while reading the email */
   haveCode(): void {
     const isComplete = /^[^\s@]+@[^\s@]+$/.test(this.email.trim());
-    this.error = isComplete ? null : messageFor('bad_request');
+    this.errorCode = isComplete ? null : 'bad_request';
     if (isComplete) this.step = 'code';
   },
 
@@ -158,7 +164,7 @@ export default () => ({
   },
 
   changeEmail(): void {
-    this.error = null;
+    this.errorCode = null;
     this.code = '';
     this.step = 'email';
   },

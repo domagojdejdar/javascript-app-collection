@@ -71,25 +71,27 @@ export function startMove(local) {
   };
 }
 
-const withDatabase = (base, databaseId, extra = {}) =>
-  base.d1_databases.map((database) => ({
-    ...database,
-    database_id: databaseId,
-    ...extra,
-  }));
-
 export const deployConfig = (base, { name, databaseId, accountId }) => ({
   ...base,
   name,
   account_id: accountId,
   vars: { ...base.vars, ENVIRONMENT: 'deployed' },
-  d1_databases: withDatabase(base, databaseId),
+  d1_databases: base.d1_databases.map((database) => ({
+    ...database,
+    database_id: databaseId,
+  })),
 });
 
-export const rescueConfig = (base, { databaseId, accountId }) => ({
+/** The database is reached through databaseUrl, see database-proxy.mjs */
+export const rescueConfig = (base, { accountId }, databaseUrl) => ({
   ...base,
   name: 'secret-santa-rescue',
   account_id: accountId,
-  vars: { ...base.vars, ENVIRONMENT: 'local', RESCUE: 'yes' },
-  d1_databases: withDatabase(base, databaseId, { remote: true }),
+  vars: {
+    ...base.vars,
+    ENVIRONMENT: 'local',
+    RESCUE: 'yes',
+    DB_PROXY_URL: databaseUrl,
+  },
+  d1_databases: [],
 });

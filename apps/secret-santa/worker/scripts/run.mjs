@@ -2,11 +2,12 @@
  * The commands from CLOUDFLARE_SETUP.md: setup, deploy, secrets,
  * move-address and rescue
  */
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { startDatabaseProxy } from './database-proxy.mjs';
 import {
   accountFrom,
   checkLocal,
@@ -58,6 +59,20 @@ function ask(args, env = process.env) {
     env,
   });
   return JSON.parse(stdout);
+}
+
+/** Wrangler renews the token, which lasts about an hour */
+function signInToken() {
+  const KEEP_MS = 10 * 60 * 1000;
+  let token = ask(['auth', 'token']).token;
+  let readAt = Date.now();
+  return () => {
+    if (Date.now() - readAt > KEEP_MS) {
+      token = ask(['auth', 'token']).token;
+      readAt = Date.now();
+    }
+    return token;
+  };
 }
 
 function writeDeployConfig() {
@@ -130,22 +145,31 @@ const commands = {
     );
   },
 
-  rescue() {
+  async rescue() {
     if (!existsSync(inFolder('.dev.vars'))) {
       throw new Error(
         'Rescue mode needs .dev.vars. See "Rescue mode" in CLOUDFLARE_SETUP.md.'
       );
     }
-    writePrivate(
-      inFolder(RESCUE),
-      rescueConfig(base(), checkLocal(readJson(LOCAL)))
-    );
+    const local = checkLocal(readJson(LOCAL));
     run('npm', ['--prefix', '..', 'run', 'build:full']);
+    const proxy = await startDatabaseProxy({
+      target: `https://api.cloudflare.com/client/v4/accounts/${local.accountId}/d1/database/${local.databaseId}/query`,
+      getToken: signInToken(),
+    });
+    writePrivate(inFolder(RESCUE), rescueConfig(base(), local, proxy.url));
+
     console.log('\nRescue mode uses the REAL data. Open http://127.0.0.1:8787');
     console.log('Sign-in codes appear below. Press Ctrl+C to stop.\n');
-    wrangler(['dev', '-c', RESCUE, '--ip', '127.0.0.1', '--port', '8787'], {
-      mayFail: true,
-    });
+    const app = spawn(
+      'npx',
+      ['wrangler', 'dev', '-c', RESCUE, '--ip', '127.0.0.1', '--port', '8787'],
+      { cwd: folder, stdio: 'inherit' }
+    );
+    // Ctrl+C reaches Wrangler too. Wait for it, then stop the proxy.
+    process.on('SIGINT', () => undefined);
+    await new Promise((resolve) => app.on('exit', resolve));
+    proxy.close();
   },
 };
 
@@ -158,7 +182,7 @@ try {
   if (!command) {
     throw new Error(`Choose one of: ${Object.keys(commands).join(', ')}`);
   }
-  command();
+  await command();
 } catch (error) {
   console.error(`\n${error.message}`);
   process.exitCode = 1;
