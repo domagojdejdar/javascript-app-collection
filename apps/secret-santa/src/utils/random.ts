@@ -4,6 +4,18 @@
 
 export type RandomInt = (maxExclusive: number) => number;
 
+// Asking for many numbers at once is far faster than one at a time
+const pool = new Uint32Array(1024);
+let used = pool.length;
+
+function nextRandom(): number {
+  if (used === pool.length) {
+    crypto.getRandomValues(pool);
+    used = 0;
+  }
+  return pool[used++];
+}
+
 /**
  * Random whole number from 0 up to, but not including, maxExclusive
  */
@@ -11,13 +23,13 @@ export const randomInt: RandomInt = (maxExclusive) => {
   const range = 2 ** 32;
   // Values past the last full multiple would make small numbers more likely
   const limit = range - (range % maxExclusive);
-  const buffer = new Uint32Array(1);
+  let value;
 
   do {
-    crypto.getRandomValues(buffer);
-  } while (buffer[0] >= limit);
+    value = nextRandom();
+  } while (value >= limit);
 
-  return buffer[0] % maxExclusive;
+  return value % maxExclusive;
 };
 
 /**

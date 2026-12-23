@@ -17,6 +17,13 @@ export function json(
   return Response.json(data, { status, headers: withHeaders(headers) });
 }
 
+/** For an answer that is JSON text already */
+export function jsonText(text: string): Response {
+  return new Response(text, {
+    headers: withHeaders({ 'Content-Type': 'application/json' }),
+  });
+}
+
 export function empty(headers?: HeadersInit): Response {
   return new Response(null, { status: 204, headers: withHeaders(headers) });
 }

@@ -6,8 +6,9 @@ import {
   normalizeName,
   validateListName,
 } from '../../src/shared/rules';
+import { handleDraws, readDraws } from './draws';
 import type { Env } from './env';
-import { empty, fail, invalid, json, readBody } from './http';
+import { empty, fail, invalid, json, jsonText, readBody } from './http';
 import type { Session } from './sessions';
 import { handleSetup, readGroups, readMeta, readPeople } from './setup';
 
@@ -93,19 +94,21 @@ async function renameList(
 
 /** Everything the browser shows for one list */
 async function showList(env: Env, list: ListRow): Promise<Response> {
-  const [meta, participants, groups] = await Promise.all([
+  const [meta, participants, groups, draws] = await Promise.all([
     readMeta(env, list.id, list.draw_name),
     readPeople(env, list.id),
     readGroups(env, list.id),
+    readDraws(env, list.id),
   ]);
-  return json({
+  const rest = JSON.stringify({
     meta,
     participants,
     groups,
     currentDrawId: list.current_draw_id,
     historyLimit: list.history_limit,
-    draws: [],
   });
+  // The draws are JSON text already
+  return jsonText(`${rest.slice(0, -1)},"draws":${draws}}`);
 }
 
 /** Returns null if the call is not about lists */
@@ -139,5 +142,9 @@ export async function handleLists(
   }
   if (!list) return null;
   if (!rest && method === 'GET') return showList(env, list);
-  return handleSetup(`${method} ${rest}`, request, env, list);
+  const route = `${method} ${rest}`;
+  return (
+    (await handleSetup(route, request, env, list)) ??
+    (await handleDraws(route, request, env, list))
+  );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findMatching } from '@/utils/matching';
+import { drawMatches, findMatching } from '@/utils/matching';
 import { randomInt, shuffle } from '@/utils/random';
 
 const notSelf = (giver: string, receiver: string) => giver !== receiver;
@@ -64,5 +64,47 @@ describe('random helpers', () => {
     const items = [1, 2, 3, 4];
     expect(shuffle(items, () => 0)).toEqual([2, 3, 4, 1]);
     expect(items).toEqual([1, 2, 3, 4]);
+  });
+});
+
+describe('drawMatches', () => {
+  const ids = [...Array(100).keys()].map(String);
+  const groups = [
+    { participantIds: ids.slice(0, 48) },
+    { participantIds: ids.slice(48, 96) },
+    { participantIds: ids.slice(96) },
+  ];
+  const groupOf = (id: string) =>
+    groups.findIndex((group) => group.participantIds.includes(id));
+
+  it('draws 100 people in tight groups quickly, every time', () => {
+    const times: number[] = [];
+    for (let i = 0; i < 200; i++) {
+      const start = performance.now();
+      const matches = drawMatches(ids, groups)!;
+      times.push(performance.now() - start);
+      expect(new Set(matches.values()).size).toBe(100);
+      for (const [giver, receiver] of matches) {
+        expect(groupOf(giver)).not.toBe(groupOf(receiver));
+      }
+    }
+    times.sort((a, b) => a - b);
+    console.log(
+      `median ${times[100].toFixed(2)} ms, max ${times[199].toFixed(2)} ms`
+    );
+    expect(times[100]).toBeLessThan(5);
+  });
+
+  it('keeps people in overlapping groups apart', () => {
+    const overlapping = [
+      { participantIds: ['a', 'b'] },
+      { participantIds: ['b', 'c'] },
+    ];
+    for (let i = 0; i < 20; i++) {
+      const matches = drawMatches(['a', 'b', 'c', 'd', 'e'], overlapping)!;
+      expect(['d', 'e']).toContain(matches.get('b'));
+      expect(matches.get('a')).not.toBe('b');
+    }
+    expect(drawMatches(['a', 'b'], overlapping)).toBeNull();
   });
 });

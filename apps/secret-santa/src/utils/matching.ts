@@ -28,12 +28,18 @@ export function findMatching(
   const giverOf = new Map<string, string>();
 
   const place = (giver: string, visited: Set<string>): boolean => {
-    for (const receiver of options.get(giver)!) {
+    const wanted = options.get(giver)!;
+    // Moving someone else is slow, so take a free receiver if there is one
+    const free = wanted.find((receiver) => !giverOf.has(receiver));
+    if (free !== undefined) {
+      giverOf.set(free, giver);
+      return true;
+    }
+    for (const receiver of wanted) {
       if (visited.has(receiver)) continue;
       visited.add(receiver);
 
-      const current = giverOf.get(receiver);
-      if (current === undefined || place(current, visited)) {
+      if (place(giverOf.get(receiver)!, visited)) {
         giverOf.set(receiver, giver);
         return true;
       }
@@ -46,4 +52,28 @@ export function findMatching(
   }
 
   return new Map([...giverOf].map(([receiver, giver]) => [giver, receiver]));
+}
+
+/**
+ * Draws a receiver for everyone, never themselves or someone they share a
+ * group with
+ *
+ * @returns receiver by giver, or null when no valid draw exists
+ */
+export function drawMatches(
+  ids: readonly string[],
+  groups: readonly { participantIds: readonly string[] }[],
+  pick: RandomInt = randomInt
+): Map<string, string> | null {
+  const blocked = new Map(ids.map((id) => [id, new Set([id])]));
+  for (const { participantIds } of groups) {
+    for (const id of participantIds) {
+      for (const other of participantIds) blocked.get(id)?.add(other);
+    }
+  }
+  return findMatching(
+    ids,
+    (giver, receiver) => !blocked.get(giver)!.has(receiver),
+    pick
+  );
 }

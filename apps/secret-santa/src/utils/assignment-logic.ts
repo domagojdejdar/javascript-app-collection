@@ -4,14 +4,9 @@
  * with support for group constraints
  */
 
-import {
-  Participant,
-  Group,
-  Assignment,
-  GenerationResult,
-} from '@/types';
+import { Participant, Group, Assignment, GenerationResult } from '@/types';
 import { generateId } from './validation';
-import { findMatching } from './matching';
+import { drawMatches } from './matching';
 
 /**
  * Checks if a participant is in any of the specified groups
@@ -66,7 +61,10 @@ export function generateAssignments(
   }
 
   // Check for impossible configurations
-  const impossibilityCheck = checkForImpossibleConfiguration(participants, groups);
+  const impossibilityCheck = checkForImpossibleConfiguration(
+    participants,
+    groups
+  );
   if (impossibilityCheck.impossible) {
     return {
       success: false,
@@ -74,9 +72,9 @@ export function generateAssignments(
     };
   }
 
-  const matching = findMatching(
+  const matching = drawMatches(
     participants.map((p) => p.id),
-    (giverId, receiverId) => isValidAssignment(giverId, receiverId, groups)
+    groups
   );
 
   if (matching === null) {
