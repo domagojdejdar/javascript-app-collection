@@ -3,6 +3,7 @@ declare module 'alpinejs' {
     data(name: string, component: (...args: any[]) => AlpineComponent): void;
     store(name: string, store?: object): any;
     magic(name: string, callback: () => any): void;
+    effect(callback: () => void): void;
     start(): void;
   }
 

@@ -7,14 +7,18 @@ import { storage } from '@/storage';
 import { attempt, translate, whenSaved } from './attempt';
 import { loadAll } from './draw';
 
+/** Error key of a draw that needs a confirmation, and its question */
+export const REDRAW_PROMPT = 'emails.redrawPrompt';
+
 export interface HistoryStore {
   currentList: GeneratedList | null;
   history: GeneratedList[];
   error: string | null;
+  errorKey: string | null;
   isGenerating: boolean;
 
   // Actions
-  generate(): Promise<boolean>;
+  generate(confirmed?: boolean): Promise<boolean>;
   loadFromHistory(listId: string): Promise<boolean>;
   clearHistory(): Promise<boolean>;
   clearCurrent(): Promise<boolean>;
@@ -55,20 +59,23 @@ export default (): HistoryStore => ({
   currentList: null,
   history: [],
   error: null,
+  errorKey: null,
   isGenerating: false,
 
   /**
    * Draw a new version
    * @returns true if successful
    */
-  async generate(): Promise<boolean> {
+  async generate(confirmed = false): Promise<boolean> {
     if (this.isGenerating) return false;
     this.isGenerating = true;
 
     // The draw must include changes that are still being saved
     await whenSaved();
 
-    const saved = await saveAndReload(this, () => storage.createDraw());
+    const saved = await saveAndReload(this, () =>
+      storage.createDraw(confirmed)
+    );
 
     this.isGenerating = false;
     return saved;

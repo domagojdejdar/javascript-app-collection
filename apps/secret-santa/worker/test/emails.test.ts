@@ -91,7 +91,10 @@ describe('emailing a draw', () => {
     await setMode('live');
     const path = await draw();
     expect(await count('deliveries')).toBe(0);
-    expect(await show(path)).toMatchObject({ mode: null, isNewest: true });
+    const shown = await show(path);
+    expect(shown).toMatchObject({ mode: null, isNewest: true });
+    // Everyone is listed, so an address can be corrected before sending
+    expect(shown.people.map((p) => p.status)).toEqual(Array(4).fill(null));
     expect((await next(path)).counts).toEqual({});
     expect(sent).toEqual([]);
   });

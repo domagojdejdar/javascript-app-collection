@@ -295,9 +295,9 @@ async function showDeliveries(
     isNewest(env, listId, draw),
     env.DB.prepare(
       `SELECT assignments.id AS assignmentId, name, email, status, reason
-       FROM deliveries
-       JOIN assignments ON assignments.id = deliveries.assignment_id
-       WHERE deliveries.draw_id = ? ORDER BY position`
+       FROM assignments
+       LEFT JOIN deliveries ON deliveries.assignment_id = assignments.id
+       WHERE assignments.draw_id = ? ORDER BY position`
     )
       .bind(draw.id)
       .all(),

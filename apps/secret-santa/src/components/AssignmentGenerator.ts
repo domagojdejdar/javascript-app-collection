@@ -2,6 +2,7 @@
  * Alpine component for generating Secret Santa assignments
  */
 
+import { REDRAW_PROMPT } from '@/stores/history';
 import { showConfirm } from '@/utils/modal';
 import { onPageChange } from '@/utils/router';
 
@@ -121,12 +122,15 @@ export default () => ({
   /**
    * Draw and scroll to the result
    */
-  async draw() {
-    if (await this.historyStore?.generate()) {
+  async draw(confirmed = false) {
+    if (await this.historyStore?.generate(confirmed)) {
       (this as any).$nextTick(() => {
         const assignmentViewer = document.getElementById('assignment-viewer');
         assignmentViewer?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
+    } else if (this.historyStore?.errorKey === REDRAW_PROMPT) {
+      this.historyStore.error = null;
+      showConfirm(REDRAW_PROMPT, () => this.draw(true));
     }
   },
 

@@ -41,8 +41,12 @@ export interface DrawStorage {
   /** A group left empty is removed */
   removeGroupMember(groupId: string, participantId: string): Promise<void>;
   removeGroup(id: string): Promise<void>;
-  /** Rejects with a readable message and changes nothing if no draw is possible */
-  createDraw(): Promise<unknown>;
+  /**
+   * Rejects with a readable message and changes nothing if no draw is possible
+   *
+   * @param confirmed - drawn on purpose although people know their match
+   */
+  createDraw(confirmed?: boolean): Promise<unknown>;
   selectDraw(id: string): Promise<unknown>;
   /** Sets up a new draw with the people, groups and name of an old one */
   restoreSetup(drawId: string): Promise<void>;

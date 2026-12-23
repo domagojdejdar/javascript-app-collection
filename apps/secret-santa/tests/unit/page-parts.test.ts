@@ -8,14 +8,21 @@ const times = (text: string, part: string) => text.split(part).length - 1;
 describe('page of each version', () => {
   it('leaves everything out of the free version', () => {
     const page = buildPage(source, false);
-    expect(page).not.toMatch(/full:|type="email"|\$store\.(lists|access)/);
+    expect(page).not.toMatch(
+      /full:|type="email"|\$store\.(lists|access|emails)/
+    );
     expect(page).toContain('<div id="app" x-data="pageContainer"');
   });
 
   it('puts each part into the full version once', () => {
     const page = buildPage(source, true);
     expect(page).not.toContain('<!-- full:');
-    for (const id of ['access-password', 'list-bar', 'person-email-input']) {
+    for (const id of [
+      'access-password',
+      'list-bar',
+      'person-email-input',
+      'send-emails',
+    ]) {
       expect(times(page, `id="${id}"`), id).toBe(1);
     }
     expect(times(page, 'x-data="personEditor(participant)"')).toBe(1);

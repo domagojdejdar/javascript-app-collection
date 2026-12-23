@@ -42,6 +42,11 @@ const KNOWN_ERRORS = [
   'daily_limit',
   'offline',
   'not_found',
+  'not_newest',
+  'already_sent',
+  'emails_running',
+  'cannot_resend',
+  'mode_changed',
 ];
 
 /** The message for an error in the chosen language */

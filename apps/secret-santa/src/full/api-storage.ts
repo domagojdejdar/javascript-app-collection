@@ -3,6 +3,7 @@
  */
 import { getCurrentLanguage } from '@/i18n';
 import type { AppSnapshot, DrawMeta, DrawStorage } from '@/storage/types';
+import { REDRAW_PROMPT } from '@/stores/history';
 import {
   ErrorType,
   SecretSantaError,
@@ -18,13 +19,19 @@ type SavedList = Omit<AppSnapshot, 'currentList' | 'history'> & {
   draws: GeneratedList[];
 };
 
+/** Where a refused call has its own text or question */
+function keyOf({ code, key }: ApiError): string | undefined {
+  if (code === 'already_emailed') return REDRAW_PROMPT;
+  return code === 'invalid' ? key : undefined;
+}
+
 /** Turns a refused call into an error the stores can show */
 function readable(error: unknown): unknown {
   if (!(error instanceof ApiError)) return error;
   return new SecretSantaError(
     ErrorType.VALIDATION_ERROR,
     messageFor(error.code) ?? error.code,
-    error.code === 'invalid' ? error.key : undefined,
+    keyOf(error),
     error.params
   );
 }
@@ -76,8 +83,11 @@ export function createApiStorage(
       send('DELETE', `/groups/${id}/members/${personId}`),
     removeGroup: (id) => send('DELETE', `/groups/${id}`),
 
-    createDraw: () =>
-      send('POST', '/draws', { language: getCurrentLanguage() }),
+    createDraw: (confirmed) =>
+      send('POST', '/draws', {
+        language: getCurrentLanguage(),
+        ...(confirmed ? { confirmed } : {}),
+      }),
     selectDraw: (id) => send('POST', `/draws/${id}/select`),
     restoreSetup: (id) => send('POST', `/draws/${id}/restore`),
     reveal: async (drawId, assignmentId, name) =>
