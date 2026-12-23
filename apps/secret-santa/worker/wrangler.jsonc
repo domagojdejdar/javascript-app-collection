@@ -28,5 +28,8 @@
       "simple": { "limit": 10, "period": 60 }
     }
   ],
-  "vars": { "ENVIRONMENT": "local" }
+  "vars": {
+    "ENVIRONMENT": "local",
+    "MATCH_PAGE_URL": "http://127.0.0.1:8788/"
+  }
 }

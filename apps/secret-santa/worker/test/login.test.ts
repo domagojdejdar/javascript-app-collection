@@ -2,8 +2,7 @@ import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../src/env';
 import { deliverWith } from '../src/mail/deliver';
-import type { MailResult } from '../src/mail/gmail';
-import type { Mail } from '../src/mail/message';
+import type { Mail, MailResult } from '../src/mail/message';
 import { call, cookieFrom, passGate, type CallOptions } from './helpers';
 
 const MINUTE = 60_000;
@@ -52,7 +51,8 @@ describe('signing in', () => {
     });
     sent = [];
     mailResult = { status: 'sent' };
-    deliverWith(async (_env, mails) => {
+    deliverWith(async (_env, mails, options) => {
+      expect(options).toEqual({ ignoreCap: true });
       sent.push(...mails);
       return mails.map(() => mailResult);
     });

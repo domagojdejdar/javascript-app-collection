@@ -3,23 +3,14 @@
  */
 import { connect as openSocket } from 'cloudflare:sockets';
 import type { Env } from '../env';
-import { buildMessage, type Mail } from './message';
-
-export type MailResult =
-  | { status: 'sent' }
-  | {
-      /**
-       * rejected: this address was refused.
-       * quota: the daily limit is reached.
-       * unavailable: not sent, another provider may be tried.
-       * unknown: handed over, but the answer never came. Never retry by itself.
-       */
-      status: 'rejected' | 'quota' | 'unavailable' | 'unknown';
-      reason: string;
-    };
+import {
+  buildMessage,
+  SENDER_NAME,
+  type Mail,
+  type MailResult,
+} from './message';
 
 const TIME_LIMIT_MS = 25_000;
-const SENDER_NAME = 'Secret Santa';
 
 interface Reply {
   code: number;

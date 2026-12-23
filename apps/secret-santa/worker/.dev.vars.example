@@ -8,3 +8,7 @@ ADMIN_EMAIL=
 # Only needed to really send emails from your computer
 GMAIL_USER=
 GMAIL_APP_PASSWORD=
+# Optional, used when Gmail cannot send. See CLOUDFLARE_SETUP.md.
+MAILJET_KEY=
+MAILJET_SECRET=
+BREVO_KEY=

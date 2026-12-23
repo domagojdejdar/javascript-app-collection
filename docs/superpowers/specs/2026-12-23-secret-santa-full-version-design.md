@@ -109,10 +109,10 @@ The steps are: name the draw, add people, set groups, draw, check, send emails.
 | Order | Provider | Daily cap | Notes |
 |---|---|---|---|
 | 1 | Gmail over SMTP, port 465, app password | 400 (my call) | Google's limit is believed to be about 500. Unverified. Sending from a deployed Worker was tested on 2026-12-23: Gmail accepted 16 of 16 messages (one request with 1, three with 5) in 5 to 6 ms CPU and 1 to 6 seconds per request. |
-| 2 | Brevo HTTP API | 300 | Replaces the sender address when there is no domain. |
-| 3 | Mailjet HTTP API | 200 | Verifies one address. Gmail senders may land in spam. |
+| 2 | Mailjet HTTP API | 200 | Verifies one address. Click tracking is turned off for each message. Gmail senders may land in spam. |
+| 3 | Brevo HTTP API | 300 | Its documentation (2026-12-23) shows no way to turn off click tracking, so it is used only after a real test message arrives with its link unchanged. Replaces the sender address when there is no domain. |
 
-A provider without credentials is skipped. The sender address is a secret, not in the repo. Every message has a sender name and a reply-to address.
+A provider without credentials is skipped. The sender address is a secret, not in the repo. Every provider sends as that address. Every match email has a sender name, and replies go to the host's sign-in address.
 
 **Sending**
 

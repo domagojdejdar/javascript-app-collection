@@ -1,12 +1,31 @@
 /**
  * Builds the text of an email as mail servers expect it
  */
+export const SENDER_NAME = 'Secret Santa';
+
 export interface Mail {
   to: string;
+  /** Who gets the answers, if not the sending mailbox */
+  replyTo?: string;
   subject: string;
   text: string;
   html: string;
 }
+
+export type MailResult = { provider?: string } & (
+  | { status: 'sent' }
+  | {
+      /**
+       * rejected: this address was refused.
+       * quota: the daily limit is reached.
+       * unavailable: not sent, another provider may be tried.
+       * unknown: handed over, but the answer never came. Never retry by itself.
+       */
+      status: 'rejected' | 'quota' | 'unavailable' | 'unknown';
+      /** Never contains an address or a name */
+      reason: string;
+    }
+);
 
 export interface Sender {
   name: string;
@@ -60,6 +79,7 @@ export function buildMessage(
     `From: ${encodeHeader(from.name)}`,
     ` <${oneLine(from.address)}>`,
     `To: <${oneLine(mail.to)}>`,
+    ...(mail.replyTo ? [`Reply-To: <${oneLine(mail.replyTo)}>`] : []),
     `Subject: ${encodeHeader(mail.subject)}`,
     `Date: ${now.toUTCString().replace('GMT', '+0000')}`,
     `Message-ID: <${id}@${oneLine(from.address).split('@')[1]}>`,

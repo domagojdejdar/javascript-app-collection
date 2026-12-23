@@ -86,9 +86,11 @@ async function sendCode(
     console.log(`Sign-in code: ${code}`);
     return;
   }
-  const [result] = await deliver(env, [
-    loginCodeMail(user.email, code, language),
-  ]);
+  const [result] = await deliver(
+    env,
+    [loginCodeMail(user.email, code, language)],
+    { ignoreCap: true }
+  );
   if (result.status !== 'sent') {
     console.error(`Sign-in code not sent: ${result.status}, ${result.reason}`);
   }
