@@ -57,8 +57,8 @@ describe('email with a match', () => {
   it('links to the page with everything it needs', () => {
     const { text, html } = write();
     const [url] = text.match(/https:\S+/)!;
-    expect(url.startsWith('https://match.test/#')).toBe(true);
-    expect(decodeMatch(url.split('#')[1])).toEqual(link);
+    expect(url.startsWith('https://match.test/?myDrawResult=')).toBe(true);
+    expect(decodeMatch(url.split('myDrawResult=')[1])).toEqual(link);
     expect(html).toContain(`href="${url}"`);
     expect(html).toContain('See your match');
   });

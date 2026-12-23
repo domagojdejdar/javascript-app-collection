@@ -375,12 +375,15 @@ describe('emails on screen', () => {
     await store('emails').load();
     expect(store('emails').canStart).toBe(true);
     answers[`GET ${DRAW}/deliveries/as0/message`] = () =>
-      json({ subject: 'Hello', text: 'Hi\nhttps://match.test/#abc\n' });
+      json({
+        subject: 'Hello',
+        text: 'Hi\nhttps://match.test/?myDrawResult=abc\n',
+      });
     await store('emails').toggleMessage(store('emails').people[0]);
     expect(store('emails').message).toMatchObject({
       id: 'as0',
       subject: 'Hello',
-      url: 'https://match.test/#abc',
+      url: 'https://match.test/?myDrawResult=abc',
     });
     await store('emails').toggleMessage(store('emails').people[0]);
     expect(store('emails').message).toBeNull();

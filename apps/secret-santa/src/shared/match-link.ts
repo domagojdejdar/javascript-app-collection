@@ -1,5 +1,5 @@
 /**
- * The part of a "See your match" link after #. It is encoded so that nobody
+ * The value of ?myDrawResult= in a "See your match" link. It is encoded so that nobody
  * reads the match by accident. It is not encrypted.
  */
 export interface MatchLink {
@@ -9,6 +9,9 @@ export interface MatchLink {
   version: number;
   language: 'en' | 'de' | 'hr';
 }
+
+/** Named, so the website can get other pages and parameters later */
+export const MATCH_PARAMETER = 'myDrawResult';
 
 const MAX_LENGTH = 2000;
 
@@ -21,6 +24,13 @@ export function encodeMatch(match: MatchLink): string {
     .replace(/\+/g, '-')
     .replace(/\//g, '_')
     .replace(/=+$/, '');
+}
+
+/** The link for the email */
+export function matchUrl(pageUrl: string, match: MatchLink): string {
+  const url = new URL(pageUrl);
+  url.searchParams.set(MATCH_PARAMETER, encodeMatch(match));
+  return url.href;
 }
 
 const isText = (value: unknown, max: number): value is string =>

@@ -2,7 +2,7 @@
  * The email with the button to a match. The match itself is only inside the
  * encoded link, because Gmail keeps a readable copy of every sent email.
  */
-import { encodeMatch, type MatchLink } from '../../../src/shared/match-link';
+import { matchUrl, type MatchLink } from '../../../src/shared/match-link';
 import type { Mail } from './message';
 
 const texts = {
@@ -64,7 +64,7 @@ export function matchMail({
   const text = texts[link.language];
   const version = text.version(link.version);
   const note = [version, ...(replacesEarlier ? [text.replaces] : [])];
-  const url = `${pageUrl}#${encodeMatch(link)}`;
+  const url = matchUrl(pageUrl, link);
   const lines = [
     text.hello(link.giver),
     text.ready(link.draw, version),

@@ -132,7 +132,7 @@ A provider without credentials is skipped. The sender address is a secret, not i
 **Match page.** The button opens a static page where the person presses Reveal. No login or shared password.
 
 - It is its own static-only deployment. Cloudflare serves static files free and without a request limit, so visits use no Worker, database or email quota, and it still opens when the Worker's daily limit is used up.
-- The link carries the giver's name, match, draw name, version and language, encoded after `#`. Browsers do not send that part to the server. It is encoded so nobody reads it by accident, not encrypted: whoever has the link can see the match.
+- The link carries the giver's name, match, draw name, version and language, encoded in the query parameter `myDrawResult`, so the website can get other pages later. Cloudflare receives it when the page is opened. It is encoded so nobody reads it by accident, not encrypted: whoever has the link can see the match.
 - The page shows the values as plain text only, limits their length, and shows a friendly message when the link is missing or damaged. It is marked `noindex`.
 - An already sent link cannot be withdrawn. After a redraw the old link still shows the old match with its version, as an ordinary email would.
 

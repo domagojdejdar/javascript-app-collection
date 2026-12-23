@@ -1,4 +1,4 @@
-import { decodeMatch } from '../src/shared/match-link';
+import { decodeMatch, MATCH_PARAMETER } from '../src/shared/match-link';
 import { texts } from './texts';
 
 /**
@@ -7,10 +7,12 @@ import { texts } from './texts';
  */
 export function showPage(
   document: Document,
-  hash: string,
+  query: string,
   browserLanguage: string
 ): void {
-  const match = decodeMatch(hash.replace(/^#/, ''));
+  const match = decodeMatch(
+    new URLSearchParams(query).get(MATCH_PARAMETER) ?? ''
+  );
   const browser = browserLanguage.slice(0, 2);
   const language =
     match?.language ?? (browser === 'de' || browser === 'hr' ? browser : 'en');

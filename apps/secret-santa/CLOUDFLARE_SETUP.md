@@ -86,7 +86,7 @@ Replies go to the person who made the draw, so participants see that address.
 
 **Drawing again after sending** gives people a different match. The app warns you, and the new email says that it replaces the earlier one. The old link keeps showing the old match with its version number.
 
-The link contains the match in encoded form. Anyone who has the link can see it.
+The link contains the match in encoded form. Anyone who has the link can see it. It is part of the address, so Cloudflare receives it when the page is opened. If you ever add visitor statistics to that website, leave out the `myDrawResult` parameter, or the statistics would contain the matches.
 
 ## 5. More email providers (optional)
 
@@ -105,7 +105,7 @@ The app stops at 400 emails a day with Gmail. If you need more, or a fallback fo
 2. Test it as described below.
 3. Run `npm run provider brevo` and enter the key.
 
-**Testing one provider:** use the local version under "Trying things out on your computer". In `.dev.vars`, fill in `GMAIL_USER` and only that provider's keys, and leave `GMAIL_APP_PASSWORD` empty. Choose **Really send** and send a draw in which every address is your own. The button in the email must lead directly to `http://127.0.0.1:8788/#…`.
+**Testing one provider:** use the local version under "Trying things out on your computer". In `.dev.vars`, fill in `GMAIL_USER` and only that provider's keys, and leave `GMAIL_APP_PASSWORD` empty. Choose **Really send** and send a draw in which every address is your own. The button in the email must lead directly to `http://127.0.0.1:8788/?myDrawResult=…`.
 
 To stop using a provider: `npx wrangler secret delete BREVO_KEY -c wrangler.deploy.jsonc`, or `MAILJET_KEY`.
 

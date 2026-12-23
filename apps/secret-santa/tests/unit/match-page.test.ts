@@ -1,8 +1,14 @@
 import { readFileSync } from 'fs';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { decodeMatch, encodeMatch, type MatchLink } from '@/shared/match-link';
+import {
+  decodeMatch,
+  encodeMatch,
+  matchUrl,
+  type MatchLink,
+} from '@/shared/match-link';
 import { showPage } from '../../match/page';
 
+const PAGE = 'https://match.test/';
 const match: MatchLink = {
   giver: 'Đurđa',
   receiver: 'Željko',
@@ -19,6 +25,12 @@ describe('match link', () => {
     expect(decodeMatch(text)).toEqual(match);
     expect(text).toMatch(/^[\w-]+$/);
     expect(text).not.toMatch(/eljko|ur.a|Office/);
+  });
+
+  it('puts the match into a named query parameter', () => {
+    expect(matchUrl(PAGE, match)).toBe(
+      `${PAGE}?myDrawResult=${encodeMatch(match)}`
+    );
   });
 
   it.each([
@@ -42,7 +54,8 @@ describe('match link', () => {
 
 describe('match page', () => {
   const root = () => document.querySelector('main')!;
-  const show = (hash: string) => showPage(document, hash, 'en-US');
+  const show = (url: string) =>
+    showPage(document, new URL(url).search, 'en-US');
   const reveal = () => root().querySelector('button')!.click();
 
   beforeEach(() => {
@@ -51,7 +64,7 @@ describe('match page', () => {
   });
 
   it('shows the match only after Reveal', () => {
-    show(`#${encodeMatch(match)}`);
+    show(matchUrl(PAGE, match));
     expect(root().textContent).toContain('Office 2026');
     expect(root().textContent).toContain('Version 2');
     expect(root().textContent).toContain('Đurđa');
@@ -61,10 +74,17 @@ describe('match page', () => {
     expect(root().querySelector('button')).toBeNull();
   });
 
-  it('hides the match again when the link changes', () => {
-    show(`#${encodeMatch(match)}`);
+  it('finds the match among other parameters', () => {
+    const url = new URL(matchUrl(PAGE, match));
+    show(`${PAGE}?utm_source=mail&${url.search.slice(1)}&page=2#top`);
     reveal();
-    show(`#${encodeMatch({ ...match, receiver: 'Marta' })}`);
+    expect(root().textContent).toContain('Željko');
+  });
+
+  it('hides the match again when the link changes', () => {
+    show(matchUrl(PAGE, match));
+    reveal();
+    show(matchUrl(PAGE, { ...match, receiver: 'Marta' }));
     expect(root().textContent).not.toMatch(/Željko|Marta/);
     reveal();
     expect(root().textContent).toContain('Marta');
@@ -72,7 +92,7 @@ describe('match page', () => {
 
   it('shows names as text, never as HTML', () => {
     const receiver = '<img src=x onerror=alert(1)>';
-    show(`#${encodeMatch({ ...match, receiver, draw: '<b>Office</b>' })}`);
+    show(matchUrl(PAGE, { ...match, receiver, draw: '<b>Office</b>' }));
     reveal();
     expect(root().querySelector('img, b')).toBeNull();
     expect(root().textContent).toContain(receiver);
@@ -82,7 +102,7 @@ describe('match page', () => {
     ['de', 'Hallo Đurđa'],
     ['hr', 'Bok, Đurđa'],
   ] as const)('speaks the language of the draw: %s', (language, greeting) => {
-    show(`#${encodeMatch({ ...match, language })}`);
+    show(matchUrl(PAGE, { ...match, language }));
     expect(root().textContent).toContain(greeting);
     expect(document.documentElement.lang).toBe(language);
   });
@@ -93,7 +113,7 @@ describe('match page', () => {
     ['hr', 'nepotpuna'],
     ['fr', 'incomplete'],
   ])('explains a damaged link in the browser language %s', (language, text) => {
-    showPage(document, '#broken', language);
+    showPage(document, '?myDrawResult=broken', language);
     expect(root().textContent).toContain(text);
     expect(root().querySelector('button')).toBeNull();
   });

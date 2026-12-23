@@ -114,25 +114,26 @@ describe('emailing a draw', () => {
     );
     const message = await saved.json<{ subject: string; text: string }>();
     expect(message.subject).toBe('Secret Santa: Office');
-    const link = decodeMatch(message.text.match(/#(\S+)/)![1])!;
+    const link = decodeMatch(message.text.match(/\?myDrawResult=(\S+)/)![1])!;
     expect(link).toMatchObject({ giver: 'Ana', draw: 'Office', version: 1 });
     expect(NAMES.slice(1, 4)).toContain(link.receiver);
   });
 
-  it('sends everyone their own match, five at a time', async () => {
+  it('sends everyone their own match, three at a time', async () => {
     await addPeople([...NAMES.slice(4), ...MORE]);
     const path = await draw();
     await setMode('live');
     await start(path, 'live');
     expect(sent).toHaveLength(0);
-    expect((await next(path)).counts).toEqual({ sent: 5, pending: 7 });
-    expect((await next(path)).counts).toEqual({ sent: 10, pending: 2 });
+    expect((await next(path)).counts).toEqual({ sent: 3, pending: 9 });
+    expect((await next(path)).counts).toEqual({ sent: 6, pending: 6 });
+    expect((await next(path)).counts).toEqual({ sent: 9, pending: 3 });
     expect(await next(path)).toEqual({ counts: { sent: 12 }, stopped: null });
     await next(path);
 
     expect(new Set(sent.map((mail) => mail.to)).size).toBe(12);
     const links = sent.map(
-      (mail) => decodeMatch(mail.text.match(/#(\S+)/)![1])!
+      (mail) => decodeMatch(mail.text.match(/\?myDrawResult=(\S+)/)![1])!
     );
     expect(new Set(links.map((l) => l.giver)).size).toBe(12);
     expect(new Set(links.map((l) => l.receiver)).size).toBe(12);
@@ -178,6 +179,7 @@ describe('emailing a draw', () => {
 
     await start(path, 'log');
     await setMode('live');
+    await next(path);
     await next(path);
     expect(sent).toEqual([]);
     expect(new Set(await statuses(path))).toEqual(new Set(['logged']));
@@ -229,6 +231,7 @@ describe('emailing a draw', () => {
         stopped: status,
       });
       answer = () => ({ status: 'sent' });
+      await next(path);
       expect(await next(path)).toEqual({ counts: { sent: 4 }, stopped: null });
     }
   );
@@ -242,6 +245,7 @@ describe('emailing a draw', () => {
         : { status: 'sent' };
     await setMode('live');
     await start(path, 'live');
+    expect(await next(path)).toMatchObject({ stopped: null });
     expect(await next(path)).toMatchObject({ stopped: null });
     expect(await next(path)).toMatchObject({
       counts: { sent: 6, pending: 1 },
@@ -273,9 +277,15 @@ describe('emailing a draw', () => {
     deliverWith(() => Promise.reject(new Error('stopped')));
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     expect((await ana.post(`${path}/send/next`)).status).toBe(500);
-    expect(await statuses(path)).toEqual(Array(4).fill('sending'));
+    expect(await statuses(path)).toEqual([
+      ...Array(3).fill('sending'),
+      'pending',
+    ]);
     vi.setSystemTime(Date.now() + 121_000);
-    expect(await statuses(path)).toEqual(Array(4).fill('unknown'));
+    expect(await statuses(path)).toEqual([
+      ...Array(3).fill('unknown'),
+      'pending',
+    ]);
     expect(await count('emailed_versions')).toBe(1);
   });
 
@@ -290,13 +300,15 @@ describe('emailing a draw', () => {
     expect(mode).toBe('log');
     // Local: printed for the developer
     expect(JSON.stringify(spies[0].mock.calls)).toContain('ana@example.com');
-    expect(JSON.stringify(people)).not.toMatch(/receiver|#/);
+    expect(JSON.stringify(people)).not.toMatch(/receiver|myDrawResult/);
 
     spies.forEach((spy) => spy.mockClear());
     const { sendNext } = await import('../src/emails');
     await start(path, 'log');
     const [listId, drawId] = path.match(/[\w-]{36}/g)!;
-    await sendNext({ ...env, ENVIRONMENT: 'deployed' }, listId, drawId);
+    const deployed = { ...env, ENVIRONMENT: 'deployed' as const };
+    await sendNext(deployed, listId, drawId);
+    await sendNext(deployed, listId, drawId);
     expect(await statuses(path)).toEqual(Array(4).fill('logged'));
     expect(spies.flatMap((spy) => spy.mock.calls)).toEqual([]);
   });
@@ -307,6 +319,7 @@ describe('emailing a draw', () => {
     await ana.del(`${list}/current-draw`);
     await ana.del(`${list}/draws`);
     expect((await ana.get(`${path}/deliveries`)).status).toBe(200);
+    await next(path);
     await next(path);
     await ana.del(`${list}/draws`);
     expect((await ana.get(`${path}/deliveries`)).status).toBe(404);
@@ -357,8 +370,8 @@ describe('emailing a draw', () => {
       await next(first);
       const second = await draw({ confirmed: true });
       const old = await next(first);
-      expect(old.counts).toEqual({ sent: 5, cancelled: 7 });
-      expect(sent).toHaveLength(5);
+      expect(old.counts).toEqual({ sent: 3, cancelled: 9 });
+      expect(sent).toHaveLength(3);
       expect((await show(first)).isNewest).toBe(false);
       expect(await errorOf(await start(first, 'live'))).toEqual([
         409,
@@ -378,8 +391,9 @@ describe('emailing a draw', () => {
       expect(refused.status).toBe(409);
       expect(await refused.json()).toEqual({
         error: 'emails_waiting',
-        params: { count: 2 },
+        params: { count: 4 },
       });
+      await next(first);
       expect((await next(first)).counts).toEqual({ sent: 7 });
       expect((await redraw()).status).toBe(201);
     });

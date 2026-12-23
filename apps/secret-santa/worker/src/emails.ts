@@ -22,7 +22,8 @@ export type DeliveryStatus =
   | 'unknown'
   | 'cancelled';
 
-const STEP_SIZE = 5;
+/** The free plan allows 10 ms of CPU. Sending 3 emails for real took 13. */
+const STEP_SIZE = 3;
 /** Longer than any provider may take */
 export const GIVE_UP_AFTER_MS = 2 * 60 * 1000;
 
