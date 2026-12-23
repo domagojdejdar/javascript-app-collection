@@ -2,7 +2,12 @@
  * Alpine component for hamburger menu navigation
  */
 
-import { navigateTo, getCurrentPage, onPageChange, type PageName } from '@/utils/router';
+import {
+  navigateTo,
+  getCurrentPage,
+  onPageChange,
+  type PageName,
+} from '@/utils/router';
 import { showConfirm } from '@/utils/modal';
 import { resetSession } from './reset-session';
 
@@ -70,7 +75,9 @@ export default () => ({
    * Get the label for the get started button
    */
   get getStartedLabel(): string {
-    return this.hasSessionData ? this.t('nav.continue') : this.t('nav.getStarted');
+    return this.hasSessionData
+      ? this.t('nav.continue')
+      : this.t('nav.getStarted');
   },
 
   /**
@@ -180,8 +187,6 @@ export default () => ({
   async switchLanguage(lang: string) {
     if (this.i18nStore) {
       await this.i18nStore.setLanguage(lang);
-      // Reload the page to apply new language to all components
-      window.location.reload();
     }
   },
 });

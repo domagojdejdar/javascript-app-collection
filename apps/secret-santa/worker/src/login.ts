@@ -1,6 +1,7 @@
 /**
  * Signing in with a code sent by email
  */
+import { cleanEmail } from '../../src/shared/email';
 import { hmac } from './crypto';
 import { isLocal, type Env } from './env';
 import { clientIp } from './gate';
@@ -9,7 +10,7 @@ import { takeLimit } from './limits';
 import { deliver } from './mail/deliver';
 import { loginCodeMail } from './mail/login-code';
 import { startSession } from './sessions';
-import { cleanEmail, publicUser, toUser, type UserRow } from './users';
+import { publicUser, toUser, type UserRow } from './users';
 
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;

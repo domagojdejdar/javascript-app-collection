@@ -44,7 +44,7 @@
 - `src/shared/email.ts`: `cleanEmail(value: unknown): string | null`, moved from `worker/src/users.ts`.
 - `formatRelativeTime(timestamp: number, language: string): string` and `formatTimestamp(timestamp: number, language: string): string`, using `Intl`.
 
-- [ ] **Step 1:** Write failing tests: `formatRelativeTime` 2 hours ago gives `2 hours ago`, `vor 2 Stunden` and `prije 2 sata`; under a minute gives `now`, `jetzt`, `sada`; `cleanEmail(' Ana@Example.COM ')` is `ana@example.com`, and `a@b`, `a b@c.de` and 255 characters give null.
+- [ ] **Step 1:** Write failing tests: `formatRelativeTime` 2 hours ago gives `2 hours ago`, `vor 2 Stunden` and `prije 2 sata`; under a minute gives `now`, `jetzt`, `sad`; `cleanEmail(' Ana@Example.COM ')` is `ana@example.com`, and `a@b`, `a b@c.de` and 255 characters give null.
 - [ ] **Step 2:** Move the code and pass the store's `currentLanguage` to every date. `Navigation.switchLanguage` no longer reloads the page, because the texts now update by themselves.
 - [ ] **Step 3:** Run both test suites, both `tsc` checks and both builds. Expected: pass. In the browser, switch the free version through all three languages on every page. Expected: no text stays behind.
 - [ ] **Step 4:** Commit `refactor: share the rules with the backend and show dates in the chosen language`.

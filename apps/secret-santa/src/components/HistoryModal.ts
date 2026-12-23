@@ -116,7 +116,10 @@ export default () => ({
       // Scroll to assignment viewer
       (this as any).$nextTick(() => {
         const assignmentViewer = document.getElementById('assignment-viewer');
-        assignmentViewer?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        assignmentViewer?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
       });
     }
   },
@@ -147,13 +150,17 @@ export default () => ({
    * Clear all history
    */
   clearHistory() {
-    showConfirm('history.clearPrompt', async () => {
-      if (await this.historyStore?.clearHistory()) {
-        this.close();
-      } else {
-        showStoreError('history');
-      }
-    }, { count: this.history.length });
+    showConfirm(
+      'history.clearPrompt',
+      async () => {
+        if (await this.historyStore?.clearHistory()) {
+          this.close();
+        } else {
+          showStoreError('history');
+        }
+      },
+      { count: this.history.length }
+    );
   },
 
   /**
@@ -167,14 +174,14 @@ export default () => ({
    * Format timestamp
    */
   formatTimestamp(timestamp: number): string {
-    return formatTimestamp(timestamp);
+    return formatTimestamp(timestamp, this.i18nStore.currentLanguage);
   },
 
   /**
    * Format relative time
    */
   formatRelativeTime(timestamp: number): string {
-    return formatRelativeTime(timestamp);
+    return formatRelativeTime(timestamp, this.i18nStore.currentLanguage);
   },
 
   /**
@@ -257,7 +264,10 @@ export default () => ({
    */
   get giverName(): string {
     if (!this.selectedList || !this.verificationModal.assignment) return '';
-    return this.getParticipantName(this.selectedList, this.verificationModal.assignment.giverId);
+    return this.getParticipantName(
+      this.selectedList,
+      this.verificationModal.assignment.giverId
+    );
   },
 
   /**

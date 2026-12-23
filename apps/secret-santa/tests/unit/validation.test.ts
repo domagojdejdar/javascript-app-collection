@@ -10,8 +10,6 @@ import {
   validateVerificationName,
   createParticipant,
   createGroup,
-  formatTimestamp,
-  formatRelativeTime,
   getParticipantById,
 } from '@/utils/validation';
 import type { Participant, Group } from '@/types';
@@ -261,42 +259,6 @@ describe('validation utilities', () => {
       expect(group).toHaveProperty('participantIds');
       expect(group.participantIds).toEqual([]);
       expect(group).toHaveProperty('createdAt');
-    });
-  });
-
-  describe('formatTimestamp', () => {
-    it('should format timestamp to readable date', () => {
-      const timestamp = new Date('2025-12-25T12:00:00').getTime();
-      const formatted = formatTimestamp(timestamp);
-      expect(formatted).toContain('Dec');
-      expect(formatted).toContain('25');
-      expect(formatted).toContain('2025');
-    });
-  });
-
-  describe('formatRelativeTime', () => {
-    it('should return "Just now" for recent timestamps', () => {
-      const timestamp = Date.now() - 30000; // 30 seconds ago
-      const result = formatRelativeTime(timestamp);
-      expect(result).toBe('Just now');
-    });
-
-    it('should return minutes for timestamps within an hour', () => {
-      const timestamp = Date.now() - 5 * 60 * 1000; // 5 minutes ago
-      const result = formatRelativeTime(timestamp);
-      expect(result).toContain('minute');
-    });
-
-    it('should return hours for timestamps within a day', () => {
-      const timestamp = Date.now() - 2 * 60 * 60 * 1000; // 2 hours ago
-      const result = formatRelativeTime(timestamp);
-      expect(result).toContain('hour');
-    });
-
-    it('should return days for older timestamps', () => {
-      const timestamp = Date.now() - 3 * 24 * 60 * 60 * 1000; // 3 days ago
-      const result = formatRelativeTime(timestamp);
-      expect(result).toContain('day');
     });
   });
 

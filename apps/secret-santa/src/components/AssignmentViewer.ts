@@ -100,7 +100,9 @@ export default () => ({
 
     // Focus input after modal opens
     (this as any).$nextTick(() => {
-      const input = document.getElementById('verification-name-input') as HTMLInputElement;
+      const input = document.getElementById(
+        'verification-name-input'
+      ) as HTMLInputElement;
       input?.focus();
     });
   },
@@ -172,11 +174,14 @@ export default () => ({
    */
   formatDate(timestamp: number): string {
     const date = new Date(timestamp);
-    return date.toLocaleDateString(undefined, {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+    return date.toLocaleString(
+      (window as any).Alpine.store('i18n').currentLanguage,
+      {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }
+    );
   },
 });

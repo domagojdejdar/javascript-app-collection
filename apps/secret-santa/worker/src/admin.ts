@@ -1,10 +1,11 @@
 /**
  * What only admins can do: manage users and the email mode
  */
+import { cleanEmail } from '../../src/shared/email';
 import type { Env } from './env';
 import { empty, fail, json, readBody } from './http';
 import type { Session } from './sessions';
-import { cleanEmail, toUser, type UserRow } from './users';
+import { toUser, type UserRow } from './users';
 
 async function listUsers(env: Env): Promise<Response> {
   const { results } = await env.DB.prepare(

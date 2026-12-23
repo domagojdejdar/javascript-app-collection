@@ -1,4 +1,4 @@
-import { cleanEmail } from './users';
+import { cleanEmail } from '../../src/shared/email';
 
 export interface Env {
   DB: D1Database;
