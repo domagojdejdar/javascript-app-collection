@@ -1,3 +1,4 @@
+import { handleAdmin } from './admin';
 import { isConfigured, type Env } from './env';
 import { enterPassword, isOwnOrigin, isPastGate, requireGate } from './gate';
 import { fail, json } from './http';
@@ -40,7 +41,9 @@ async function handle(
   if (session instanceof Response) return session;
   if (route === 'POST /api/logout') return signOut(request, env);
 
-  return fail(404, 'not_found');
+  return (
+    (await handleAdmin(route, request, env, session)) ?? fail(404, 'not_found')
+  );
 }
 
 export default {
