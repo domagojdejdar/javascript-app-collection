@@ -46,6 +46,24 @@ describe('stores', () => {
     localStorage.clear();
   });
 
+  it('is ready only while the typed draw name is valid', async () => {
+    expect(draw.isReady()).toBe(false);
+    draw.draft = 'Office 2026';
+    expect(draw.isReady()).toBe(true);
+
+    expect(await draw.saveDraft()).toBe(true);
+
+    expect(draw.name).toBe('Office 2026');
+    expect((await storage.load()).meta.name).toBe('Office 2026');
+  });
+
+  it('empties the typed name when a new draw starts', async () => {
+    draw.draft = 'Office';
+    await draw.saveDraft();
+    await history.startFresh();
+    expect(draw.draft).toBe('');
+  });
+
   it('keeps saved people when one is added after a finished draw', async () => {
     await draw.setName('Office');
     await history.generate();

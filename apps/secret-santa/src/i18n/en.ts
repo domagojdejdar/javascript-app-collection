@@ -68,14 +68,22 @@ export default {
       },
     },
     restore: {
-      title: 'Previous Session Found',
-      description: 'We found data from your previous session. Would you like to restore it?',
-      restoreButton: 'Restore Previous Session',
-      startFreshButton: 'Start Fresh',
+      title: 'Your people and groups are saved',
+      description: 'Continue where you left off, or start a new draw with the same people and groups.',
+      restoreButton: 'Continue',
+      startFreshButton: 'Start a new draw',
     },
     getStartedButton: 'Get Started',
     orCheckOut: 'or check out the',
     howToGuideLink: 'how-to guide',
+  },
+
+  // Draw name and version
+  draw: {
+    nameLabel: 'Name this draw',
+    namePlaceholder: 'Office Christmas 2026',
+    nameRequired: 'Name the draw first (2 to 60 characters).',
+    version: 'Version {version}',
   },
 
   // Participants page
@@ -251,8 +259,8 @@ export default {
   howTo: {
     title: 'How To Use Secret Santa',
     step1: {
-      title: 'Add Participants',
-      description: 'Navigate to the <strong>Participants</strong> page and add everyone who will be participating in your Secret Santa exchange.',
+      title: 'Name the Draw and Add Participants',
+      description: 'Open the <strong>Participants</strong> page, name your draw and add everyone who is taking part.',
       detail1: 'Enter each person\'s name and click "Add Participant"',
       detail2: 'You need at least 2 participants to generate assignments',
       detail3: 'You can remove participants by clicking the × button next to their name',
@@ -269,14 +277,14 @@ export default {
       description: 'Go to the <strong>Assignments</strong> page and click "Generate Assignments" to create your Secret Santa pairings.',
       detail1: 'The system ensures everyone gives and receives exactly once',
       detail2: 'Group constraints are automatically respected',
-      detail3: 'If generation fails, try adjusting your groups',
+      detail3: 'Each redraw under the same name gets a new version number',
     },
     step4: {
       title: 'Reveal Assignments',
       description: 'Each participant can click on their name to see who they\'re buying a gift for.',
       detail1: 'Click on a participant\'s name',
-      detail2: 'Enter the exact name to verify identity',
-      detail3: 'The assignment will be displayed for 5 seconds',
+      detail2: 'Enter the name to confirm, with no time limit',
+      detail3: 'The assignment is then displayed for 5 seconds',
       detail4: 'After viewing, the assignment is marked as "revealed"',
     },
     step5: {
@@ -284,7 +292,7 @@ export default {
       description: 'Check the <strong>History</strong> page to see your past generated lists.',
       detail1: 'Recent assignment lists are saved (default: 5, configurable in Config)',
       detail2: 'Click "View Details" to see a specific list',
-      detail3: 'Click "Load List" to make it the current active list',
+      detail3: 'Click "Remake with Same Settings" to reuse its people and groups',
       detail4: 'If enabled in Config, you can click on assignments to reveal them with name verification',
     },
     step6: {
@@ -300,7 +308,7 @@ export default {
       tip1: 'Make sure everyone knows their budget limit before revealing assignments',
       tip2: 'Use groups wisely - too many constraints can make it impossible to generate valid assignments',
       tip3: 'Your data is saved locally in your browser, so you can close and come back later',
-      tip4: 'On page refresh, you\'ll be asked if you want to restore your previous session or start fresh',
+      tip4: 'People and groups stay saved, even when you start a new draw',
       tip5: 'Adjust the history limit in Config if you need to keep more or fewer past lists',
       tip6: 'Enable "Allow Viewing Assignments in History" if you want to review past assignments securely',
     },

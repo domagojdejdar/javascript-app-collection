@@ -68,14 +68,22 @@ export default {
       },
     },
     restore: {
-      title: 'Vorherige Sitzung gefunden',
-      description: 'Wir haben Daten aus Ihrer vorherigen Sitzung gefunden. Möchten Sie diese wiederherstellen?',
-      restoreButton: 'Vorherige Sitzung wiederherstellen',
-      startFreshButton: 'Neu beginnen',
+      title: 'Personen und Gruppen sind gespeichert',
+      description: 'Machen Sie weiter oder starten Sie eine neue Auslosung mit denselben Personen und Gruppen.',
+      restoreButton: 'Weiter',
+      startFreshButton: 'Neue Auslosung starten',
     },
     getStartedButton: 'Los geht\'s',
     orCheckOut: 'oder schauen Sie sich die',
     howToGuideLink: 'Anleitung',
+  },
+
+  // Draw name and version
+  draw: {
+    nameLabel: 'Name der Auslosung',
+    namePlaceholder: 'Büro-Weihnachten 2026',
+    nameRequired: 'Geben Sie der Auslosung zuerst einen Namen (2 bis 60 Zeichen).',
+    version: 'Version {version}',
   },
 
   // Participants page
@@ -250,32 +258,61 @@ export default {
   // How To page
   howTo: {
     title: 'Anleitung',
-    steps: {
-      participants: {
-        title: 'Teilnehmer hinzufügen',
-        description: 'Gehen Sie zur Teilnehmer-Seite und fügen Sie alle hinzu, die am Wichteln teilnehmen werden.',
-      },
-      groups: {
-        title: 'Gruppen erstellen (optional)',
-        description: 'Wenn Sie verhindern möchten, dass bestimmte Personen sich gegenseitig ziehen (wie Familienmitglieder), erstellen Sie Gruppen auf der Gruppen-Seite.',
-      },
-      generate: {
-        title: 'Zuweisungen generieren',
-        description: 'Gehen Sie zur Zuweisungs-Seite und klicken Sie auf "Zuweisungen generieren", um Ihre Wichtel-Paare zu erstellen.',
-      },
-      reveal: {
-        title: 'Zuweisungen aufdecken',
-        description: 'Jeder Teilnehmer klickt auf seinen Namen und gibt ihn ein, um zu sehen, für wen er ein Geschenk kauft. Die Zuweisung wird 5 Sekunden lang angezeigt.',
-      },
+    step1: {
+      title: 'Auslosung benennen und Teilnehmer hinzufügen',
+      description: 'Öffnen Sie die Seite <strong>Teilnehmer</strong>, geben Sie der Auslosung einen Namen und fügen Sie alle hinzu, die mitmachen.',
+      detail1: 'Geben Sie jeden Namen ein und klicken Sie auf "Teilnehmer hinzufügen"',
+      detail2: 'Sie brauchen mindestens 2 Teilnehmer für eine Auslosung',
+      detail3: 'Mit × neben dem Namen entfernen Sie einen Teilnehmer',
+    },
+    step2: {
+      title: 'Gruppen erstellen (optional)',
+      description: 'Wenn Paare oder Familienmitglieder einander nicht ziehen sollen, erstellen Sie Gruppen auf der Seite <strong>Gruppen</strong>.',
+      detail1: 'Klicken Sie auf "Neue Gruppe erstellen" und geben Sie ihr einen Namen (z. B. "Familie Schmidt")',
+      detail2: 'Fügen Sie Teilnehmer über die Auswahlliste hinzu',
+      detail3: 'Personen in derselben Gruppe werden einander nie zugewiesen',
+    },
+    step3: {
+      title: 'Zuweisungen generieren',
+      description: 'Öffnen Sie die Seite <strong>Zuweisungen</strong> und klicken Sie auf "Zuweisungen generieren".',
+      detail1: 'Jede Person beschenkt genau eine andere und wird genau einmal beschenkt',
+      detail2: 'Gruppen werden automatisch berücksichtigt',
+      detail3: 'Jede neue Auslosung unter demselben Namen erhält eine neue Versionsnummer',
+    },
+    step4: {
+      title: 'Zuweisungen aufdecken',
+      description: 'Alle Teilnehmer können auf ihren Namen klicken und sehen, wen sie beschenken.',
+      detail1: 'Klicken Sie auf den Namen eines Teilnehmers',
+      detail2: 'Geben Sie den Namen zur Bestätigung ein, ohne Zeitlimit',
+      detail3: 'Danach wird die Zuweisung 5 Sekunden lang angezeigt',
+      detail4: 'Anschließend ist die Zuweisung als "aufgedeckt" markiert',
+    },
+    step5: {
+      title: 'Verlauf ansehen',
+      description: 'Auf der Seite <strong>Verlauf</strong> finden Sie Ihre bisherigen Auslosungen.',
+      detail1: 'Die letzten Auslosungen werden gespeichert (Standard: 5, in den Einstellungen änderbar)',
+      detail2: 'Klicken Sie auf "Details anzeigen", um eine Auslosung zu öffnen',
+      detail3: 'Mit "Mit denselben Einstellungen wiederholen" übernehmen Sie Personen und Gruppen',
+      detail4: 'Wenn in den Einstellungen erlaubt, können Sie auch hier Zuweisungen nach Eingabe des Namens aufdecken',
+    },
+    step6: {
+      title: 'Einstellungen anpassen',
+      description: 'Auf der Seite <strong>Einstellungen</strong> passen Sie die App an.',
+      detail1: '<strong>Maximale Verlaufsanzahl:</strong> Wie viele Auslosungen gespeichert bleiben (1-50, Standard: 5)',
+      detail2: '<strong>Anzeigen von Zuweisungen im Verlauf erlauben:</strong> Ob frühere Zuweisungen nach Eingabe des Namens sichtbar sind',
+      detail3: '<strong>Aktuelle Sitzung zurücksetzen:</strong> Löscht Teilnehmer, Gruppen und die aktuelle Auslosung, der Verlauf bleibt',
+      detail4: '<strong>Alle Einstellungen auf Standard zurücksetzen:</strong> Stellt die ursprünglichen Einstellungen wieder her',
     },
     tips: {
       title: 'Tipps',
-      privacy: 'Nach dem Anzeigen wird die Zuweisung als "aufgedeckt" markiert',
-      history: 'Alle generierten Listen werden im Verlauf gespeichert',
-      groups: 'Personen in derselben Gruppe können einander nicht zugewiesen werden',
-      maxHistory: 'Sie können die maximale Verlaufsanzahl in den Einstellungen konfigurieren (Standard: 5)',
-      remake: 'Verwenden Sie "Mit denselben Einstellungen wiederholen" im Verlauf, um Teilnehmerlisten wiederzuverwenden',
+      tip1: 'Vereinbaren Sie das Budget, bevor die Zuweisungen aufgedeckt werden',
+      tip2: 'Zu viele oder zu große Gruppen können eine Auslosung unmöglich machen',
+      tip3: 'Ihre Daten sind nur in diesem Browser gespeichert, Sie können später weitermachen',
+      tip4: 'Personen und Gruppen bleiben gespeichert, auch wenn Sie eine neue Auslosung starten',
+      tip5: 'Ändern Sie die Verlaufsanzahl in den Einstellungen, um mehr oder weniger Auslosungen zu behalten',
+      tip6: 'Erlauben Sie das Anzeigen im Verlauf, wenn Sie frühere Zuweisungen noch einmal sehen möchten',
     },
+    startButton: 'Auslosung starten',
   },
 
   // Common

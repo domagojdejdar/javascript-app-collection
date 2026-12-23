@@ -272,7 +272,7 @@ it('ignores a second generate while one is running', async () => { /* two calls 
 | `draw.nameLabel` | Name this draw | Name der Auslosung | Naziv izvlačenja |
 | `draw.namePlaceholder` | Office Christmas 2026 | Büro-Weihnachten 2026 | Božić u uredu 2026. |
 | `draw.nameRequired` | Name the draw first (2 to 60 characters). | Gib der Auslosung zuerst einen Namen (2 bis 60 Zeichen). | Najprije upiši naziv izvlačenja (2 do 60 znakova). |
-| `draw.version` | Version {{version}} | Version {{version}} | Verzija {{version}} |
+| `draw.version` | Version {version} | Version {version} | Verzija {version} |
 | `home.restore.title` | Your people and groups are saved | Personen und Gruppen sind gespeichert | Sudionici i grupe su spremljeni |
 | `home.restore.description` | Continue where you left off, or start a new draw with the same people and groups. | Mach weiter oder starte eine neue Auslosung mit denselben Personen und Gruppen. | Nastavi gdje si stao/la ili započni novo izvlačenje s istim sudionicima i grupama. |
 | `home.restore.restoreButton` | Continue | Weiter | Nastavi |

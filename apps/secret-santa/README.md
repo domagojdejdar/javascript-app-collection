@@ -4,12 +4,13 @@ A modern Secret Santa enrollment and assignment application built with **AlpineJ
 
 ## ✨ Features
 
-- 👥 **Participant Management** - Add and remove participants easily
+- 🏷️ **Named Draws** - Name each draw, and every redraw gets a new version number
+- 👥 **Participant Management** - Add and remove participants, including names with accents
 - 🎄 **Group Creation** - Create exclusion groups (e.g., couples, family members who shouldn't draw each other)
-- 🎁 **Smart Assignment Generation** - Automatically generates valid Secret Santa assignments respecting group constraints
+- 🎁 **Smart Assignment Generation** - Always finds a valid draw if the groups allow one
 - 🔒 **Name Verification** - Requires name verification before revealing assignments
-- ⏱️ **Timed Reveal** - Shows receiver name for 5 seconds after verification
-- 💾 **History Tracking** - Saves the last 5 generated lists to localStorage
+- ⏱️ **Timed Reveal** - Shows receiver name for 5 seconds, starting once it is visible
+- 💾 **History Tracking** - Saves people, groups and the last 5 draws in the browser
 - 📱 **Responsive Design** - Works seamlessly on mobile, tablet, and desktop
 - ♿ **Accessible** - WCAG 2.1 AA compliant
 

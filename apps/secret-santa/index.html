@@ -209,6 +209,24 @@
               👥 <span x-text="$t('participants.manageTitle')"></span>
             </h2>
 
+            <!-- Draw name -->
+            <div class="mb-8">
+              <label for="draw-name-input" class="block font-medium text-gray-800 mb-2" x-text="$t('draw.nameLabel')"></label>
+              <input
+                type="text"
+                id="draw-name-input"
+                x-model="$store.draw.draft"
+                @change="$store.draw.isReady() && $store.draw.saveDraft()"
+                @keydown.enter.prevent="$event.target.blur()"
+                :placeholder="$t('draw.namePlaceholder')"
+                class="input"
+                maxlength="60"
+                aria-describedby="draw-name-hint"
+              />
+              <p id="draw-name-hint" x-show="!$store.draw.isReady()" x-text="$t('draw.nameRequired')" class="text-gray-600 text-sm mt-2" x-cloak></p>
+              <p x-show="$store.draw.isReady() && $store.draw.error" x-text="$store.draw.error" class="text-red-600 text-sm mt-2" x-cloak></p>
+            </div>
+
             <!-- Name Input Component -->
             <div x-data="nameInput" class="mb-6">
               <div class="flex flex-col sm:flex-row gap-3">
@@ -229,8 +247,7 @@
                   :disabled="!isValid || isSubmitting"
                   class="btn btn-primary disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
                 >
-                  <span x-show="!isSubmitting" x-text="$t('participants.addButton')"></span>
-                  <span x-show="isSubmitting" x-text="$t('participants.adding')"></span>
+                  <span x-text="isSubmitting ? $t('participants.adding') : $t('participants.addButton')"></span>
                 </button>
               </div>
               <p x-show="error" x-text="error" class="text-red-600 text-sm mt-2" x-cloak></p>
@@ -285,7 +302,12 @@
 
             <!-- Next Button -->
             <div class="mt-6 flex justify-end">
-              <button @click="goTo('groups')" x-data="navigation" class="btn btn-primary">
+              <button
+                @click="(await $store.draw.saveDraft()) && goTo('groups')"
+                :disabled="!$store.draw.isReady()"
+                x-data="navigation"
+                class="btn btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+              >
                 <span x-text="$t('participants.nextButton')"></span> →
               </button>
             </div>
@@ -427,7 +449,7 @@
             </div>
 
             <h2 class="text-2xl font-bold text-gray-800 mb-6">
-              🎁 <span x-text="$t('assignments.title')"></span>
+              🎁 <span x-text="$store.draw.name || $t('assignments.title')" class="break-words"></span>
             </h2>
 
             <!-- Can't Generate Message -->
@@ -437,6 +459,9 @@
 
             <!-- Generator Controls -->
             <div x-show="canGenerate" x-cloak>
+              <p x-show="!$store.draw.name" class="text-gray-600 text-sm mb-4" x-cloak>
+                <button @click="goTo('participants')" x-data="navigation" class="text-christmas-red hover:underline text-left" x-text="$t('draw.nameRequired')"></button>
+              </p>
               <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-4">
                 <div class="text-sm text-gray-600">
                   <p><span x-text="participantCount"></span> <span x-text="$t('participants.countPlural')"></span></p>
@@ -453,11 +478,10 @@
                   </button>
                   <button
                     @click="generate"
-                    :disabled="isGenerating"
+                    :disabled="isGenerating || !$store.draw.name"
                     class="btn btn-primary disabled:opacity-50"
                   >
-                    <span x-show="!isGenerating">🎲 <span x-text="generateButtonLabel"></span></span>
-                    <span x-show="isGenerating" x-text="$t('assignments.generating')"></span>
+                    <span x-text="isGenerating ? $t('assignments.generating') : '🎲 ' + generateButtonLabel"></span>
                   </button>
                 </div>
               </div>
@@ -470,6 +494,7 @@
             <div class="flex items-center justify-between mb-6">
               <h2 class="text-2xl font-bold text-gray-800">
                 🎅 <span x-text="$t('assignments.secretSantaAssignments')"></span>
+                <span x-show="currentList?.version" x-text="$t('draw.version', { version: currentList?.version })" class="badge badge-primary text-sm align-middle" x-cloak></span>
               </h2>
               <div class="text-sm text-gray-600">
                 <span x-text="revealedCount"></span>/<span x-text="assignments.length"></span> <span x-text="$t('assignments.revealed')"></span>
@@ -590,6 +615,10 @@
                     >
                       <div class="flex items-start justify-between mb-2">
                         <div>
+                          <p x-show="list?.name" class="font-bold text-gray-800 break-words" x-cloak>
+                            <span x-text="list?.name"></span>
+                            <span x-text="$t('draw.version', { version: list?.version })" class="badge badge-primary text-xs"></span>
+                          </p>
                           <p class="font-medium text-gray-800" x-text="list && formatTimestamp(list.timestamp)"></p>
                           <p class="text-xs text-gray-500" x-text="list && formatRelativeTime(list.timestamp)"></p>
                         </div>
@@ -628,6 +657,10 @@
                 </button>
 
                 <div class="border-2 border-gray-200 rounded-lg p-4 mb-4">
+                  <p x-show="selectedList?.name" class="font-bold text-gray-800 break-words" x-cloak>
+                    <span x-text="selectedList?.name"></span>
+                    <span x-text="$t('draw.version', { version: selectedList?.version })" class="badge badge-primary text-xs"></span>
+                  </p>
                   <p class="font-medium text-gray-800 mb-2" x-text="selectedList && formatTimestamp(selectedList.timestamp)"></p>
                   <div class="text-sm text-gray-600 mb-3">
                     <p><span x-text="selectedList && selectedList.participants.length"></span> <span x-text="$t('history.participants')"></span></p>

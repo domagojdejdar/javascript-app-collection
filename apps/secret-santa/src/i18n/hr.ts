@@ -68,14 +68,22 @@ export default {
       },
     },
     restore: {
-      title: 'Pronađena prethodna sesija',
-      description: 'Pronašli smo podatke iz vaše prethodne sesije. Želite li ih vratiti?',
-      restoreButton: 'Vrati prethodnu sesiju',
-      startFreshButton: 'Počni ispočetka',
+      title: 'Sudionici i grupe su spremljeni',
+      description: 'Nastavite gdje ste stali ili započnite novo izvlačenje s istim sudionicima i grupama.',
+      restoreButton: 'Nastavi',
+      startFreshButton: 'Započni novo izvlačenje',
     },
     getStartedButton: 'Počni',
     orCheckOut: 'ili pogledajte',
     howToGuideLink: 'upute',
+  },
+
+  // Draw name and version
+  draw: {
+    nameLabel: 'Naziv izvlačenja',
+    namePlaceholder: 'Božić u uredu 2026.',
+    nameRequired: 'Najprije upišite naziv izvlačenja (2 do 60 znakova).',
+    version: 'Verzija {version}',
   },
 
   // Participants page
@@ -250,32 +258,61 @@ export default {
   // How To page
   howTo: {
     title: 'Kako koristiti',
-    steps: {
-      participants: {
-        title: 'Dodaj sudionike',
-        description: 'Idite na stranicu Sudionici i dodajte sve koji će sudjelovati u Tajnom Djed Mrazu.',
-      },
-      groups: {
-        title: 'Stvori grupe (neobavezno)',
-        description: 'Ako želite spriječiti određene ljude da izvlače jedni druge (npr. članove obitelji), stvorite grupe na stranici Grupe.',
-      },
-      generate: {
-        title: 'Generiraj dodjele',
-        description: 'Idite na stranicu Dodjele i kliknite "Generiraj dodjele" za stvaranje Tajni Djed Mraz parova.',
-      },
-      reveal: {
-        title: 'Otkrij dodjele',
-        description: 'Svaki sudionik klikne svoje ime i unese ga da vidi kome kupuje dar. Dodjela se prikazuje 5 sekundi.',
-      },
+    step1: {
+      title: 'Imenujte izvlačenje i dodajte sudionike',
+      description: 'Otvorite stranicu <strong>Sudionici</strong>, upišite naziv izvlačenja i dodajte sve koji sudjeluju.',
+      detail1: 'Upišite svako ime i kliknite "Dodaj sudionika"',
+      detail2: 'Za izvlačenje su potrebna najmanje 2 sudionika',
+      detail3: 'Sudionika uklanjate klikom na × pokraj imena',
+    },
+    step2: {
+      title: 'Stvorite grupe (neobavezno)',
+      description: 'Ako parovi ili članovi obitelji ne smiju izvući jedni druge, stvorite grupe na stranici <strong>Grupe</strong>.',
+      detail1: 'Kliknite "Stvori novu grupu" i upišite naziv (npr. "Obitelj Horvat")',
+      detail2: 'Dodajte sudionike s padajućeg popisa',
+      detail3: 'Osobe u istoj grupi nikada neće izvući jedna drugu',
+    },
+    step3: {
+      title: 'Generirajte dodjele',
+      description: 'Otvorite stranicu <strong>Dodjele</strong> i kliknite "Generiraj dodjele".',
+      detail1: 'Svaka osoba daruje točno jednu osobu i dobiva točno jedan dar',
+      detail2: 'Grupe se automatski uzimaju u obzir',
+      detail3: 'Svako ponovno izvlačenje pod istim nazivom dobiva novi broj verzije',
+    },
+    step4: {
+      title: 'Otkrijte dodjele',
+      description: 'Svaki sudionik može kliknuti svoje ime i vidjeti koga daruje.',
+      detail1: 'Kliknite ime sudionika',
+      detail2: 'Upišite ime za potvrdu, bez vremenskog ograničenja',
+      detail3: 'Dodjela se zatim prikazuje 5 sekundi',
+      detail4: 'Nakon toga dodjela je označena kao "otkrivena"',
+    },
+    step5: {
+      title: 'Pregledajte povijest',
+      description: 'Na stranici <strong>Povijest</strong> nalaze se prijašnja izvlačenja.',
+      detail1: 'Zadnja izvlačenja ostaju spremljena (zadano: 5, može se promijeniti u Postavkama)',
+      detail2: 'Kliknite "Prikaži detalje" za otvaranje izvlačenja',
+      detail3: 'Klikom na "Ponovi s istim postavkama" preuzimate sudionike i grupe',
+      detail4: 'Ako je dopušteno u Postavkama, i ovdje možete otkriti dodjele upisom imena',
+    },
+    step6: {
+      title: 'Prilagodite postavke',
+      description: 'Na stranici <strong>Postavke</strong> prilagođavate aplikaciju.',
+      detail1: '<strong>Maksimalan broj povijesti:</strong> Koliko izvlačenja ostaje spremljeno (1-50, zadano: 5)',
+      detail2: '<strong>Dopusti pregled dodjela u povijesti:</strong> Mogu li se prijašnje dodjele vidjeti nakon upisa imena',
+      detail3: '<strong>Resetiraj trenutnu sesiju:</strong> Briše sudionike, grupe i trenutno izvlačenje, a povijest ostaje',
+      detail4: '<strong>Resetiraj sve postavke na zadane:</strong> Vraća početne postavke',
     },
     tips: {
       title: 'Savjeti',
-      privacy: 'Nakon pregleda, dodjela je označena kao "otkrivena"',
-      history: 'Sve generirane liste su spremljene u Povijesti',
-      groups: 'Ljudi u istoj grupi ne mogu biti dodijeljeni jedni drugima',
-      maxHistory: 'Možete konfigurirati maksimalan broj povijesti u Postavkama (zadano: 5)',
-      remake: 'Koristite "Ponovi s istim postavkama" u povijesti za ponovnu upotrebu lista sudionika',
+      tip1: 'Dogovorite budžet prije otkrivanja dodjela',
+      tip2: 'Previše grupa ili prevelike grupe mogu onemogućiti izvlačenje',
+      tip3: 'Podaci su spremljeni samo u ovom pregledniku pa možete nastaviti kasnije',
+      tip4: 'Sudionici i grupe ostaju spremljeni i kada započnete novo izvlačenje',
+      tip5: 'U Postavkama promijenite broj povijesti ako želite čuvati više ili manje izvlačenja',
+      tip6: 'Dopustite pregled u povijesti ako želite ponovno vidjeti prijašnje dodjele',
     },
+    startButton: 'Započni izvlačenje',
   },
 
   // Common

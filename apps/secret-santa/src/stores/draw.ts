@@ -4,12 +4,17 @@
 
 import { storage } from '@/storage';
 import type { DrawMeta } from '@/storage/types';
+import { validateDrawName } from '@/utils/validation';
 import { attempt } from './attempt';
 
 export interface DrawStore extends DrawMeta {
+  /** What is typed in the name field, saved or not */
+  draft: string;
   error: string | null;
 
   // Actions
+  isReady(): boolean;
+  saveDraft(): Promise<boolean>;
   apply(meta: DrawMeta): void;
   setName(name: string): Promise<boolean>;
 }
@@ -17,13 +22,29 @@ export interface DrawStore extends DrawMeta {
 export default (): DrawStore => ({
   name: '',
   lastVersion: 0,
+  draft: '',
   error: null,
+
+  /**
+   * Check if the typed name can be used
+   */
+  isReady(): boolean {
+    return validateDrawName(this.draft).isValid;
+  },
+
+  /**
+   * Save the typed name
+   */
+  async saveDraft(): Promise<boolean> {
+    return this.setName(this.draft);
+  },
 
   /**
    * Show a saved name and version
    */
   apply(meta: DrawMeta): void {
     this.name = meta.name;
+    this.draft = meta.name;
     this.lastVersion = meta.lastVersion;
   },
 
