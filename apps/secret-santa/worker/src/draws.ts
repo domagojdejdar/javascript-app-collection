@@ -10,6 +10,7 @@ import {
 } from '../../src/shared/rules';
 import type { Group } from '../../src/types';
 import { drawMatches } from '../../src/utils/matching';
+import { giveUpOldStepsOf } from './emails';
 import type { Env } from './env';
 import { empty, fail, invalid, json, readBody } from './http';
 import type { ListRow } from './lists';
@@ -69,12 +70,38 @@ const setCurrent = (
      WHERE id = ?`
   ).bind(drawId, drawName, Date.now(), listId);
 
+/**
+ * No new draw while emails are leaving, and only on purpose if people
+ * already know their match. Part of the statements that save the draw, so
+ * no email can start in between. ?1 list, ?2 name, ?3 confirmed.
+ */
+const MAY_DRAW = `
+  NOT EXISTS (SELECT 1 FROM deliveries JOIN draws ON draws.id = draw_id
+              WHERE draws.list_id = ?1 AND status = 'sending')
+  AND (?3 = 'yes' OR NOT EXISTS (SELECT 1 FROM emailed_versions
+                                 WHERE list_id = ?1 AND name_key = ?2))`;
+
+/** Why a draw was refused */
+async function findObstacle(
+  env: Env,
+  listId: string
+): Promise<'emails_running' | 'already_emailed'> {
+  const running = await env.DB.prepare(
+    `SELECT 1 FROM deliveries JOIN draws ON draws.id = draw_id
+     WHERE draws.list_id = ? AND status = 'sending'`
+  )
+    .bind(listId)
+    .first();
+  return running ? 'emails_running' : 'already_emailed';
+}
+
 async function createDraw(
   request: Request,
   env: Env,
   list: ListRow
 ): Promise<Response> {
-  const language = (await readBody(request))?.language;
+  const body = await readBody(request);
+  const language = body?.language;
   if (!['en', 'de', 'hr'].includes(language as string)) {
     return fail(400, 'bad_request');
   }
@@ -105,33 +132,50 @@ async function createDraw(
     email: person.email,
     receiver: matches.get(person.id),
   }));
+  const confirmed = body?.confirmed === true ? 'yes' : 'no';
+  await giveUpOldStepsOf(env, list.id);
+
   // One batch, so another draw at the same moment gets its own version
-  await env.DB.batch([
+  const [, made] = await env.DB.batch([
     env.DB.prepare(
-      `INSERT INTO draw_versions VALUES (?, ?, 1)
+      `INSERT INTO draw_versions SELECT ?1, ?2, 1 WHERE ${MAY_DRAW}
        ON CONFLICT DO UPDATE SET last_version = last_version + 1`
-    ).bind(list.id, key),
+    ).bind(list.id, key, confirmed),
     env.DB.prepare(
-      `INSERT INTO draws SELECT ?1, ?2, ?3, last_version, ?4, ?5, ?6
-       FROM draw_versions WHERE list_id = ?2 AND name_key = ?7`
+      `INSERT INTO draws SELECT ?4, ?1, ?5, last_version, ?6, ?7, ?8
+       FROM draw_versions WHERE list_id = ?1 AND name_key = ?2 AND ${MAY_DRAW}
+       RETURNING id`
     ).bind(
-      id,
       list.id,
+      key,
+      confirmed,
+      id,
       list.draw_name,
       language,
       JSON.stringify(groups),
-      Date.now(),
-      key
+      Date.now()
     ),
     env.DB.prepare(
       `INSERT INTO assignments
        SELECT value ->> 'id', ?1, key, value ->> 'person', value ->> 'name',
          value ->> 'email', value ->> 'receiver', NULL
-       FROM json_each(?2)`
+       FROM json_each(?2) WHERE EXISTS (SELECT 1 FROM draws WHERE id = ?1)`
     ).bind(id, JSON.stringify(assignments)),
-    setCurrent(env, list.id, id, list.draw_name),
+    // Emails of older draws that did not leave yet never will
+    env.DB.prepare(
+      `UPDATE deliveries SET status = 'cancelled'
+       WHERE status = 'pending' AND EXISTS (SELECT 1 FROM draws WHERE id = ?2)
+         AND draw_id IN (SELECT id FROM draws WHERE list_id = ?1 AND id <> ?2)`
+    ).bind(list.id, id),
+    env.DB.prepare(
+      `UPDATE lists SET current_draw_id = ?2, updated_at = ?3
+       WHERE id = ?1 AND EXISTS (SELECT 1 FROM draws WHERE id = ?2)`
+    ).bind(list.id, id, Date.now()),
     trimDraws(env, list.id),
   ]);
+  if (made.results.length === 0) {
+    return fail(409, await findObstacle(env, list.id));
+  }
   return json({ id }, 201);
 }
 

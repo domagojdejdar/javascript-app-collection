@@ -291,6 +291,246 @@ describe('emailing a draw', () => {
     expect((await ana.get(`${path}/deliveries`)).status).toBe(404);
   });
 
+  describe('drawing again', () => {
+    const redraw = (body: object = {}) =>
+      ana.post(`${list}/draws`, { language: 'en', ...body });
+    const subjects = () => [...new Set(sent.map((mail) => mail.subject))];
+
+    it('needs a confirmation only after live emails', async () => {
+      const first = await draw();
+      await sendAll(first, 'log');
+      const second = await draw();
+      await sendAll(second, 'live');
+      expect(await errorOf(await redraw())).toEqual([409, 'already_emailed']);
+      expect(await errorOf(await redraw({ confirmed: 'yes' }))).toEqual([
+        409,
+        'already_emailed',
+      ]);
+      expect(await count('draws')).toBe(2);
+
+      const third = await draw({ confirmed: true });
+      await sendAll(third, 'live');
+      expect(subjects()).toEqual([
+        'Secret Santa: Office (version 2)',
+        'Secret Santa: Office (version 3, replaces the earlier email)',
+      ]);
+      await ana.put(`${list}/draw-name`, { name: 'Family' });
+      await draw();
+    });
+
+    it('still knows about emails of a deleted draw', async () => {
+      await sendAll(await draw(), 'live');
+      await ana.del(`${list}/current-draw`);
+      await ana.del(`${list}/draws`);
+      expect(await count('draws')).toBe(0);
+      expect(await errorOf(await redraw())).toEqual([409, 'already_emailed']);
+      await sendAll(await draw({ confirmed: true }), 'live');
+      expect(subjects()[1]).toContain('replaces the earlier email');
+    });
+
+    it('cancels what was not sent yet', async () => {
+      await addPeople([...NAMES.slice(4), ...MORE]);
+      const first = await draw();
+      await setMode('live');
+      await start(first, 'live');
+      await next(first);
+      const second = await draw({ confirmed: true });
+      const old = await next(first);
+      expect(old.counts).toEqual({ sent: 5, cancelled: 7 });
+      expect(sent).toHaveLength(5);
+      expect((await show(first)).isNewest).toBe(false);
+      expect(await errorOf(await start(first, 'live'))).toEqual([
+        409,
+        'already_sent',
+      ]);
+      expect((await show(second)).isNewest).toBe(true);
+    });
+
+    it('cannot send an older draw', async () => {
+      const first = await draw();
+      const second = await draw();
+      await setMode('live');
+      expect(await errorOf(await start(first, 'live'))).toEqual([
+        409,
+        'not_newest',
+      ]);
+      await sendAll(second, 'live');
+      await env.DB.prepare('DELETE FROM draws WHERE id = ?')
+        .bind(second.split('/').pop())
+        .run();
+      expect(await errorOf(await start(first, 'live'))).toEqual([
+        409,
+        'not_newest',
+      ]);
+    });
+
+    it('waits for emails that are leaving right now', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      const path = await draw();
+      await setMode('live');
+      await start(path, 'live');
+      let finish!: () => void;
+      let reached!: () => void;
+      const leaving = new Promise<void>((resolve) => (reached = resolve));
+      deliverWith(async (_env, mails) => {
+        reached();
+        await new Promise<void>((resolve) => (finish = resolve));
+        return mails.map(() => ({ status: 'sent' }));
+      });
+      const step = next(path);
+      await leaving;
+      expect(await errorOf(await redraw({ confirmed: true }))).toEqual([
+        409,
+        'emails_running',
+      ]);
+      expect(await count('draws')).toBe(1);
+      expect(await count('assignments')).toBe(4);
+      finish();
+      await step;
+      expect(await errorOf(await redraw())).toEqual([409, 'already_emailed']);
+      expect((await redraw({ confirmed: true })).status).toBe(201);
+      const { results } = await env.DB.prepare(
+        'SELECT version FROM draws'
+      ).all();
+      expect(results).toEqual([{ version: 1 }, { version: 2 }]);
+    });
+
+    it('treats a step that never finished as sent', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      const path = await draw();
+      await setMode('live');
+      await start(path, 'live');
+      await env.DB.prepare(
+        "UPDATE deliveries SET status = 'sending', claimed_at = ?"
+      )
+        .bind(Date.now())
+        .run();
+      expect(await errorOf(await redraw())).toEqual([409, 'emails_running']);
+      vi.setSystemTime(Date.now() + 121_000);
+      expect(await errorOf(await redraw())).toEqual([409, 'already_emailed']);
+    });
+
+    it('never lets a step and a redraw both win', async () => {
+      for (let round = 0; round < 5; round++) {
+        sent = [];
+        const path = await draw({ confirmed: true });
+        await setMode('live');
+        await start(path, 'live');
+        const [step, again] = await Promise.all([
+          next(path),
+          redraw({ confirmed: true }),
+        ]);
+        const wasSent = step.counts.sent === 4;
+        if (again.status === 201 && !wasSent) expect(sent).toEqual([]);
+        else expect(sent).toHaveLength(4);
+        expect(await count("deliveries WHERE status = 'sending'")).toBe(0);
+      }
+    });
+  });
+
+  describe('correcting an address', () => {
+    const correct = (
+      path: string,
+      id: string,
+      email: unknown,
+      updatePerson = false
+    ) => ana.put(`${path}/addresses/${id}`, { email, updatePerson });
+    const idOf = async (path: string, name: string) => {
+      const row = await env.DB.prepare(
+        'SELECT id FROM assignments WHERE draw_id = ? AND name = ?'
+      )
+        .bind(path.split('/').pop(), name)
+        .first<string>('id');
+      return row!;
+    };
+    const saved = () =>
+      env.DB.prepare("SELECT email FROM people WHERE name = 'Ana'").first(
+        'email'
+      );
+    const matches = async () =>
+      (
+        await env.DB.prepare(
+          'SELECT name, receiver_person_id FROM assignments'
+        ).all()
+      ).results;
+
+    it('changes only where the email goes', async () => {
+      const path = await draw();
+      const before = await matches();
+      const id = await idOf(path, 'Ana');
+      const answer = await correct(path, id, ' New@Example.com ');
+      expect(await answer.json()).toEqual({ personUpdated: false });
+      expect(await saved()).toBe('ana@example.com');
+      expect(
+        await (await correct(path, id, 'new@example.com', true)).json()
+      ).toEqual({ personUpdated: true });
+      expect(await saved()).toBe('new@example.com');
+      expect(await matches()).toEqual(before);
+      await sendAll(path, 'live');
+      expect(sent.map((mail) => mail.to)).toContain('new@example.com');
+      expect(sent.map((mail) => mail.to)).not.toContain('ana@example.com');
+    });
+
+    it('refuses invalid, used and unknown ones', async () => {
+      const path = await draw();
+      const id = await idOf(path, 'Ana');
+      const keyOf = async (response: Response) =>
+        (await response.json<{ key: string }>()).key;
+      expect(await keyOf(await correct(path, id, 'a@b'))).toBe(
+        'errors.emailInvalid'
+      );
+      expect(await keyOf(await correct(path, id, 'IVAN@example.com'))).toBe(
+        'errors.emailTaken'
+      );
+      expect((await correct(path, 'nobody', 'x@b.co')).status).toBe(404);
+      const other = await draw();
+      expect((await correct(other, id, 'x@b.co')).status).toBe(404);
+      await ana.put(`${list}/people/x`, {});
+      await addPeople(['Eva']);
+      expect(
+        await (await correct(path, id, 'eva@example.com', true)).json()
+      ).toEqual({ personUpdated: false });
+    });
+
+    it('waits while that email is leaving', async () => {
+      const path = await draw();
+      await start(path, 'log');
+      await env.DB.prepare(
+        "UPDATE deliveries SET status = 'sending', claimed_at = ?"
+      )
+        .bind(Date.now())
+        .run();
+      const id = await idOf(path, 'Ana');
+      expect(await errorOf(await correct(path, id, 'x@b.co'))).toEqual([
+        409,
+        'emails_running',
+      ]);
+    });
+
+    it('sends again only to that person, with the same match', async () => {
+      const path = await draw();
+      answer = ({ to }) =>
+        to.startsWith('ana')
+          ? { status: 'rejected', reason: 'RCPT 550' }
+          : { status: 'sent' };
+      await sendAll(path, 'live');
+      const first = sent.find((mail) => mail.to.startsWith('ana'))!;
+      sent = [];
+      const id = await idOf(path, 'Ana');
+      await correct(path, id, 'new@example.com');
+      const again = () => ana.post(`${path}/resend`, { assignmentId: id });
+      expect((await again()).status).toBe(204);
+      expect(await errorOf(await again())).toEqual([409, 'cannot_resend']);
+      await next(path);
+      expect(sent.map((mail) => mail.to)).toEqual(['new@example.com']);
+      expect(sent[0].text).toBe(first.text);
+      expect(await statuses(path)).toEqual(Array(4).fill('sent'));
+
+      await draw({ confirmed: true });
+      expect(await errorOf(await again())).toEqual([409, 'cannot_resend']);
+    });
+  });
+
   it('belongs to its owner only', async () => {
     const path = await draw();
     await sendAll(path, 'log');
@@ -303,6 +543,11 @@ describe('emailing a draw', () => {
         await ivan.post(`${base}/send`, { mode: 'log' }),
         await ivan.post(`${base}/send/next`),
         await ivan.get(`${base}/deliveries`),
+        await ivan.post(`${base}/resend`, { assignmentId }),
+        await ivan.put(`${base}/addresses/${assignmentId}`, {
+          email: 'x@b.co',
+          updatePerson: true,
+        }),
         await ivan.get(`${base}/deliveries/${assignmentId}/message`),
       ]) {
         expect(response.status).toBe(404);

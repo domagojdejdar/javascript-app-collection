@@ -3,9 +3,10 @@
  * each stays within the free plan's limits.
  */
 import type { MatchLink } from '../../src/shared/match-link';
+import { cleanEmail } from '../../src/shared/email';
 import { nameKey } from '../../src/shared/rules';
 import { isLocal, type Env } from './env';
-import { empty, fail, json, readBody } from './http';
+import { empty, fail, invalid, json, readBody } from './http';
 import type { ListRow } from './lists';
 import { deliver } from './mail/deliver';
 import { matchMail } from './mail/match-mail';
@@ -83,6 +84,21 @@ async function giveUpOldSteps(env: Env, draw: DrawRow): Promise<void> {
     .bind(draw.id, Date.now() - GIVE_UP_AFTER_MS)
     .all();
   if (results.length > 0) await rememberEmailed(env, draw).run();
+}
+
+/** The same for every draw of a list */
+export async function giveUpOldStepsOf(
+  env: Env,
+  listId: string
+): Promise<void> {
+  const { results } = await env.DB.prepare(
+    `SELECT id, name, version, language FROM draws
+     WHERE list_id = ? AND id IN (
+       SELECT draw_id FROM deliveries WHERE status = 'sending')`
+  )
+    .bind(listId)
+    .all<DrawRow>();
+  for (const draw of results) await giveUpOldSteps(env, draw);
 }
 
 async function startSending(
@@ -289,6 +305,80 @@ async function showDeliveries(
   return json({ mode: send?.mode ?? null, isNewest: newest, people });
 }
 
+/** Changes where one email goes. The name and the match stay. */
+async function correctAddress(
+  request: Request,
+  env: Env,
+  listId: string,
+  draw: DrawRow,
+  assignmentId: string
+): Promise<Response> {
+  const body = await readBody(request);
+  if (!body || typeof body.updatePerson !== 'boolean') {
+    return fail(400, 'bad_request');
+  }
+  const email = cleanEmail(body.email);
+  if (!email) return invalid({ errorKey: 'errors.emailInvalid' });
+  await giveUpOldSteps(env, draw);
+
+  const changed = await env.DB.prepare(
+    `UPDATE assignments SET email = ?1
+     WHERE id = ?2 AND draw_id = ?3
+       AND NOT EXISTS (SELECT 1 FROM assignments AS other
+                       WHERE other.draw_id = ?3 AND other.id <> ?2
+                         AND other.email = ?1 COLLATE NOCASE)
+       AND NOT EXISTS (SELECT 1 FROM deliveries
+                       WHERE assignment_id = ?2 AND status = 'sending')
+     RETURNING person_id`
+  )
+    .bind(email, assignmentId, draw.id)
+    .first<string>('person_id');
+  if (!changed) {
+    const row = await env.DB.prepare(
+      `SELECT (SELECT status FROM deliveries WHERE assignment_id = ?1) AS status
+       FROM assignments WHERE id = ?1 AND draw_id = ?2`
+    )
+      .bind(assignmentId, draw.id)
+      .first<{ status: DeliveryStatus | null }>();
+    if (!row) return fail(404, 'not_found');
+    return row.status === 'sending'
+      ? fail(409, 'emails_running')
+      : invalid({ errorKey: 'errors.emailTaken' });
+  }
+
+  // Not possible if the person is gone or someone new has this address
+  const person = body.updatePerson
+    ? await env.DB.prepare(
+        `UPDATE OR IGNORE people SET email = ? WHERE id = ? AND list_id = ?
+         RETURNING id`
+      )
+        .bind(email, changed, listId)
+        .first()
+    : null;
+  return json({ personUpdated: person !== null });
+}
+
+/** Only ever because the host asked for it */
+async function resend(
+  request: Request,
+  env: Env,
+  listId: string,
+  draw: DrawRow
+): Promise<Response> {
+  const assignmentId = (await readBody(request))?.assignmentId;
+  if (typeof assignmentId !== 'string') return fail(400, 'bad_request');
+  const waiting = await env.DB.prepare(
+    `UPDATE deliveries SET status = 'pending', reason = NULL
+     WHERE assignment_id = ?4 AND draw_id = ?2
+       AND status IN ('sent', 'failed', 'unknown')
+       AND EXISTS (SELECT 1 FROM draws WHERE id = ?2 AND ${IS_NEWEST})
+     RETURNING assignment_id`
+  )
+    .bind(listId, draw.id, nameKey(draw.name), assignmentId)
+    .first();
+  return waiting ? empty() : fail(409, 'cannot_resend');
+}
+
 /** Returns null if the call is not one of these */
 export async function handleEmails(
   route: string,
@@ -299,7 +389,7 @@ export async function handleEmails(
 ): Promise<Response | null> {
   const [, method, drawId, action] =
     route.match(
-      /^(GET|POST) \/draws\/([\w-]+)\/((?:send|deliveries)(?:\/.+)?)$/
+      /^(GET|POST|PUT) \/draws\/([\w-]+)\/((?:send|deliveries|addresses|resend)(?:\/.+)?)$/
     ) ?? [];
   if (!drawId) return null;
   const draw = await findDraw(env, list.id, drawId);
@@ -310,7 +400,13 @@ export async function handleEmails(
     return startSending(request, env, list.id, draw, hostEmail);
   }
   if (call === 'POST send/next') return sendNext(env, list.id, draw.id);
+  if (call === 'POST resend') return resend(request, env, list.id, draw);
   if (call === 'GET deliveries') return showDeliveries(env, list.id, draw);
+
+  const [, correctedId] = call.match(/^PUT addresses\/([\w-]+)$/) ?? [];
+  if (correctedId) {
+    return correctAddress(request, env, list.id, draw, correctedId);
+  }
 
   const [, assignmentId] =
     call.match(/^GET deliveries\/([\w-]+)\/message$/) ?? [];
