@@ -41,13 +41,13 @@ Sign-in was first planned with Cloudflare Access. It requires a card, so the app
 
 - `apps/secret-santa` stays the front end. `VITE_TARGET=free|full`, defaulting to `free`. The free base path is unchanged; the full base path is `/`.
 - The backend is a TypeScript Worker in `apps/secret-santa/worker`, with a D1 database and SQL migrations.
-- The Worker serves the full front end and `/api/*` from one origin. It runs before static files, so nothing is served without the shared password.
+- The Worker serves the full front end and `/api/*` from one origin. It runs before static files, so nothing is served without the shared password. The one exception is the match page (see Match page).
 - The Alpine stores use one async storage interface with two implementations: browser and API. Free builds contain no API code or email field.
 - Draw logic and validation are shared by the front end and the Worker.
 
 ## Access
 
-Every request passes these checks in order. A failure stops it.
+Every request except the match page passes these checks in order. A failure stops it.
 
 1. **Shared password.** HTTP Basic auth, checked in constant time against a Worker secret. This is the `.htaccess`-style gate. Failure: 401.
 2. **Session.** Required for `/api/*` except the two sign-in calls. Failure: 401.
@@ -126,7 +126,20 @@ A provider without credentials is skipped. The sender address is a secret, not i
 - A row left in `sending` for over 2 minutes becomes `unknown`.
 - All providers used up: rows stay `pending`, and the user is told when to resume.
 
-**Message.** Plain text and simple HTML, in the language the host was using at draw time (English, German or Croatian). It has the giver's name, the match and the draw name. The subject is `Secret Santa: <draw name>`, translated, and never contains the match. From version 2 it ends with `(version N)`. If live emails already went out for an earlier version, it ends with `(version N, replaces the earlier email)`. The message body always states the version. User text is HTML-escaped and line breaks are removed from headers.
+**Message.** Plain text and simple HTML, in the language the host was using at draw time (English, German or Croatian). It has the giver's name, the draw name and a "See your match" button. The match's name is never readable anywhere in the email, including the preview and plain-text part, because Gmail keeps a copy in the sender's Sent folder. The subject is `Secret Santa: <draw name>`, translated, and never contains the match. From version 2 it ends with `(version N)`. If live emails already went out for an earlier version, it ends with `(version N, replaces the earlier email)`. The message body always states the version. User text is HTML-escaped and line breaks are removed from headers.
+
+**Match page.** The button opens `/match/`, where the person presses Reveal. No login or shared password.
+
+- The page is static and self-contained, and is excluded from the Worker with a negative `run_worker_first` pattern. Cloudflare serves static files free and without a request limit, so visits use no Worker, database or email quota, and the page still opens when the Worker's daily limit is used up.
+- The link carries the giver's name, match, draw name, version and language, encoded after `#`. Browsers do not send that part to the server. It is encoded so nobody reads it by accident, not encrypted: whoever has the link can see the match.
+- The page shows the values as plain text only, limits their length, and shows a friendly message when the link is missing or damaged. It is marked `noindex`.
+- An already sent link cannot be withdrawn. After a redraw the old link still shows the old match with its version, as an ordinary email would.
+
+**Abuse and quotas**
+
+- The shared password is checked before any database or email work, so strangers cannot use those quotas. Refused requests still count towards the Worker's 100,000 requests a day.
+- Repeated wrong passwords are slowed with Cloudflare's rate limiting binding. It is approximate and does not reduce the request count.
+- A deliberate flood can make the app unavailable until midnight UTC. The free plan stops instead of charging. Blocking a flood before it reaches the Worker needs a domain, so this is accepted.
 
 ## Data
 
@@ -145,7 +158,7 @@ A visual redesign of both versions is the last stage, using the vendored `fronte
 ## Testing
 
 - Existing tests keep passing. New unit tests cover validation, provider fallback and delivery states.
-- Worker tests run against a local D1 and cover every access check, cross-user access, sign-in limits, double sending and the log mode contacting no provider.
+- Worker tests run against a local D1 and cover every access check, that no part of an email contains the match in readable form, cross-user access, sign-in limits, double sending and the log mode contacting no provider.
 - Providers are faked in tests. One real message per provider is sent by hand to the owner.
 
 ## Order of work
