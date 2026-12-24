@@ -163,6 +163,10 @@ Decided on 2026-12-24: one layout with eight themes. Knitted jumper is the defau
 
 Every language and theme has its own address, `/<language>/<theme>/`, in the app and on the match page. Each is a real page made by the build, because GitHub Pages cannot rewrite addresses. This gives the right look from the first paint, links that keep the look, and visitor counts by language and theme without reading the match.
 
+## Cookies
+
+Decided on 2026-12-24. Both versions show a cookie banner in the look of the theme and have a cookie policy page. The full version uses two necessary cookies, for the shared password and the session. Signing in is off until they are accepted. The free version uses no cookies, and its banner says so. One list in the code names every cookie and stored value, feeds the policy page and is checked by a test. Statistics and marketing are prepared as optional categories, are off until chosen, and are never needed to sign in.
+
 ## Testing
 
 - Existing tests keep passing. New unit tests cover validation, provider fallback and delivery states.
