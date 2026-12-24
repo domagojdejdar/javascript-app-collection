@@ -14,7 +14,8 @@ const files = import.meta.glob<string>('./*.css', {
 export function loadStyle(theme: ThemeId): Promise<HTMLLinkElement> {
   return new Promise((resolve, reject) => {
     const href = files[`./${theme}.css`];
-    if (href === undefined) return reject(new Error(`No stylesheet for ${theme}`));
+    if (href === undefined)
+      return reject(new Error(`No stylesheet for ${theme}`));
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.dataset.themeStyle = theme;
