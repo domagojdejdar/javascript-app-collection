@@ -47,3 +47,7 @@
 [data-theme] .is-open .front::after {
   transform: translateX(101%);
 }
+/* Much text, so not in front of the lights */
+[data-theme] .is-notice {
+  background: var(--page);
+}

@@ -1,7 +1,14 @@
+import de from '../src/i18n/privacy/de';
+import en from '../src/i18n/privacy/en';
+import hr from '../src/i18n/privacy/hr';
 import { decodeMatch, MATCH_PARAMETER } from '../src/shared/match-link';
+import { PRIVACY_CHANGED } from '../src/shared/privacy';
 import type { Language } from '../src/shared/route';
 import { fitWords } from './fit';
 import { texts } from './texts';
+
+const notices = { en, de, hr };
+const isNotice = () => location.hash === '#privacy';
 
 /** In the order of the app */
 const LANGUAGES: [Language, name: string][] = [
@@ -62,8 +69,58 @@ export function showPage(
   document.querySelector('.languages')?.remove();
   main.before(picker);
 
+  const footer = line('footer', '');
+  const link = line('a', '') as HTMLAnchorElement;
+  link.href = '#privacy';
+  footer.append(link);
+  document.querySelector('footer')?.remove();
+  main.after(footer);
+
   const fitNames = () =>
     main.querySelectorAll<HTMLElement>('h1, .receiver').forEach(fitWords);
+
+  function writeNotice(): void {
+    const { title, full } = notices[language];
+    const date = new Date(`${PRIVACY_CHANGED}T12:00`);
+    const parts = [
+      line('h1', title),
+      line(
+        'p',
+        texts[language].changed(
+          date.toLocaleDateString(language, {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          })
+        )
+      ),
+      ...Object.values(full).map((part) => {
+        const section = line('section', '');
+        section.append(line('h2', part.title), line('p', part.text));
+        return section;
+      }),
+    ];
+    if (match) {
+      const back = line('button', texts[language].back, 'return');
+      back.setAttribute('type', 'button');
+      back.addEventListener('click', () => {
+        history.replaceState(null, '', location.pathname + location.search);
+        turnPage();
+      });
+      parts.push(back);
+    }
+    main.replaceChildren(...parts);
+    fitNames();
+  }
+
+  /** From the match to the notice or back */
+  function turnPage(): void {
+    write();
+    const heading = main.querySelector('h1')!;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
 
   /** Everything in the chosen language. A shown match stays shown. */
   function write(): void {
@@ -73,6 +130,13 @@ export function showPage(
     choices.forEach((choice) =>
       choice.setAttribute('aria-pressed', String(choice.lang === language))
     );
+    link.textContent = notices[language].title;
+    footer.replaceChildren(...(isNotice() ? [] : [link]));
+    main.classList.toggle('is-notice', isNotice());
+    if (isNotice()) {
+      writeNotice();
+      return;
+    }
     if (!match) {
       main.replaceChildren(line('h1', text.damaged), line('p', text.help));
       return;
@@ -122,6 +186,7 @@ export function showPage(
   }
 
   write();
+  window.addEventListener('hashchange', turnPage);
   document.defaultView?.addEventListener('resize', fitNames);
   // Letters have another width once their font is there
   document.fonts?.addEventListener('loadingdone', fitNames);

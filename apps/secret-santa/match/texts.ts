@@ -1,6 +1,8 @@
 export const texts = {
   en: {
     language: 'Language',
+    back: 'Back to my match',
+    changed: (date: string) => `Last changed on ${date}`,
     version: 'Version',
     hello: (name: string) => `Hi ${name}!`,
     careful: 'Make sure nobody else can see your screen.',
@@ -13,6 +15,8 @@ export const texts = {
   },
   de: {
     language: 'Sprache',
+    back: 'Zurück zu meiner Auslosung',
+    changed: (date: string) => `Zuletzt geändert am ${date}`,
     version: 'Version',
     hello: (name: string) => `Hallo ${name}!`,
     careful: 'Achten Sie darauf, dass niemand auf Ihren Bildschirm schaut.',
@@ -25,6 +29,8 @@ export const texts = {
   },
   hr: {
     language: 'Jezik',
+    back: 'Natrag na moje izvlačenje',
+    changed: (date: string) => `Zadnja promjena: ${date}`,
     version: 'Verzija',
     hello: (name: string) => `Bok, ${name}!`,
     careful: 'Provjerite da nitko drugi ne vidi vaš zaslon.',

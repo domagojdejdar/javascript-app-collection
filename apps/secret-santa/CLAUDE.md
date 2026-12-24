@@ -23,7 +23,7 @@ This includes cookies set by other companies' scripts. The tests cannot see thos
 
 ## Privacy notice
 
-`privacy` in `src/i18n/en.ts`, `de.ts` and `hr.ts` says what is stored about people, who receives it, how long it is kept and how to have it deleted.
+`src/i18n/privacy/en.ts`, `de.ts` and `hr.ts` say what is stored about people, who receives it, how long it is kept and how to have it deleted. The app and the match page both show them, and emails link to the match page's copy, so deploy both after a change (`npm run deploy` does).
 
 Whenever one of these changes (a new table or column, another email service such as Mailjet or Brevo, logs, statistics), in the same commit:
 
