@@ -9,7 +9,7 @@
   </head>
   <body class="bg-gradient-to-br from-christmas-green via-gray-50 to-christmas-red min-h-screen">
     <!-- full:access -->
-    <div id="app" x-data="pageContainer" class="min-h-screen">
+    <div id="app" x-data="pageContainer" :inert="$store.consent.showsPolicy" class="min-h-screen">
       <!-- Hamburger Navigation -->
       <nav x-data="navigation" @keydown.escape="handleKeyPress($event)" class="fixed top-0 left-0 right-0 bg-white shadow-lg z-50">
         <div class="container mx-auto px-4">
@@ -84,6 +84,12 @@
               <span class="text-xl">🔄</span>
               <span class="font-medium" x-text="$t('config.resetSession.button')"></span>
             </button>
+
+            <button
+              @click="closeMenu(); $store.consent.openPolicy()"
+              class="w-full text-left px-4 py-3 rounded-lg transition-colors text-gray-700 hover:bg-gray-100 font-medium"
+              x-text="$t('cookies.menu')"
+            ></button>
 
             <!-- Separator -->
             <div class="border-t border-gray-200 my-4"></div>
@@ -957,6 +963,7 @@
       </footer>
     </div>
 
+    <!-- part:cookies -->
     <!-- Global Modal (replaces alert/confirm) -->
     <div
       x-data="$store.globalModal"

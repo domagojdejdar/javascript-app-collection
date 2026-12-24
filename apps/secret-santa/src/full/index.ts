@@ -15,6 +15,8 @@ export function startFullVersion(alpine: Alpine): void {
   const access = accessStore();
   alpine.store('access', access);
   alpine.store('emails', emailsStore());
+  (alpine.store('consent') as any).onWithdraw = () =>
+    (alpine.store('access') as typeof access).leave();
   followOpenDraw(alpine);
   alpine.data('adminPage', AdminPage);
   alpine.data('personEditor', PersonEditor);

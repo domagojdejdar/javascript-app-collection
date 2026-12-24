@@ -31,6 +31,70 @@ export default {
       'straw-stars': 'Zvijezde od slame',
     },
   },
+  // Read "Cookies" in CLAUDE.md before changing these
+  cookies: {
+    menu: 'Pravila o kolačićima',
+    banner: {
+      free: {
+        title: 'Djed Mraz je pojeo sve kolačiće',
+        text: 'Ova ih verzija ne koristi. Imena, izvlačenja i postavke čuvaju se samo u ovom pregledniku. Nema statistike ni oglasa.',
+        accept: 'U redu',
+      },
+      full: {
+        title: 'Dva kolačića, ali nijedan za Djeda Mraza',
+        text: 'Za prijavu su potrebna dva kolačića: jedan za zajedničku lozinku i jedan koji vas drži prijavljenima. Nema statistike ni oglasa.',
+        accept: 'Prihvati nužne kolačiće',
+      },
+      policy: 'Pročitaj pravila o kolačićima',
+      later: 'Ne sada',
+      onlyNecessary: 'Samo nužni',
+      save: 'Spremi moj odabir',
+      all: 'Prihvati sve',
+    },
+    policy: {
+      title: 'Pravila o kolačićima',
+      back: 'Natrag na Tajnog Djeda Mraza',
+      changed: 'Zadnja promjena: {date}',
+      intro: {
+        free: 'Kolačići su male datoteke koje web-stranica čuva u vašem pregledniku. Ova verzija ne postavlja nijedan. Neke vrijednosti ipak čuva u pohrani preglednika kako bi vas izvlačenje dočekalo kad se vratite. One se nikad ne šalju nama.',
+        full: 'Kolačići su male datoteke koje web-stranica čuva u vašem pregledniku. Ova verzija postavlja dva i oba su potrebna za prijavu. Nekoliko postavki čuva i u pohrani preglednika. Popisi koje izradite spremaju se na naš poslužitelj, a ne u vaš preglednik.',
+      },
+      noOthers: 'Ne koristimo ništa za statistiku ni marketing i nijedna druga tvrtka ne dobiva podatke putem kolačića na ovoj stranici. Ako se to ikad promijeni, prvo ćemo vas pitati, a možete odbiti bez gubitka ijedne mogućnosti.',
+      listTitle: 'Što se čuva u vašem pregledniku',
+      choiceTitle: 'Vaš odabir',
+      choice: {
+        free: 'Ove vrijednosti možete izbrisati u bilo kojem trenutku u postavkama preglednika. Time brišete i svoja imena i izvlačenja.',
+        full: 'Ako povučete odabir, oba se kolačića uklanjaju i bit ćete odjavljeni. Vaši popisi ostaju spremljeni. Kolačiće možete izbrisati i u postavkama preglednika.',
+      },
+      change: 'Promijeni odabir',
+      withdraw: 'Povuci odabir',
+    },
+    purposes: {
+      gate: 'Pamti da ste unijeli zajedničku lozinku.',
+      session: 'Drži vas prijavljenima.',
+      openList: 'Ponovno otvara isti popis nakon osvježavanja stranice.',
+      consent: 'Pamti vaš odgovor na pitanje o kolačićima. Ponovno pitamo nakon 12 mjeseci.',
+      language: 'Pamti odabrani jezik.',
+      theme: 'Pamti odabranu temu.',
+      settings: 'Pamti vaše postavke povijesti.',
+      draw: 'Čuva imena, grupe i izvlačenja koja unesete.',
+    },
+    kinds: {
+      cookie: 'Kolačić',
+      local: 'Pohrana preglednika',
+      session: 'Pohrana preglednika za ovu karticu',
+    },
+    categories: {
+      necessary: 'nužno',
+      statistics: 'statistika',
+      marketing: 'marketing',
+    },
+    duration: {
+      days: 'čuva se {days} dana',
+      tab: 'čuva se dok ne zatvorite karticu',
+      kept: 'čuva se dok ne izbrišete',
+    },
+  },
   navigation: {
     language: 'Jezik',
     toggleMenu: 'Prebaci izbornik',
@@ -362,6 +426,8 @@ export default {
 
   // Getting into the full version
   access: {
+    needsCookies: 'Za prijavu su potrebna dva kolačića. Prvo ih prihvatite.',
+    askCookies: 'Prikaži pitanje o kolačićima',
     passwordLabel: 'Lozinka za ovu stranicu',
     emailLabel: 'Vaša adresa e-pošte',
     emailHint: 'Ako imate pristup, poslat ćemo vam kod za prijavu.',

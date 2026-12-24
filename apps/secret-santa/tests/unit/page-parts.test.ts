@@ -38,6 +38,26 @@ describe('page of each version', () => {
     }
   });
 
+  it('has the cookie banner and policy in both versions', () => {
+    for (const isFull of [true, false]) {
+      const page = buildPage(source, isFull);
+      expect(page).not.toContain('<!-- part:');
+      expect(times(page, 'id="cookie-banner"')).toBe(1);
+      expect(times(page, 'id="cookie-policy"')).toBe(1);
+      expect(page).toContain('$store.consent.openPolicy()');
+    }
+  });
+
+  it('switches every sign-in form off until cookies are accepted', () => {
+    const forms = buildPage(source, true)
+      .split('<form ')
+      .filter((form) => /^[^>]*\$store\.access\./.test(form));
+    expect(forms).toHaveLength(3);
+    for (const form of forms) {
+      expect(form).toContain('<fieldset :disabled="$store.access.needsCookies"');
+    }
+  });
+
   it('stops if a part is missing', () => {
     expect(() => buildPage('<!-- full:nothing -->', true)).toThrow();
   });

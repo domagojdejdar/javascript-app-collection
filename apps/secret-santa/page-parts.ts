@@ -1,13 +1,18 @@
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
+/** In both versions, such as <!-- part:cookies --> */
+const SHARED = /[ \t]*<!-- part:([\w-]+) -->\n?/g;
 const MARKER = /[ \t]*<!-- full:([\w-]+) -->\n?/g;
 
 /**
  * index.html marks where the full version has more on the page, such as
  * <!-- full:access -->. The free version leaves those places out.
  */
-export function buildPage(html: string, isFull: boolean): string {
+export function buildPage(source: string, isFull: boolean): string {
+  const html = source.replace(SHARED, (_marker, name: string) =>
+    readFileSync(resolve(__dirname, `src/parts/${name}.html`), 'utf8')
+  );
   if (!isFull) return html.replace(MARKER, '');
   return html
     .replace(MARKER, (_marker, name: string) =>

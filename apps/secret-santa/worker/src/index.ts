@@ -1,7 +1,13 @@
 import { handleAdmin } from './admin';
 import { restDatabase } from './d1-rest';
 import { isConfigured, isLocal, type Env } from './env';
-import { enterPassword, isOwnOrigin, isPastGate, requireGate } from './gate';
+import {
+  enterPassword,
+  isOwnOrigin,
+  isPastGate,
+  leave,
+  requireGate,
+} from './gate';
 import { fail, json } from './http';
 import { handleLists } from './lists';
 import { requestCode, signIn } from './login';
@@ -41,6 +47,7 @@ async function handle(
 
   const refused = await requireGate(request, env);
   if (refused) return refused;
+  if (route === 'DELETE /api/gate') return leave(request, env);
   if (route === 'POST /api/login/code') return requestCode(request, env, ctx);
   if (route === 'POST /api/login') return signIn(request, env);
 

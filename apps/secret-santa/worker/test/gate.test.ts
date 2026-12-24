@@ -45,6 +45,23 @@ describe('shared password', () => {
     expect(await isInside(cookie, { APP_SECRET: 'new' })).toBe(false);
   });
 
+  it('removes both cookies when they are no longer wanted', async () => {
+    const gate = await passGate();
+    const leave = (cookies: string[], options = {}) =>
+      call('/api/gate', { method: 'DELETE', cookies, ...options });
+    const response = await leave([gate]);
+    expect(response.status).toBe(204);
+    const removed = response.headers.getSetCookie();
+    expect(removed).toHaveLength(2);
+    for (const name of ['__Host-gate', '__Host-session']) {
+      const cookie = removed.find((text) => text.startsWith(`${name}=;`));
+      expect(cookie, name).toContain('Max-Age=0');
+    }
+    expect((await leave([])).status).toBe(401);
+    const foreign = { headers: { Origin: 'https://other.test' } };
+    expect((await leave([gate], foreign)).status).toBe(403);
+  });
+
   it('refuses changed cookies', async () => {
     const cookie = await passGate();
     const [name, value] = cookie.split('=');

@@ -31,6 +31,70 @@ export default {
       'straw-stars': 'Straw stars',
     },
   },
+  // Read "Cookies" in CLAUDE.md before changing these
+  cookies: {
+    menu: 'Cookie policy',
+    banner: {
+      free: {
+        title: 'Santa ate all the cookies',
+        text: 'This version uses none. Your names, draws and settings are kept in this browser only. There are no statistics and no advertising.',
+        accept: 'Got it',
+      },
+      full: {
+        title: 'Two cookies, and neither is for Santa',
+        text: 'Signing in needs two cookies: one for the shared password and one that keeps you signed in. There are no statistics and no advertising.',
+        accept: 'Accept necessary cookies',
+      },
+      policy: 'Read the cookie policy',
+      later: 'Not now',
+      onlyNecessary: 'Only necessary',
+      save: 'Save my choice',
+      all: 'Accept all',
+    },
+    policy: {
+      title: 'Cookie policy',
+      back: 'Back to Secret Santa',
+      changed: 'Last changed on {date}',
+      intro: {
+        free: 'Cookies are small files a website keeps in your browser. This version of Secret Santa sets none. It does keep some values in your browser’s storage, so your draw is still there when you come back. They are never sent to us.',
+        full: 'Cookies are small files a website keeps in your browser. This version of Secret Santa sets two, and both are needed to sign in. It also keeps a few settings in your browser’s storage. The lists you create are saved on our server, not in your browser.',
+      },
+      noOthers: 'We use nothing for statistics or marketing, and no other company gets data through cookies on this site. If that ever changes, we will ask you first, and you can say no without losing any feature.',
+      listTitle: 'What is kept in your browser',
+      choiceTitle: 'Your choice',
+      choice: {
+        free: 'You can delete these values at any time in your browser’s settings. That also deletes your names and draws.',
+        full: 'If you take back your choice, both cookies are removed and you are signed out. Your lists stay saved. You can also delete cookies in your browser’s settings.',
+      },
+      change: 'Change my choice',
+      withdraw: 'Take back my choice',
+    },
+    purposes: {
+      gate: 'Remembers that you entered the shared password.',
+      session: 'Keeps you signed in.',
+      openList: 'Opens the same list again when you reload the page.',
+      consent: 'Remembers your answer to the cookie question. We ask again after 12 months.',
+      language: 'Remembers the language you chose.',
+      theme: 'Remembers the theme you chose.',
+      settings: 'Remembers your settings for the history.',
+      draw: 'Keeps the names, groups and draws you enter.',
+    },
+    kinds: {
+      cookie: 'Cookie',
+      local: 'Browser storage',
+      session: 'Browser storage for this tab',
+    },
+    categories: {
+      necessary: 'necessary',
+      statistics: 'statistics',
+      marketing: 'marketing',
+    },
+    duration: {
+      days: 'kept for {days} days',
+      tab: 'kept until you close the tab',
+      kept: 'kept until you delete it',
+    },
+  },
   navigation: {
     language: 'Language',
     toggleMenu: 'Toggle menu',
@@ -362,6 +426,8 @@ export default {
 
   // Getting into the full version
   access: {
+    needsCookies: 'Signing in needs two cookies. Please accept them first.',
+    askCookies: 'Show the cookie question',
     passwordLabel: 'Password for this site',
     emailLabel: 'Your email address',
     emailHint: 'If you have access, we will email you a sign-in code.',

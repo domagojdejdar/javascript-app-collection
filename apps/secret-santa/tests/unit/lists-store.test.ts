@@ -11,6 +11,7 @@ import configStore from '@/stores/config';
 import drawStore from '@/stores/draw';
 import groupsStore from '@/stores/groups';
 import historyStore from '@/stores/history';
+import consentStore from '@/stores/consent';
 import i18nStore from '@/stores/i18n';
 import participantsStore from '@/stores/participants';
 import { getCurrentPage } from '@/utils/router';
@@ -85,6 +86,8 @@ describe('lists on screen', () => {
     Alpine.store('groups', groupsStore());
     Alpine.store('history', historyStore());
     Alpine.store('lists', listsStore());
+    Alpine.store('consent', consentStore());
+    Alpine.store('consent').accept();
     Alpine.store('access', accessStore());
     await store('access').refresh();
   });

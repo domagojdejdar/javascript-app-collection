@@ -31,6 +31,70 @@ export default {
       'straw-stars': 'Strohsterne',
     },
   },
+  // Read "Cookies" in CLAUDE.md before changing these
+  cookies: {
+    menu: 'Cookie-Richtlinie',
+    banner: {
+      free: {
+        title: 'Der Weihnachtsmann hat alle Kekse gegessen',
+        text: 'Diese Version verwendet keine Cookies. Ihre Namen, Auslosungen und Einstellungen bleiben nur in diesem Browser. Es gibt keine Statistik und keine Werbung.',
+        accept: 'Verstanden',
+      },
+      full: {
+        title: 'Zwei Cookies, und keiner ist für den Weihnachtsmann',
+        text: 'Die Anmeldung braucht zwei Cookies: eines für das gemeinsame Passwort und eines, damit Sie angemeldet bleiben. Es gibt keine Statistik und keine Werbung.',
+        accept: 'Notwendige Cookies akzeptieren',
+      },
+      policy: 'Cookie-Richtlinie lesen',
+      later: 'Nicht jetzt',
+      onlyNecessary: 'Nur notwendige',
+      save: 'Auswahl speichern',
+      all: 'Alle akzeptieren',
+    },
+    policy: {
+      title: 'Cookie-Richtlinie',
+      back: 'Zurück zum Wichteln',
+      changed: 'Zuletzt geändert am {date}',
+      intro: {
+        free: 'Cookies sind kleine Dateien, die eine Website in Ihrem Browser ablegt. Diese Version setzt keine. Sie legt aber einige Werte im Speicher Ihres Browsers ab, damit Ihre Auslosung beim nächsten Besuch noch da ist. Diese Werte werden nie an uns gesendet.',
+        full: 'Cookies sind kleine Dateien, die eine Website in Ihrem Browser ablegt. Diese Version setzt zwei, und beide sind für die Anmeldung nötig. Außerdem legt sie einige Einstellungen im Speicher Ihres Browsers ab. Ihre Listen werden auf unserem Server gespeichert, nicht in Ihrem Browser.',
+      },
+      noOthers: 'Wir verwenden nichts für Statistik oder Marketing, und kein anderes Unternehmen erhält über Cookies auf dieser Website Daten. Sollte sich das ändern, fragen wir Sie vorher. Sie können ablehnen, ohne eine Funktion zu verlieren.',
+      listTitle: 'Was in Ihrem Browser gespeichert wird',
+      choiceTitle: 'Ihre Auswahl',
+      choice: {
+        free: 'Sie können diese Werte jederzeit in den Einstellungen Ihres Browsers löschen. Damit löschen Sie auch Ihre Namen und Auslosungen.',
+        full: 'Wenn Sie Ihre Auswahl zurücknehmen, werden beide Cookies entfernt und Sie werden abgemeldet. Ihre Listen bleiben gespeichert. Sie können Cookies auch in den Einstellungen Ihres Browsers löschen.',
+      },
+      change: 'Auswahl ändern',
+      withdraw: 'Auswahl zurücknehmen',
+    },
+    purposes: {
+      gate: 'Merkt sich, dass Sie das gemeinsame Passwort eingegeben haben.',
+      session: 'Hält Sie angemeldet.',
+      openList: 'Öffnet nach dem Neuladen wieder dieselbe Liste.',
+      consent: 'Merkt sich Ihre Antwort auf die Cookie-Frage. Nach 12 Monaten fragen wir erneut.',
+      language: 'Merkt sich die gewählte Sprache.',
+      theme: 'Merkt sich das gewählte Design.',
+      settings: 'Merkt sich Ihre Einstellungen für den Verlauf.',
+      draw: 'Speichert die Namen, Gruppen und Auslosungen, die Sie eingeben.',
+    },
+    kinds: {
+      cookie: 'Cookie',
+      local: 'Browser-Speicher',
+      session: 'Browser-Speicher für diesen Tab',
+    },
+    categories: {
+      necessary: 'notwendig',
+      statistics: 'Statistik',
+      marketing: 'Marketing',
+    },
+    duration: {
+      days: '{days} Tage gespeichert',
+      tab: 'gespeichert, bis Sie den Tab schließen',
+      kept: 'gespeichert, bis Sie es löschen',
+    },
+  },
   navigation: {
     language: 'Sprache',
     toggleMenu: 'Menü umschalten',
@@ -362,6 +426,8 @@ export default {
 
   // Getting into the full version
   access: {
+    needsCookies: 'Die Anmeldung braucht zwei Cookies. Bitte akzeptieren Sie sie zuerst.',
+    askCookies: 'Cookie-Frage anzeigen',
     passwordLabel: 'Passwort für diese Seite',
     emailLabel: 'Ihre E-Mail-Adresse',
     emailHint: 'Wenn Sie Zugang haben, senden wir Ihnen einen Anmeldecode.',

@@ -90,20 +90,6 @@ export function formatRelativeTime(
 }
 
 /**
- * Checks if localStorage is available and functional
- */
-export function isLocalStorageAvailable(): boolean {
-  try {
-    const testKey = '__localStorage_test__';
-    localStorage.setItem(testKey, 'test');
-    localStorage.removeItem(testKey);
-    return true;
-  } catch (error) {
-    return false;
-  }
-}
-
-/**
  * Creates a participant object from a name
  */
 export function createParticipant(name: string): Participant {

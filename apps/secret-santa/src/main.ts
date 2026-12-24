@@ -9,6 +9,7 @@ import participantsStore from '@/stores/participants';
 import groupsStore from '@/stores/groups';
 import historyStore from '@/stores/history';
 import configStore from '@/stores/config';
+import consentStore from '@/stores/consent';
 import i18nStore from '@/stores/i18n';
 import themeStore from '@/stores/theme';
 
@@ -35,6 +36,7 @@ window.Alpine = Alpine;
 // Register Alpine stores
 Alpine.store('i18n', i18nStore());
 Alpine.store('theme', themeStore());
+Alpine.store('consent', consentStore());
 Alpine.store('config', configStore());
 Alpine.store('draw', drawStore());
 Alpine.store('participants', participantsStore());

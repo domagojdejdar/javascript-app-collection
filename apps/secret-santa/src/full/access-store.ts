@@ -124,6 +124,17 @@ export default () => ({
     }
   },
 
+  /** Signing in works through cookies, so it waits for a yes */
+  get needsCookies(): boolean {
+    return !(window as any).Alpine.store('consent').allows('necessary');
+  },
+
+  /** For the sign-in forms */
+  async signInStep(work: () => Promise<void>): Promise<void> {
+    if (this.needsCookies) (window as any).Alpine.store('consent').open();
+    else await this.submit(work);
+  },
+
   /** For the forms: one at a time, with the error below the field */
   async submit(work: () => Promise<void>): Promise<void> {
     if (this.busy) return;
@@ -135,7 +146,7 @@ export default () => ({
   },
 
   submitPassword(): Promise<void> {
-    return this.submit(async () => {
+    return this.signInStep(async () => {
       await api('POST', '/api/gate', { password: this.password });
       this.password = '';
       await this.refresh();
@@ -143,7 +154,7 @@ export default () => ({
   },
 
   requestCode(): Promise<void> {
-    return this.submit(async () => {
+    return this.signInStep(async () => {
       await api('POST', '/api/login/code', {
         email: this.email,
         language: getCurrentLanguage(),
@@ -161,7 +172,7 @@ export default () => ({
   },
 
   submitCode(): Promise<void> {
-    return this.submit(async () => {
+    return this.signInStep(async () => {
       await api('POST', '/api/login', {
         email: this.email,
         code: this.code.replace(/\s/g, ''),
@@ -175,6 +186,27 @@ export default () => ({
     this.errorCode = null;
     this.code = '';
     this.step = 'email';
+  },
+
+  /**
+   * Remove both cookies
+   * @returns false, after saying why, if that failed
+   */
+  async leave(): Promise<boolean> {
+    try {
+      await api('DELETE', '/api/gate');
+    } catch (error) {
+      const code = error instanceof ApiError ? error.code : '';
+      // Without the first cookie there is nothing to remove
+      if (code !== 'password_required') {
+        const { Alpine } = window as any;
+        Alpine.store('globalModal').alert(messageFor(code));
+        return false;
+      }
+    }
+    (window as any).Alpine.store('lists')?.forget();
+    await this.refresh();
+    return true;
   },
 
   signOut(): Promise<void> {

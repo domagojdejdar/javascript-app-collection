@@ -1,0 +1,204 @@
+/**
+ * Alpine.js store for the cookie banner and the cookie policy.
+ * Code for statistics or marketing must start through whenAllowed().
+ */
+import {
+  COOKIES,
+  POLICY_CHANGED,
+  type Category,
+  type OptionalCategory,
+  type StoredItem,
+} from '@/shared/cookies';
+
+export const CONSENT_KEY = 'secret-santa-consent';
+const POLICY_HASH = '#cookies';
+const ASK_AGAIN_AFTER = 365 * 24 * 60 * 60 * 1000;
+const OPTIONAL: OptionalCategory[] = ['statistics', 'marketing'];
+
+interface Consent {
+  /** The policy that was agreed to */
+  changed: string;
+  decidedAt: number;
+  allowed: OptionalCategory[];
+}
+
+function readConsent(changed: string): Consent | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CONSENT_KEY) ?? 'null');
+    const age = Date.now() - saved.decidedAt;
+    if (saved.changed !== changed || !(age < ASK_AGAIN_AFTER)) return null;
+    return {
+      changed,
+      decidedAt: saved.decidedAt,
+      allowed: OPTIONAL.filter((category) => saved.allowed.includes(category)),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** A cookie can only be removed with the domain it was set for */
+function removeCookie(name: string): void {
+  const labels = location.hostname.split('.');
+  const domains = labels.map((_, i) => `; domain=${labels.slice(i).join('.')}`);
+  for (const domain of ['', ...domains]) {
+    document.cookie = `${name}=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domain}`;
+  }
+}
+
+function removeStored({ name, kind }: StoredItem): void {
+  const isMatch = (other: string) =>
+    name.endsWith('*') ? other.startsWith(name.slice(0, -1)) : other === name;
+  if (kind === 'cookie') {
+    document.cookie
+      .split('; ')
+      .map((cookie) => cookie.split('=')[0])
+      .filter(isMatch)
+      .forEach(removeCookie);
+    return;
+  }
+  const storage = kind === 'local' ? localStorage : sessionStorage;
+  Object.keys(storage)
+    .filter(isMatch)
+    .forEach((key) => storage.removeItem(key));
+}
+
+export default ({
+  items = COOKIES,
+  changed = POLICY_CHANGED,
+  reload = () => location.reload(),
+} = {}) => {
+  let waiting: { category: OptionalCategory; start: () => void }[] = [];
+  let focusedBefore: HTMLElement | null = null;
+
+  return {
+    version: import.meta.env.VITE_TARGET === 'full' ? 'full' : 'free',
+    changed,
+    consent: null as Consent | null,
+    isOpen: false,
+    showsPolicy: false,
+    /** What is ticked in the banner */
+    draft: { statistics: false, marketing: false },
+    /** Removes the cookies only the backend can. False if that failed. */
+    onWithdraw: null as (() => Promise<boolean>) | null,
+
+    init(): void {
+      this.use(readConsent(changed));
+      this.isOpen = !this.isDecided;
+      this.showsPolicy = location.hash === POLICY_HASH;
+      window.addEventListener('hashchange', () => {
+        this.showsPolicy = location.hash === POLICY_HASH;
+      });
+      // Answered in another tab
+      window.addEventListener('storage', ({ key }) => {
+        if (key !== CONSENT_KEY) return;
+        this.use(readConsent(changed));
+        this.isOpen = !this.isDecided;
+      });
+    },
+
+    get isDecided(): boolean {
+      return this.consent !== null;
+    },
+
+    /** Everything this version keeps, for the policy */
+    get items(): StoredItem[] {
+      return items.filter(({ versions }) =>
+        versions.includes(this.version as 'free' | 'full')
+      );
+    },
+
+    /** The optional ones that exist */
+    get categories(): OptionalCategory[] {
+      return OPTIONAL.filter((category) =>
+        this.items.some((item) => item.category === category)
+      );
+    },
+
+    allows(category: Category): boolean {
+      if (!this.consent) return false;
+      return (
+        category === 'necessary' || this.consent.allowed.includes(category)
+      );
+    },
+
+    /** Changes the answer, starting and stopping what depends on it */
+    use(consent: Consent | null): void {
+      const stopped = OPTIONAL.filter(
+        (category) =>
+          this.allows(category) && !consent?.allowed.includes(category)
+      );
+      this.consent = consent;
+      for (const category of OPTIONAL) {
+        this.draft[category] = this.allows(category);
+      }
+      if (stopped.length > 0) {
+        items
+          .filter(({ category }) => (stopped as Category[]).includes(category))
+          .forEach(removeStored);
+        reload();
+        return;
+      }
+      const ready = waiting.filter(({ category }) => this.allows(category));
+      waiting = waiting.filter(({ category }) => !this.allows(category));
+      ready.forEach(({ start }) => start());
+    },
+
+    /** Necessary ones are always part of it */
+    accept(allowed: OptionalCategory[] = []): void {
+      const consent = { changed, decidedAt: Date.now(), allowed: [...allowed] };
+      try {
+        localStorage.setItem(CONSENT_KEY, JSON.stringify(consent));
+      } catch {
+        // It still counts for this visit
+      }
+      this.isOpen = false;
+      this.use(consent);
+    },
+
+    acceptDraft(): void {
+      this.accept(this.categories.filter((category) => this.draft[category]));
+    },
+
+    whenAllowed(category: OptionalCategory, start: () => void): void {
+      if (this.allows(category)) start();
+      else waiting.push({ category, start });
+    },
+
+    open(): void {
+      this.isOpen = true;
+    },
+
+    later(): void {
+      this.isOpen = false;
+    },
+
+    async withdraw(): Promise<void> {
+      if (this.onWithdraw && !(await this.onWithdraw())) return;
+      try {
+        localStorage.removeItem(CONSENT_KEY);
+      } catch {
+        // Nothing was saved
+      }
+      this.use(null);
+      this.isOpen = true;
+    },
+
+    openPolicy(): void {
+      focusedBefore = document.activeElement as HTMLElement | null;
+      location.hash = POLICY_HASH;
+      this.showsPolicy = true;
+    },
+
+    closePolicy(): void {
+      history.replaceState(
+        history.state,
+        '',
+        location.pathname + location.search
+      );
+      this.showsPolicy = false;
+      // After the page behind it can be used again
+      setTimeout(() => focusedBefore?.focus());
+    },
+  };
+};

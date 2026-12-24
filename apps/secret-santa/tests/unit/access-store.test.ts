@@ -4,6 +4,7 @@ import GlobalModal from '@/components/GlobalModal';
 import accessStore, { nextReset } from '@/full/access-store';
 import AdminPage from '@/full/AdminPage';
 import { changeLanguage, initI18n } from '@/i18n';
+import consentStore from '@/stores/consent';
 import i18nStore from '@/stores/i18n';
 
 type Answer = [status: number, body?: unknown];
@@ -44,6 +45,8 @@ describe('getting into the full version', () => {
     );
     Alpine.store('i18n', i18nStore());
     Alpine.store('globalModal', GlobalModal());
+    Alpine.store('consent', consentStore());
+    Alpine.store('consent').accept();
     Alpine.store('access', accessStore());
   });
   afterEach(() => {
@@ -60,6 +63,40 @@ describe('getting into the full version', () => {
     answers['GET /api/status'] = [200, signedIn];
     await access().refresh();
     expect(access()).toMatchObject({ step: 'ready', emailMode: 'log' });
+  });
+
+  it('sends nothing before the cookies are accepted', async () => {
+    localStorage.clear();
+    Alpine.store('consent', consentStore());
+    Alpine.store('consent').later();
+    access().password = 'secret';
+    access().email = 'ana@example.com';
+    access().code = '123456';
+    await access().submitPassword();
+    await access().requestCode();
+    await access().submitCode();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(access().needsCookies).toBe(true);
+    // Asks again instead of doing nothing
+    expect(Alpine.store('consent').isOpen).toBe(true);
+    Alpine.store('consent').accept();
+    expect(access().needsCookies).toBe(false);
+    answers['POST /api/gate'] = [204];
+    await access().submitPassword();
+    expect(calls()[0].call).toBe('POST /api/gate');
+  });
+
+  it('removes its cookies when they are no longer wanted', async () => {
+    answers['GET /api/status'] = [200, { ...signedOut, gate: false }];
+    answers['DELETE /api/gate'] = [204];
+    expect(await access().leave()).toBe(true);
+    expect(access().step).toBe('password');
+    answers['DELETE /api/gate'] = 'offline';
+    expect(await access().leave()).toBe(false);
+    expect(Alpine.store('globalModal').isOpen).toBe(true);
+    // Already gone
+    answers['DELETE /api/gate'] = [401, { error: 'password_required' }];
+    expect(await access().leave()).toBe(true);
   });
 
   it('goes from password to email to code to signed in', async () => {
