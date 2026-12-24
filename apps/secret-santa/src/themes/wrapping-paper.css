@@ -119,7 +119,7 @@
 .person-mark {
   --tile: #c4123a;
   --tile-ink: #ffffff;
-  --ribbon: #ffd3dc;
+  --ribbon: #ffffff;
 }
 .person:nth-of-type(6n + 2),
 .person:nth-of-type(6n + 2) .person-mark {
