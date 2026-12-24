@@ -159,6 +159,10 @@ A provider without credentials is skipped. The sender address is a secret, not i
 
 A visual redesign of both versions is the last stage, using the vendored `frontend-design` and `animate` skills. Motion is CSS only and respects reduced-motion settings. The owner approves a visual direction before it is built.
 
+Decided on 2026-12-24: one layout with eight themes. Knitted jumper is the default. The others are Christmas post, Wrapping paper, Gingerbread, Northern lights, Advent calendar, Glass baubles and Straw stars. A theme changes colours, lettering, pictures and the reveal, never wording or features. In the full version each list has a theme, and its match emails use it. In the free version the theme is saved in the browser. The picker is in the header, and in the side menu on phones. Themes with tiles switch to compact rows from 12 people.
+
+Every language and theme has its own address, `/<language>/<theme>/`, in the app and on the match page. Each is a real page made by the build, because GitHub Pages cannot rewrite addresses. This gives the right look from the first paint, links that keep the look, and visitor counts by language and theme without reading the match.
+
 ## Testing
 
 - Existing tests keep passing. New unit tests cover validation, provider fallback and delivery states.
