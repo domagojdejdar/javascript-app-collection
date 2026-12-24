@@ -2,21 +2,30 @@
  * Alpine component for viewing and managing assignment history
  */
 
-import type { GeneratedList } from '@/types';
+import type { Assignment, GeneratedList } from '@/types';
 import { formatTimestamp, formatRelativeTime } from '@/utils/validation';
-import { saveParticipants, saveGroups } from '@/utils/local-storage';
-import { showAlert, showConfirm } from '@/utils/modal';
+import { showAlert, showConfirm, showStoreError } from '@/utils/modal';
+import { navigateTo, onPageChange } from '@/utils/router';
+import { createRevealTimer, type RevealTimer } from '@/utils/reveal-timer';
+import { initialOf } from '@/utils/people-view';
+import { confirmReveal, createRevealModal, resetRevealModal } from './reveal';
 
 export default () => ({
   isOpen: false,
-  selectedList: null as GeneratedList | null,
-  verificationModal: {
-    isOpen: false,
-    assignment: null as any,
-    inputName: '',
-    error: '',
-    isRevealing: false,
-    revealCountdown: 5,
+  selectedListId: null as string | null,
+  verificationModal: createRevealModal(),
+  revealTimer: null as RevealTimer | null,
+  checkInputId: 'history-verification-name-input',
+  initialOf,
+
+  /** Whether the row of this person is open */
+  isChecking(assignment: Assignment): boolean {
+    return this.verificationModal.assignment?.id === assignment.id;
+  },
+
+  toggleCheck(assignment: Assignment) {
+    if (this.isChecking(assignment)) this.closeVerificationModal();
+    else this.openVerificationModal(assignment);
   },
 
   /**
@@ -55,6 +64,13 @@ export default () => ({
   },
 
   /**
+   * Get the open list, or null if none is open or it no longer exists
+   */
+  get selectedList(): GeneratedList | null {
+    return this.history.find((list) => list.id === this.selectedListId) ?? null;
+  },
+
+  /**
    * Check if there's any history
    */
   get hasHistory(): boolean {
@@ -73,36 +89,39 @@ export default () => ({
    */
   open() {
     this.isOpen = true;
-    this.selectedList = null;
+    this.selectedListId = null;
   },
 
   /**
    * Close the modal
    */
   close() {
+    this.closeVerificationModal();
     this.isOpen = false;
-    this.selectedList = null;
+    this.selectedListId = null;
   },
 
   /**
    * Select a list for preview
    */
   selectList(list: GeneratedList) {
-    this.selectedList = list;
+    this.closeVerificationModal();
+    this.selectedListId = list.id;
   },
 
   /**
    * Deselect list
    */
   deselectList() {
-    this.selectedList = null;
+    this.closeVerificationModal();
+    this.selectedListId = null;
   },
 
   /**
    * Load a list from history
    */
-  loadList(listId: string) {
-    const success = this.historyStore?.loadFromHistory(listId);
+  async loadList(listId: string) {
+    const success = await this.historyStore?.loadFromHistory(listId);
 
     if (success) {
       this.close();
@@ -110,7 +129,10 @@ export default () => ({
       // Scroll to assignment viewer
       (this as any).$nextTick(() => {
         const assignmentViewer = document.getElementById('assignment-viewer');
-        assignmentViewer?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        assignmentViewer?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
       });
     }
   },
@@ -127,51 +149,31 @@ export default () => ({
   /**
    * Execute the remake operation
    */
-  executeRemake(list: GeneratedList) {
-
-    // Get stores
-    const participantsStore = (window as any).Alpine?.store('participants');
-    const groupsStore = (window as any).Alpine?.store('groups');
-    const historyStore = (window as any).Alpine?.store('history');
-
-    // Clear current session
-    if (historyStore) {
-      historyStore.clearCurrent();
+  async executeRemake(list: GeneratedList) {
+    if (!(await this.historyStore?.remake(list))) {
+      showStoreError('history');
+      return;
     }
 
-    // Set participants and groups from the historical list
-    if (participantsStore) {
-      // Deep copy to avoid reference issues
-      participantsStore.participants = JSON.parse(JSON.stringify(list.participants));
-      // Save using the local-storage function
-      saveParticipants(participantsStore.participants);
-    }
-
-    if (groupsStore) {
-      // Deep copy to avoid reference issues
-      groupsStore.groups = JSON.parse(JSON.stringify(list.groups));
-      // Save using the local-storage function
-      saveGroups(groupsStore.groups);
-    }
-
-    // Close modal and navigate to participants page
     this.close();
-
-    // Navigate to participants page
-    const navigation = (window as any).Alpine?.$data(document.querySelector('[x-data="navigation"]'));
-    if (navigation) {
-      navigation.goTo('participants');
-    }
+    navigateTo('participants');
   },
 
   /**
    * Clear all history
    */
   clearHistory() {
-    showConfirm('history.clearPrompt', () => {
-      this.historyStore?.clearHistory();
-      this.close();
-    }, { count: this.history.length });
+    showConfirm(
+      'history.clearPrompt',
+      async () => {
+        if (await this.historyStore?.clearHistory()) {
+          this.close();
+        } else {
+          showStoreError('history');
+        }
+      },
+      { count: this.history.length }
+    );
   },
 
   /**
@@ -185,14 +187,14 @@ export default () => ({
    * Format timestamp
    */
   formatTimestamp(timestamp: number): string {
-    return formatTimestamp(timestamp);
+    return formatTimestamp(timestamp, this.i18nStore.currentLanguage);
   },
 
   /**
    * Format relative time
    */
   formatRelativeTime(timestamp: number): string {
-    return formatRelativeTime(timestamp);
+    return formatRelativeTime(timestamp, this.i18nStore.currentLanguage);
   },
 
   /**
@@ -227,17 +229,14 @@ export default () => ({
   /**
    * Open verification modal for an assignment (history view)
    */
-  openVerificationModal(assignment: any) {
+  openVerificationModal(assignment: Assignment) {
     if (!this.allowHistoryAssignmentView) {
       showAlert('history.verificationDisabled');
       return;
     }
 
-    this.verificationModal.assignment = assignment;
-    this.verificationModal.inputName = '';
-    this.verificationModal.error = '';
-    this.verificationModal.isRevealing = false;
-    this.verificationModal.isOpen = true;
+    this.revealTimer?.stop();
+    resetRevealModal(this.verificationModal, assignment);
 
     // Focus input after modal opens
     (this as any).$nextTick(() => {
@@ -250,51 +249,27 @@ export default () => ({
    * Close verification modal
    */
   closeVerificationModal() {
-    this.verificationModal.isOpen = false;
-    this.verificationModal.assignment = null;
-    this.verificationModal.inputName = '';
-    this.verificationModal.error = '';
-    this.verificationModal.isRevealing = false;
+    this.revealTimer?.stop();
+    resetRevealModal(this.verificationModal, null);
   },
 
   /**
    * Clear verification error
    */
   clearVerificationError() {
-    this.verificationModal.error = '';
+    this.verificationModal.error = null;
   },
 
   /**
    * Verify name and reveal assignment
    */
-  verifyAndReveal() {
-    if (!this.selectedList || !this.verificationModal.assignment) return;
-
-    const inputName = this.verificationModal.inputName.trim();
-    const giverName = this.getParticipantName(this.selectedList, this.verificationModal.assignment.giverId);
-
-    if (!inputName) {
-      this.verificationModal.error = this.i18nStore?.t('viewer.nameRequired') || 'Please enter your name';
-      return;
-    }
-
-    if (inputName.toLowerCase() !== giverName.toLowerCase()) {
-      this.verificationModal.error = this.i18nStore?.t('viewer.nameError') || 'Name does not match. Please try again.';
-      return;
-    }
-
-    // Start reveal countdown
-    this.verificationModal.isRevealing = true;
-    this.verificationModal.revealCountdown = 5;
-
-    const countdown = setInterval(() => {
-      this.verificationModal.revealCountdown--;
-
-      if (this.verificationModal.revealCountdown <= 0) {
-        clearInterval(countdown);
-        this.closeVerificationModal();
-      }
-    }, 1000);
+  async verifyAndReveal() {
+    if (!this.selectedList) return;
+    await confirmReveal(
+      this.verificationModal,
+      this.revealTimer,
+      this.selectedList.id
+    );
   },
 
   /**
@@ -302,15 +277,17 @@ export default () => ({
    */
   get giverName(): string {
     if (!this.selectedList || !this.verificationModal.assignment) return '';
-    return this.getParticipantName(this.selectedList, this.verificationModal.assignment.giverId);
+    return this.getParticipantName(
+      this.selectedList,
+      this.verificationModal.assignment.giverId
+    );
   },
 
   /**
    * Get receiver name from assignment
    */
   get receiverName(): string {
-    if (!this.selectedList || !this.verificationModal.assignment) return '';
-    return this.getParticipantName(this.selectedList, this.verificationModal.assignment.receiverId);
+    return this.verificationModal.receiverName;
   },
 
   /**
@@ -341,6 +318,14 @@ export default () => ({
    * Initialize event listeners
    */
   init() {
+    this.revealTimer = createRevealTimer(
+      (secondsLeft) => {
+        this.verificationModal.revealCountdown = secondsLeft;
+      },
+      () => this.closeVerificationModal()
+    );
+    onPageChange(() => this.closeVerificationModal());
+
     // Close modal on Escape key
     document.addEventListener('keydown', (e) => {
       if (this.isOpen) {

@@ -1,0 +1,6 @@
+          <div id="list-bar" class="list-bar">
+            <button type="button" @click="$store.lists.closeList()" class="link" x-text="$t('lists.all')"></button>
+            <strong x-text="$store.lists.open?.name"></strong>
+            <span x-text="$t('access.mode.' + $store.access.emailMode)"></span>
+            <strong x-show="$store.access.rescue" class="basis-full" x-text="$t('access.rescue')"></strong>
+          </div>

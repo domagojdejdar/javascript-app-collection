@@ -2,8 +2,14 @@
  * Alpine component for hamburger menu navigation
  */
 
-import { navigateTo, getCurrentPage, onPageChange, type PageName } from '@/utils/router';
+import {
+  navigateTo,
+  getCurrentPage,
+  onPageChange,
+  type PageName,
+} from '@/utils/router';
 import { showConfirm } from '@/utils/modal';
+import { resetSession } from './reset-session';
 
 export default () => ({
   isMenuOpen: false,
@@ -69,14 +75,9 @@ export default () => ({
    * Get the label for the get started button
    */
   get getStartedLabel(): string {
-    return this.hasSessionData ? this.t('nav.continue') : this.t('nav.getStarted');
-  },
-
-  /**
-   * Get the icon for the get started button
-   */
-  get getStartedIcon(): string {
-    return this.hasSessionData ? '▶️' : '🎁';
+    return this.hasSessionData
+      ? this.t('nav.continue')
+      : this.t('nav.getStarted');
   },
 
   /**
@@ -97,19 +98,15 @@ export default () => ({
    * Navigate to a page
    */
   goTo(page: PageName) {
+    this.closeMenu();
     navigateTo(page);
   },
 
   /**
-   * Start/continue action - goes to participants and resets assignments if starting fresh
+   * Start/continue action - goes to participants
    */
   handleGetStarted() {
-    // If no session data, clear any lingering assignments
-    if (!this.hasSessionData) {
-      if (this.historyStore) {
-        this.historyStore.clearCurrent();
-      }
-    }
+    this.closeMenu();
     navigateTo('participants');
   },
 
@@ -126,24 +123,8 @@ export default () => ({
   /**
    * Execute the session reset
    */
-  executeReset() {
-    // Save current list to history if it exists and has assignments
-    if (this.historyStore?.currentList && this.historyStore.currentList.assignments.length > 0) {
-      // The current list should already be in history from when it was generated
-      // Just clear the current reference
-      this.historyStore.clearCurrent();
-    } else if (this.historyStore) {
-      // No assignments or no current list, just clear
-      this.historyStore.clearCurrent();
-    }
-
-    // Clear participants and groups
-    if (this.participantsStore) {
-      this.participantsStore.clear();
-    }
-    if (this.groupsStore) {
-      this.groupsStore.clear();
-    }
+  async executeReset() {
+    if (!(await resetSession())) return;
 
     // Close menu and navigate to home
     this.closeMenu();
@@ -157,52 +138,24 @@ export default () => ({
     return this.currentPage === page;
   },
 
+  /** The ones there is room for in the header */
+  get mainItems() {
+    const names = ['participants', 'groups', 'assignments', 'history'];
+    return this.menuItems.filter(({ name }) => names.includes(name));
+  },
+
   /**
    * Get menu items
    */
   get menuItems() {
     return [
-      { name: 'home', label: this.t('nav.home'), icon: '🏠' },
-      { name: 'participants', label: this.t('nav.participants'), icon: '👥' },
-      { name: 'groups', label: this.t('nav.groups'), icon: '🎄' },
-      { name: 'assignments', label: this.t('nav.assignments'), icon: '🎁' },
-      { name: 'history', label: this.t('nav.history'), icon: '📜' },
-      { name: 'config', label: this.t('nav.config'), icon: '⚙️' },
-      { name: 'how-to', label: this.t('nav.howTo'), icon: '❓' },
+      { name: 'home', label: this.t('nav.home') },
+      { name: 'participants', label: this.t('nav.participants') },
+      { name: 'groups', label: this.t('nav.groups') },
+      { name: 'assignments', label: this.t('nav.assignments') },
+      { name: 'history', label: this.t('nav.history') },
+      { name: 'config', label: this.t('nav.config') },
+      { name: 'how-to', label: this.t('nav.howTo') },
     ];
-  },
-
-  /**
-   * Handle Escape key to close menu
-   */
-  handleKeyPress(event: KeyboardEvent) {
-    if (event.key === 'Escape' && this.isMenuOpen) {
-      this.closeMenu();
-    }
-  },
-
-  /**
-   * Get current language
-   */
-  get currentLanguage() {
-    return this.i18nStore?.currentLanguage || 'en';
-  },
-
-  /**
-   * Get language options
-   */
-  get languageOptions() {
-    return this.i18nStore?.languages || {};
-  },
-
-  /**
-   * Switch language
-   */
-  async switchLanguage(lang: string) {
-    if (this.i18nStore) {
-      await this.i18nStore.setLanguage(lang);
-      // Reload the page to apply new language to all components
-      window.location.reload();
-    }
   },
 });

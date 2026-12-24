@@ -5,13 +5,14 @@ import i18next from 'i18next';
 import en from './en';
 import hr from './hr';
 import de from './de';
+import { readRoute, type Language } from '@/shared/route';
 
-export type Language = 'en' | 'hr' | 'de';
+export type { Language };
 
-export const LANGUAGES: Record<Language, { name: string; flag: string }> = {
-  en: { name: 'English', flag: '🇬🇧' },
-  hr: { name: 'Hrvatski', flag: '🇭🇷' },
-  de: { name: 'Deutsch', flag: '🇩🇪' },
+export const LANGUAGES: Record<Language, { name: string }> = {
+  en: { name: 'English' },
+  hr: { name: 'Hrvatski' },
+  de: { name: 'Deutsch' },
 };
 
 export const DEFAULT_LANGUAGE: Language = 'en';
@@ -49,22 +50,13 @@ export function saveLanguage(lang: Language): void {
 }
 
 /**
- * Detect language from URL path
- */
-export function detectLanguageFromPath(): Language | null {
-  const path = window.location.pathname;
-  const match = path.match(/^\/(en|hr|de)\/?/);
-  if (match) {
-    return match[1] as Language;
-  }
-  return null;
-}
-
-/**
  * Initialize i18next
  */
 export async function initI18n(initialLanguage?: Language): Promise<void> {
-  const lang = initialLanguage || detectLanguageFromPath() || getStoredLanguage();
+  const lang =
+    initialLanguage ||
+    readRoute(location.pathname, import.meta.env.BASE_URL).language ||
+    getStoredLanguage();
 
   await i18next.init({
     lng: lang,
@@ -81,9 +73,6 @@ export async function initI18n(initialLanguage?: Language): Promise<void> {
       suffix: '}',
     },
   });
-
-  // Save the language
-  saveLanguage(lang);
 
   return Promise.resolve();
 }

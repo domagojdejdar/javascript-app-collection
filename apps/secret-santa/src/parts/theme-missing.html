@@ -1,0 +1,4 @@
+<div id="theme-missing" x-data x-show="$store.theme.missing" class="theme-missing" role="alert" x-cloak>
+  <p x-text="$t('theme.loadFailed')"></p>
+  <button type="button" @click="$store.theme.retry()" class="btn btn-quiet" x-text="$t('theme.retry')"></button>
+</div>

@@ -1,0 +1,31 @@
+@import '../../src/themes/advent-calendar.css';
+
+/* Door 24 swings open */
+[data-theme] .reveal {
+  height: 20rem;
+  perspective: 60rem;
+}
+[data-theme] .back {
+  inset-inline: 1.5rem;
+  border-radius: 0.375rem;
+  background: #07363a;
+}
+[data-theme] .card {
+  inset-inline: 2.25rem;
+  --card: #07363a;
+  --match: #f4b93a;
+  color: #ffffff;
+}
+[data-theme] .front {
+  inset-inline: 1.5rem;
+  border-radius: 0.375rem;
+  outline: 2px dashed #ffffff;
+  outline-offset: -0.75rem;
+  background: #c93425 url('../../src/themes/art/advent-24.svg') center / 11rem
+    auto no-repeat;
+  transform-origin: left center;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+[data-theme] .is-open .front {
+  transform: rotateY(-104deg);
+}

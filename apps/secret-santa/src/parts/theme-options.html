@@ -1,0 +1,9 @@
+<div role="group" :aria-label="$t('theme.label')">
+  <template x-for="id in $store.theme.options" :key="id">
+    <button type="button" class="theme-option" :aria-pressed="$store.theme.current === id" @click="$store.theme.choose(id)">
+      <span class="swatch" :data-swatch="id"></span>
+      <span x-text="$t('theme.names.' + id)"></span>
+    </button>
+  </template>
+  <p x-show="$store.theme.error" x-text="$store.theme.error" class="error small p-2" role="alert"></p>
+</div>

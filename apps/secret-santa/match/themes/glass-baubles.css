@@ -1,0 +1,34 @@
+@import '../../src/themes/glass-baubles.css';
+
+/* The bauble turns, and the name is on the other side */
+[data-theme] {
+  --page: var(--header);
+  --page-ink: var(--header-ink);
+}
+[data-theme] .reveal {
+  height: 21.5rem;
+}
+[data-theme] .back,
+[data-theme] .front {
+  background: url('../../src/themes/art/bauble-big.svg') center / contain
+    no-repeat;
+}
+[data-theme] .front {
+  background-image: url('../../src/themes/art/bauble-band.svg');
+}
+[data-theme] .card {
+  inset: 5.5rem 3.5rem 3rem;
+  --card: #8b1e5e;
+  --match: #ffffff;
+  color: #ffffff;
+}
+[data-theme] .receiver.is-long {
+  font-size: 1.75rem;
+}
+[data-theme] .receiver.is-longest {
+  font-size: 1.3125rem;
+}
+[data-theme] .is-open .front {
+  opacity: 0;
+  transform: scaleX(0);
+}

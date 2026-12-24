@@ -1,0 +1,28 @@
+{
+  "name": "secret-santa-worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend for the full version of Secret Santa",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "dev": "node scripts/run.mjs dev",
+    "test": "mkdir -p ../dist-full && node --test scripts/*.test.mjs && vitest",
+    "typecheck": "tsc --noEmit",
+    "setup": "node scripts/run.mjs setup",
+    "deploy": "node scripts/run.mjs deploy",
+    "secrets": "node scripts/run.mjs secrets",
+    "provider": "node scripts/run.mjs provider",
+    "move-address": "node scripts/run.mjs move-address",
+    "rescue": "node scripts/run.mjs rescue"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

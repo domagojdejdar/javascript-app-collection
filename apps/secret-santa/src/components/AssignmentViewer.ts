@@ -4,16 +4,45 @@
  */
 
 import type { Assignment, Participant } from '@/types';
+import { onPageChange } from '@/utils/router';
+import { createRevealTimer, type RevealTimer } from '@/utils/reveal-timer';
+import { initialOf, isCompact } from '@/utils/people-view';
+import { confirmReveal, createRevealModal, resetRevealModal } from './reveal';
 
 export default () => ({
-  verificationModal: {
-    isOpen: false,
-    assignment: null as Assignment | null,
-    inputName: '',
-    error: null as string | null,
-    revealTimer: null as number | null,
-    isRevealing: false,
-    revealCountdown: 5,
+  verificationModal: createRevealModal(),
+  revealTimer: null as RevealTimer | null,
+  isCompact,
+  checkInputId: 'verification-name-input',
+  initialOf,
+
+  /** Whether the row of this person is open */
+  isChecking(assignment: Assignment): boolean {
+    return this.verificationModal.assignment?.id === assignment.id;
+  },
+
+  toggleCheck(assignment: Assignment) {
+    if (this.isChecking(assignment)) this.closeVerificationModal();
+    else this.openVerificationModal(assignment);
+  },
+
+  /** Only the full version knows about emails */
+  needsCare(assignment: Assignment): boolean {
+    const emails = (window as any).Alpine?.store('emails');
+    return Boolean(emails?.forMatch(assignment.id).some(emails.needsCare));
+  },
+
+  /**
+   * Set up the reveal countdown
+   */
+  init() {
+    this.revealTimer = createRevealTimer(
+      (secondsLeft) => {
+        this.verificationModal.revealCountdown = secondsLeft;
+      },
+      () => this.closeVerificationModal()
+    );
+    onPageChange(() => this.closeVerificationModal());
   },
 
   /**
@@ -35,6 +64,15 @@ export default () => ({
    */
   get hasCurrentList(): boolean {
     return this.currentList !== null;
+  },
+
+  /**
+   * Name of the draw these matches belong to, or its date if it has none.
+   * The draw being set up may already have a different name.
+   */
+  get drawLabel(): string {
+    if (!this.currentList) return '';
+    return this.currentList.name || this.formatDate(this.currentList.timestamp);
   },
 
   /**
@@ -77,18 +115,14 @@ export default () => ({
    * Open verification modal for an assignment
    */
   openVerificationModal(assignment: Assignment) {
-    const giver = this.participants.find((p) => p.id === assignment.giverId);
-    if (!giver) return;
-
-    this.verificationModal.isOpen = true;
-    this.verificationModal.assignment = assignment;
-    this.verificationModal.inputName = '';
-    this.verificationModal.error = null;
-    this.verificationModal.isRevealing = false;
+    this.revealTimer?.stop();
+    resetRevealModal(this.verificationModal, assignment);
 
     // Focus input after modal opens
     (this as any).$nextTick(() => {
-      const input = document.getElementById('verification-name-input') as HTMLInputElement;
+      const input = document.getElementById(
+        'verification-name-input'
+      ) as HTMLInputElement;
       input?.focus();
     });
   },
@@ -97,53 +131,20 @@ export default () => ({
    * Close verification modal
    */
   closeVerificationModal() {
-    // Clear any active reveal timer
-    if (this.verificationModal.revealTimer) {
-      clearInterval(this.verificationModal.revealTimer);
-      this.verificationModal.revealTimer = null;
-    }
-
-    this.verificationModal.isOpen = false;
-    this.verificationModal.assignment = null;
-    this.verificationModal.inputName = '';
-    this.verificationModal.error = null;
-    this.verificationModal.isRevealing = false;
-    this.verificationModal.revealCountdown = 5;
+    this.revealTimer?.stop();
+    resetRevealModal(this.verificationModal, null);
   },
 
   /**
    * Verify name and reveal receiver
    */
-  verifyAndReveal() {
-    const { assignment, inputName } = this.verificationModal;
-    if (!assignment) return;
-
-    const giver = this.participants.find((p) => p.id === assignment.giverId);
-    if (!giver) return;
-
-    // Validate name (case-insensitive)
-    if (inputName.trim().toLowerCase() !== giver.name.toLowerCase()) {
-      this.verificationModal.error = 'Name does not match. Please try again.';
-      return;
-    }
-
-    // Clear error and start reveal
-    this.verificationModal.error = null;
-    this.verificationModal.isRevealing = true;
-    this.verificationModal.revealCountdown = 5;
-
-    // Mark as revealed in store
-    this.historyStore?.revealAssignment(assignment.id);
-
-    // Start countdown timer
-    this.verificationModal.revealTimer = window.setInterval(() => {
-      this.verificationModal.revealCountdown--;
-
-      if (this.verificationModal.revealCountdown <= 0) {
-        // Time's up - close modal
-        this.closeVerificationModal();
-      }
-    }, 1000);
+  async verifyAndReveal() {
+    if (!this.currentList) return;
+    await confirmReveal(
+      this.verificationModal,
+      this.revealTimer,
+      this.currentList.id
+    );
   },
 
   /**
@@ -169,9 +170,7 @@ export default () => ({
    * Get receiver name for modal
    */
   get receiverName(): string {
-    const { assignment } = this.verificationModal;
-    if (!assignment) return '';
-    return this.getParticipantName(assignment.receiverId);
+    return this.verificationModal.receiverName;
   },
 
   /**
@@ -195,11 +194,14 @@ export default () => ({
    */
   formatDate(timestamp: number): string {
     const date = new Date(timestamp);
-    return date.toLocaleDateString(undefined, {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+    return date.toLocaleString(
+      (window as any).Alpine.store('i18n').currentLanguage,
+      {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }
+    );
   },
 });

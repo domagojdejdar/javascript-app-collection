@@ -65,16 +65,9 @@ export default () => ({
     this.isOpen = false;
   },
 
-  /**
-   * Handle escape key
-   */
-  handleEscape(event: KeyboardEvent) {
-    if (event.key === 'Escape' && this.isOpen) {
-      if (this.type === 'confirm') {
-        this.handleCancel();
-      } else {
-        this.close();
-      }
-    }
+  /** Escape, the back gesture or a click next to the window */
+  dismiss() {
+    if (this.type === 'confirm') this.handleCancel();
+    else this.close();
   },
 });

@@ -4,35 +4,9 @@
  * with support for group constraints
  */
 
-import {
-  Participant,
-  Group,
-  Assignment,
-  GenerationConfig,
-  GenerationResult,
-} from '@/types';
+import { Participant, Group, Assignment, GenerationResult } from '@/types';
 import { generateId } from './validation';
-
-/**
- * Default configuration for assignment generation
- */
-const DEFAULT_CONFIG: GenerationConfig = {
-  allowSelfAssignment: false,
-  enforceGroupConstraints: true,
-  maxAttempts: 1000,
-};
-
-/**
- * Shuffles an array using Fisher-Yates algorithm
- */
-function shuffleArray<T>(array: T[]): T[] {
-  const shuffled = [...array];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  return shuffled;
-}
+import { drawMatches } from './matching';
 
 /**
  * Checks if a participant is in any of the specified groups
@@ -62,75 +36,9 @@ function areInSameGroup(
 function isValidAssignment(
   giverId: string,
   receiverId: string,
-  groups: Group[],
-  config: GenerationConfig
+  groups: Group[]
 ): boolean {
-  // Check self-assignment
-  if (!config.allowSelfAssignment && giverId === receiverId) {
-    return false;
-  }
-
-  // Check group constraints
-  if (config.enforceGroupConstraints && areInSameGroup(giverId, receiverId, groups)) {
-    return false;
-  }
-
-  return true;
-}
-
-/**
- * Attempts to generate valid Secret Santa assignments using a randomized approach
- * Prioritizes grouped participants first, then ungrouped participants
- */
-function attemptGeneration(
-  participants: Participant[],
-  groups: Group[],
-  config: GenerationConfig
-): Assignment[] | null {
-  // Separate participants into grouped and ungrouped
-  const participantsInGroups = new Set<string>();
-  groups.forEach((group) => {
-    group.participantIds.forEach((id) => participantsInGroups.add(id));
-  });
-
-  const groupedParticipants = participants.filter((p) => participantsInGroups.has(p.id));
-  const ungroupedParticipants = participants.filter((p) => !participantsInGroups.has(p.id));
-
-  // Process grouped participants first, then ungrouped
-  const orderedGivers = [...groupedParticipants, ...ungroupedParticipants];
-  const receivers = shuffleArray([...participants]);
-
-  const assignments: Assignment[] = [];
-  const usedReceivers = new Set<string>();
-
-  for (const giver of orderedGivers) {
-    let assigned = false;
-
-    // Try to find a valid receiver
-    for (const receiver of receivers) {
-      if (
-        !usedReceivers.has(receiver.id) &&
-        isValidAssignment(giver.id, receiver.id, groups, config)
-      ) {
-        assignments.push({
-          id: generateId(),
-          giverId: giver.id,
-          receiverId: receiver.id,
-          revealed: false,
-        });
-        usedReceivers.add(receiver.id);
-        assigned = true;
-        break;
-      }
-    }
-
-    // If no valid receiver found, this attempt failed
-    if (!assigned) {
-      return null;
-    }
-  }
-
-  return assignments;
+  return giverId !== receiverId && !areInSameGroup(giverId, receiverId, groups);
 }
 
 /**
@@ -138,65 +46,53 @@ function attemptGeneration(
  *
  * @param participants - Array of all participants
  * @param groups - Array of groups (participants in same group can't draw each other)
- * @param config - Optional configuration for generation
  * @returns GenerationResult with assignments or error
  */
 export function generateAssignments(
   participants: Participant[],
-  groups: Group[] = [],
-  config: Partial<GenerationConfig> = {}
+  groups: Group[] = []
 ): GenerationResult {
-  const finalConfig: GenerationConfig = { ...DEFAULT_CONFIG, ...config };
-
   // Validate minimum participants
   if (participants.length < 2) {
     return {
       success: false,
       error: 'At least 2 participants are required for Secret Santa',
-      attempts: 0,
     };
   }
 
   // Check for impossible configurations
-  const impossibilityCheck = checkForImpossibleConfiguration(participants, groups);
+  const impossibilityCheck = checkForImpossibleConfiguration(
+    participants,
+    groups
+  );
   if (impossibilityCheck.impossible) {
     return {
       success: false,
       error: impossibilityCheck.reason,
-      attempts: 0,
     };
   }
 
-  // Attempt to generate valid assignments
-  let attempts = 0;
-  while (attempts < finalConfig.maxAttempts) {
-    attempts++;
+  const matching = drawMatches(
+    participants.map((p) => p.id),
+    groups
+  );
 
-    const assignments = attemptGeneration(participants, groups, finalConfig);
-
-    if (assignments !== null) {
-      // Validate the generated assignments
-      const isValid = validateAssignments(assignments, participants, groups);
-
-      if (!isValid) {
-        // This shouldn't happen, but if it does, try again
-        console.error('Generated assignments failed validation, retrying...');
-        continue;
-      }
-
-      return {
-        success: true,
-        assignments,
-        attempts,
-      };
-    }
+  if (matching === null) {
+    return {
+      success: false,
+      error:
+        'No valid draw is possible with these groups. Remove someone from a group and try again.',
+    };
   }
 
-  // Failed after max attempts
   return {
-    success: false,
-    error: `Could not generate valid assignments after ${finalConfig.maxAttempts} attempts. Try removing some group constraints.`,
-    attempts,
+    success: true,
+    assignments: participants.map((giver) => ({
+      id: generateId(),
+      giverId: giver.id,
+      receiverId: matching.get(giver.id)!,
+      revealed: false,
+    })),
   };
 }
 
@@ -267,7 +163,8 @@ export function validateAssignments(
 
   // Check that all assignments are valid
   for (const assignment of assignments) {
-    if (!isValidAssignment(assignment.giverId, assignment.receiverId, groups, DEFAULT_CONFIG)) {
+    const { giverId, receiverId } = assignment;
+    if (!receiverId || !isValidAssignment(giverId, receiverId, groups)) {
       return false;
     }
   }

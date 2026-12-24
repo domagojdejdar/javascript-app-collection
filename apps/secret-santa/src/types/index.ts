@@ -10,6 +10,8 @@ export interface Participant {
   id: string;
   /** Display name of the participant */
   name: string;
+  /** Only in the full version */
+  email?: string;
   /** Timestamp when the participant was added */
   createdAt: number;
 }
@@ -37,8 +39,11 @@ export interface Assignment {
   id: string;
   /** ID of the participant who gives the gift (giver) */
   giverId: string;
-  /** ID of the participant who receives the gift (receiver) */
-  receiverId: string;
+  /**
+   * ID of the participant who receives the gift (receiver).
+   * The full version leaves it out and tells one match at a time.
+   */
+  receiverId?: string;
   /** Whether this assignment has been revealed to the giver */
   revealed: boolean;
   /** Timestamp when the assignment was revealed (if revealed) */
@@ -51,6 +56,10 @@ export interface Assignment {
 export interface GeneratedList {
   /** Unique identifier for this generated list */
   id: string;
+  /** Name of the draw. Missing on draws made before names existed. */
+  name?: string;
+  /** 1 for the first draw under this name, then 1 more for each redraw */
+  version?: number;
   /** Timestamp when the list was generated */
   timestamp: number;
   /** Array of all assignments in this list */
@@ -80,18 +89,6 @@ export interface AppState {
 }
 
 /**
- * Configuration options for assignment generation
- */
-export interface GenerationConfig {
-  /** Whether to allow a participant to draw themselves (should be false) */
-  allowSelfAssignment: boolean;
-  /** Whether to enforce group constraints */
-  enforceGroupConstraints: boolean;
-  /** Maximum attempts to generate valid assignments */
-  maxAttempts: number;
-}
-
-/**
  * Result of an assignment generation attempt
  */
 export interface GenerationResult {
@@ -101,8 +98,6 @@ export interface GenerationResult {
   assignments?: Assignment[];
   /** Error message if failed */
   error?: string;
-  /** Number of attempts taken */
-  attempts: number;
 }
 
 /**
@@ -113,6 +108,10 @@ export interface ValidationResult {
   isValid: boolean;
   /** Error message if invalid */
   errorMessage?: string;
+  /** Translation key of the error */
+  errorKey?: string;
+  /** Values used in the translated error */
+  errorParams?: Record<string, string | number>;
 }
 
 /**
@@ -172,6 +171,8 @@ export enum StorageKeys {
   HISTORY = 'secret-santa-history',
   CURRENT_LIST = 'secret-santa-current-list',
   CONFIG = 'secret-santa-config',
+  DRAW_META = 'secret-santa-draw-meta',
+  DRAW_VERSIONS = 'secret-santa-draw-versions',
 }
 
 /**
@@ -191,7 +192,10 @@ export enum ErrorType {
 export class SecretSantaError extends Error {
   constructor(
     public type: ErrorType,
-    message: string
+    message: string,
+    /** Translation key of the message */
+    public key?: string,
+    public params?: Record<string, string | number>
   ) {
     super(message);
     this.name = 'SecretSantaError';

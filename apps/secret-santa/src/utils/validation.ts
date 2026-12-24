@@ -2,7 +2,10 @@
  * Validation utilities for user input and data integrity
  */
 
-import { Participant, Group, ValidationResult } from '@/types';
+import type { Participant, Group, ValidationResult } from '@/types';
+import { normalizeName, sameName } from '@/shared/rules';
+
+export * from '@/shared/rules';
 
 /**
  * Generates a unique ID using timestamp and random string
@@ -12,200 +15,13 @@ export function generateId(): string {
 }
 
 /**
- * Validates a participant name
- */
-export function validateParticipantName(
-  name: string,
-  existingParticipants: Participant[] = []
-): ValidationResult {
-  // Trim whitespace
-  const trimmedName = name.trim();
-
-  // Check if empty
-  if (trimmedName.length === 0) {
-    return {
-      isValid: false,
-      errorMessage: 'Name cannot be empty',
-    };
-  }
-
-  // Check minimum length
-  if (trimmedName.length < 2) {
-    return {
-      isValid: false,
-      errorMessage: 'Name must be at least 2 characters long',
-    };
-  }
-
-  // Check maximum length
-  if (trimmedName.length > 50) {
-    return {
-      isValid: false,
-      errorMessage: 'Name cannot exceed 50 characters',
-    };
-  }
-
-  // Check for special characters (allow letters, numbers, spaces, hyphens, apostrophes)
-  const validNamePattern = /^[a-zA-Z0-9\s\-']+$/;
-  if (!validNamePattern.test(trimmedName)) {
-    return {
-      isValid: false,
-      errorMessage: 'Name contains invalid characters',
-    };
-  }
-
-  // Check for duplicates (case-insensitive)
-  const isDuplicate = existingParticipants.some(
-    (p) => p.name.toLowerCase() === trimmedName.toLowerCase()
-  );
-
-  if (isDuplicate) {
-    return {
-      isValid: false,
-      errorMessage: 'A participant with this name already exists',
-    };
-  }
-
-  return {
-    isValid: true,
-  };
-}
-
-/**
- * Validates a group name
- */
-export function validateGroupName(
-  name: string,
-  existingGroups: Group[] = []
-): ValidationResult {
-  // Trim whitespace
-  const trimmedName = name.trim();
-
-  // Check if empty
-  if (trimmedName.length === 0) {
-    return {
-      isValid: false,
-      errorMessage: 'Group name cannot be empty',
-    };
-  }
-
-  // Check minimum length
-  if (trimmedName.length < 2) {
-    return {
-      isValid: false,
-      errorMessage: 'Group name must be at least 2 characters long',
-    };
-  }
-
-  // Check maximum length
-  if (trimmedName.length > 30) {
-    return {
-      isValid: false,
-      errorMessage: 'Group name cannot exceed 30 characters',
-    };
-  }
-
-  // Check for duplicates (case-insensitive)
-  const isDuplicate = existingGroups.some(
-    (g) => g.name.toLowerCase() === trimmedName.toLowerCase()
-  );
-
-  if (isDuplicate) {
-    return {
-      isValid: false,
-      errorMessage: 'A group with this name already exists',
-    };
-  }
-
-  return {
-    isValid: true,
-  };
-}
-
-/**
- * Validates group configuration before generating assignments
- */
-export function validateGroupConfiguration(
-  groups: Group[],
-  participants: Participant[]
-): ValidationResult {
-  // Check if any group is empty
-  const emptyGroup = groups.find((g) => g.participantIds.length === 0);
-  if (emptyGroup) {
-    return {
-      isValid: false,
-      errorMessage: `Group "${emptyGroup.name}" is empty. Please add participants or remove the group.`,
-    };
-  }
-
-  // Check if any group has only one member
-  const singleMemberGroup = groups.find((g) => g.participantIds.length === 1);
-  if (singleMemberGroup) {
-    return {
-      isValid: false,
-      errorMessage: `Group "${singleMemberGroup.name}" has only one member. Groups should have at least 2 members or be removed.`,
-    };
-  }
-
-  // Check if any group contains all participants
-  const fullGroup = groups.find(
-    (g) => g.participantIds.length === participants.length
-  );
-  if (fullGroup) {
-    return {
-      isValid: false,
-      errorMessage: `Group "${fullGroup.name}" contains all participants. This makes it impossible to generate assignments.`,
-    };
-  }
-
-  // Check if any group contains invalid participant IDs
-  const participantIds = new Set(participants.map((p) => p.id));
-  for (const group of groups) {
-    const invalidIds = group.participantIds.filter(
-      (id) => !participantIds.has(id)
-    );
-    if (invalidIds.length > 0) {
-      return {
-        isValid: false,
-        errorMessage: `Group "${group.name}" contains participants that no longer exist.`,
-      };
-    }
-  }
-
-  return {
-    isValid: true,
-  };
-}
-
-/**
- * Validates that there are enough participants for Secret Santa
- */
-export function validateMinimumParticipants(
-  participants: Participant[]
-): ValidationResult {
-  if (participants.length < 2) {
-    return {
-      isValid: false,
-      errorMessage: 'At least 2 participants are required for Secret Santa',
-    };
-  }
-
-  return {
-    isValid: true,
-  };
-}
-
-/**
  * Validates name input for verification modal
  */
 export function validateVerificationName(
   inputName: string,
   expectedName: string
 ): ValidationResult {
-  const trimmedInput = inputName.trim();
-  const trimmedExpected = expectedName.trim();
-
-  if (trimmedInput.length === 0) {
+  if (inputName.trim().length === 0) {
     return {
       isValid: false,
       errorMessage: 'Please enter your name',
@@ -213,7 +29,7 @@ export function validateVerificationName(
   }
 
   // Case-insensitive comparison
-  if (trimmedInput.toLowerCase() !== trimmedExpected.toLowerCase()) {
+  if (!sameName(inputName, expectedName)) {
     return {
       isValid: false,
       errorMessage: 'Name does not match. Please try again.',
@@ -239,56 +55,38 @@ export function sanitizeString(input: string): string {
 }
 
 /**
- * Formats a timestamp to a readable date string
+ * Formats a timestamp as a date and time in the given language
  */
-export function formatTimestamp(timestamp: number): string {
-  const date = new Date(timestamp);
-  const options: Intl.DateTimeFormatOptions = {
+export function formatTimestamp(timestamp: number, language: string): string {
+  return new Date(timestamp).toLocaleString(language, {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
-  };
-
-  return date.toLocaleDateString(undefined, options);
+  });
 }
 
 /**
- * Formats a timestamp to a relative time string (e.g., "2 hours ago")
+ * Formats a timestamp as a time from now, such as "2 hours ago"
  */
-export function formatRelativeTime(timestamp: number): string {
-  const now = Date.now();
-  const diff = now - timestamp;
-
-  const seconds = Math.floor(diff / 1000);
-  const minutes = Math.floor(seconds / 60);
+export function formatRelativeTime(
+  timestamp: number,
+  language: string
+): string {
+  const minutes = Math.floor((Date.now() - timestamp) / 60_000);
   const hours = Math.floor(minutes / 60);
   const days = Math.floor(hours / 24);
 
-  if (days > 0) {
-    return `${days} day${days > 1 ? 's' : ''} ago`;
-  } else if (hours > 0) {
-    return `${hours} hour${hours > 1 ? 's' : ''} ago`;
-  } else if (minutes > 0) {
-    return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
-  } else {
-    return 'Just now';
-  }
-}
-
-/**
- * Checks if localStorage is available and functional
- */
-export function isLocalStorageAvailable(): boolean {
-  try {
-    const testKey = '__localStorage_test__';
-    localStorage.setItem(testKey, 'test');
-    localStorage.removeItem(testKey);
-    return true;
-  } catch (error) {
-    return false;
-  }
+  // "always", so yesterday evening is "1 day ago", not the calendar day
+  const exact = new Intl.RelativeTimeFormat(language, { numeric: 'always' });
+  if (days > 0) return exact.format(-days, 'day');
+  if (hours > 0) return exact.format(-hours, 'hour');
+  if (minutes > 0) return exact.format(-minutes, 'minute');
+  return new Intl.RelativeTimeFormat(language, { numeric: 'auto' }).format(
+    0,
+    'second'
+  );
 }
 
 /**
@@ -297,7 +95,7 @@ export function isLocalStorageAvailable(): boolean {
 export function createParticipant(name: string): Participant {
   return {
     id: generateId(),
-    name: name.trim(),
+    name: normalizeName(name),
     createdAt: Date.now(),
   };
 }
@@ -308,7 +106,7 @@ export function createParticipant(name: string): Participant {
 export function createGroup(name: string): Group {
   return {
     id: generateId(),
-    name: name.trim(),
+    name: normalizeName(name),
     participantIds: [],
     createdAt: Date.now(),
   };

@@ -23,8 +23,14 @@ function loadConfig(): AppConfig {
 
     const parsed = JSON.parse(stored);
     return {
-      maxHistoryCount: typeof parsed.maxHistoryCount === 'number' ? parsed.maxHistoryCount : DEFAULT_CONFIG.maxHistoryCount,
-      allowHistoryAssignmentView: typeof parsed.allowHistoryAssignmentView === 'boolean' ? parsed.allowHistoryAssignmentView : DEFAULT_CONFIG.allowHistoryAssignmentView,
+      maxHistoryCount:
+        typeof parsed.maxHistoryCount === 'number'
+          ? parsed.maxHistoryCount
+          : DEFAULT_CONFIG.maxHistoryCount,
+      allowHistoryAssignmentView:
+        typeof parsed.allowHistoryAssignmentView === 'boolean'
+          ? parsed.allowHistoryAssignmentView
+          : DEFAULT_CONFIG.allowHistoryAssignmentView,
     };
   } catch (error) {
     console.error('Error loading config:', error);
@@ -46,9 +52,11 @@ function saveConfig(config: AppConfig): void {
 export interface ConfigStore extends AppConfig {
   // Actions
   init(): void;
-  setMaxHistoryCount(count: number): void;
+  /** Resolves to false, changing nothing, if old draws could not be removed */
+  setMaxHistoryCount(count: number): Promise<boolean>;
   setAllowHistoryAssignmentView(allow: boolean): void;
-  resetToDefaults(): void;
+  /** Resolves to false, changing nothing, if saving failed */
+  resetToDefaults(): Promise<boolean>;
 }
 
 export default (): ConfigStore => ({
@@ -66,26 +74,22 @@ export default (): ConfigStore => ({
   /**
    * Set maximum history count
    */
-  setMaxHistoryCount(count: number) {
+  async setMaxHistoryCount(count: number): Promise<boolean> {
     if (count < 1 || count > 50) {
       console.error('Max history count must be between 1 and 50');
-      return;
+      return false;
     }
 
-    const oldCount = this.maxHistoryCount;
+    // Draws over the new limit are removed first
+    const historyStore = (window as any).Alpine?.store('history');
+    if (historyStore && !(await historyStore.setLimit(count))) return false;
+
     this.maxHistoryCount = count;
     saveConfig({
       maxHistoryCount: this.maxHistoryCount,
       allowHistoryAssignmentView: this.allowHistoryAssignmentView,
     });
-
-    // If reduced, trigger history cleanup
-    if (count < oldCount) {
-      const historyStore = (window as any).Alpine?.store('history');
-      if (historyStore) {
-        historyStore.trimHistory(count);
-      }
-    }
+    return true;
   },
 
   /**
@@ -102,9 +106,13 @@ export default (): ConfigStore => ({
   /**
    * Reset all settings to defaults
    */
-  resetToDefaults() {
-    this.maxHistoryCount = DEFAULT_CONFIG.maxHistoryCount;
-    this.allowHistoryAssignmentView = DEFAULT_CONFIG.allowHistoryAssignmentView;
-    saveConfig({ ...DEFAULT_CONFIG });
+  async resetToDefaults(): Promise<boolean> {
+    if (!(await this.setMaxHistoryCount(DEFAULT_CONFIG.maxHistoryCount))) {
+      return false;
+    }
+    this.setAllowHistoryAssignmentView(
+      DEFAULT_CONFIG.allowHistoryAssignmentView
+    );
+    return true;
   },
 });

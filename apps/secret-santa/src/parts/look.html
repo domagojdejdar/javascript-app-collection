@@ -1,0 +1,11 @@
+<div class="look" x-data="{ isOpen: false }" @keydown.escape="isOpen = false" @click.outside="isOpen = false">
+  <button type="button" class="look-button" :aria-expanded="isOpen" @click="isOpen = !isOpen">
+    <span class="swatch" :data-swatch="$store.theme.current"></span>
+    <span x-text="$t('theme.label')"></span>
+    <svg class="icon chevron w-4 h-4" aria-hidden="true"><use href="#i-down" /></svg>
+  </button>
+  <div x-show="isOpen" class="look-list" x-cloak>
+    <!-- part:theme-options -->
+  </div>
+</div>
+<!-- part:languages -->

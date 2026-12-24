@@ -1,0 +1,22 @@
+                  <template x-if="$store.emails.editing === assignment.id">
+                    <form @submit.prevent="$store.emails.saveAddress()" @keydown.escape="$store.emails.editing = null" class="person-wide">
+                      <div class="form-row">
+                        <input type="email" x-model="$store.emails.newEmail" x-init="$nextTick(() => $el.focus())" class="field grow" :class="{ 'field-wrong': $store.emails.failure?.key?.startsWith('errors.email') }" maxlength="254" required :aria-label="$t('access.admin.newEmail')" />
+                        <button :disabled="$store.emails.saving" class="btn" x-text="$t('common.save')"></button>
+                        <button type="button" @click="$store.emails.editing = null" class="btn btn-quiet" x-text="$t('common.cancel')"></button>
+                      </div>
+                      <label class="flex items-center gap-2 mt-2">
+                        <input type="checkbox" x-model="$store.emails.updatePerson" />
+                        <span x-text="$t('emails.updatePerson')"></span>
+                      </label>
+                      <p x-show="$store.emails.error" class="error small mt-2" x-text="$store.emails.error" role="alert"></p>
+                    </form>
+                  </template>
+
+                  <template x-if="$store.emails.message?.id === assignment.id">
+                    <div class="person-wide small">
+                      <p class="font-bold mb-2" x-text="$store.emails.message.subject"></p>
+                      <p class="message" x-text="$store.emails.message.text"></p>
+                      <a x-show="$store.emails.message.url" :href="$store.emails.message.url" target="_blank" rel="noopener noreferrer" class="link inline-block mt-3" x-text="$t('emails.openLink')"></a>
+                    </div>
+                  </template>

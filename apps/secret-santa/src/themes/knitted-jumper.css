@@ -1,0 +1,73 @@
+/* Navy wool with a red panel. Names of matches look stitched. */
+@import '@fontsource/pixelify-sans/600.css';
+@import '@fontsource/nunito-sans/500.css';
+@import '@fontsource/nunito-sans/700.css';
+@import '@fontsource/nunito-sans/800.css';
+
+:root {
+  --ground: #f3f7fd;
+  --ink: #17356b;
+  --muted: #3f5889;
+  --surface: #ffffff;
+  --surface-ink: #17356b;
+  --line: #b9d3f0;
+  --header: #17356b;
+  --header-ink: #ffffff;
+  --panel: #d8283c;
+  --panel-ink: #ffffff;
+  --panel-action: #ffffff;
+  --panel-action-ink: #a8142a;
+  --action: #d8283c;
+  --action-ink: #ffffff;
+  --quiet: #b9d3f0;
+  --quiet-ink: #17356b;
+  --match: #d8283c;
+  --danger: #b3172a;
+  --ground-danger: #b3172a;
+  --radius: 0.625rem;
+  --font-title: 'Pixelify Sans', 'Nunito Sans', sans-serif;
+  --font-body: 'Nunito Sans', system-ui, sans-serif;
+  --title-weight: 600;
+}
+
+/* The pixel letters have odd ligatures. Themes can load before or after the
+   shared styles, so rules that change those need a stronger selector. */
+[data-theme] body * {
+  font-variant-ligatures: none;
+}
+
+.header-art {
+  height: 231px;
+  background: url('./art/knit-band.svg') center top repeat-x;
+}
+.is-short .header-art {
+  height: 55px;
+  background-image: url('./art/knit-zigzag.svg');
+}
+@media (max-width: 47.99rem) {
+  .header-art {
+    height: 147px;
+    background-size: auto 147px;
+  }
+  .is-short .header-art {
+    height: 35px;
+    background-size: auto 35px;
+  }
+}
+.panel-art {
+  height: 55px;
+  background: url('./art/knit-panel.svg') center top repeat-x;
+}
+
+.person-mark {
+  background: var(--panel);
+  color: var(--panel-ink);
+}
+.person:nth-child(3n + 2) .person-mark {
+  background: var(--header);
+  color: var(--header-ink);
+}
+.person:nth-child(3n) .person-mark {
+  background: var(--quiet);
+  color: var(--quiet-ink);
+}

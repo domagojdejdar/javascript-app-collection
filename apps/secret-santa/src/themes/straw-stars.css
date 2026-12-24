@@ -1,0 +1,96 @@
+/* Handmade straw stars on fir green. The quiet one. */
+@import '@fontsource/albert-sans/300.css';
+@import '@fontsource/albert-sans/500.css';
+@import '@fontsource/albert-sans/600.css';
+@import '@fontsource/albert-sans/700.css';
+
+:root {
+  --ground: #ffffff;
+  --ink: #123b2d;
+  --muted: #466557;
+  --surface: #ffffff;
+  --surface-ink: #123b2d;
+  --line: #c5d1cb;
+  --header: #123b2d;
+  --header-ink: #ffffff;
+  --panel: #f3f6f4;
+  --panel-ink: #123b2d;
+  --panel-action: #123b2d;
+  --panel-action-ink: #ffffff;
+  --action: #123b2d;
+  --action-ink: #ffffff;
+  --quiet: #e2ebe6;
+  --quiet-ink: #123b2d;
+  --match: #123b2d;
+  --danger: #b3172a;
+  --ground-danger: #b3172a;
+  --radius: 0.375rem;
+  --font-title: 'Albert Sans', sans-serif;
+  --font-body: 'Albert Sans', system-ui, sans-serif;
+  --title-weight: 600;
+}
+
+.site-header {
+  display: flex;
+  flex-direction: column;
+}
+.header-art {
+  order: 1;
+  height: 200px;
+  background: url('./art/straw-stars.svg') center top / auto 100% no-repeat;
+}
+@media (min-width: 62rem) {
+  .site-header:not(.is-short) .header-art {
+    position: absolute;
+    top: 0;
+    right: max(0rem, calc((100% - 80rem) / 2));
+    width: 700px;
+    height: 330px;
+  }
+  .site-header:not(.is-short) .topbar {
+    background: var(--header);
+  }
+  .site-header:not(.is-short) .page-header {
+    min-height: 17rem;
+    padding-top: 3.5rem;
+    padding-right: max(43rem, calc((100% - 72.5rem) / 2 + 42rem));
+  }
+}
+
+[data-theme] .page-title {
+  font-weight: 300;
+}
+[data-theme] h2 {
+  font-size: 1.6875rem;
+}
+[data-theme] .is-short .header-art {
+  height: 56px;
+  margin-bottom: 0.75rem;
+  background: url('./art/straw-row.svg') center repeat-x;
+}
+[data-theme] .panel {
+  border-top: 6px solid #e9c46f;
+  border-radius: 0;
+}
+
+[data-theme] .people {
+  gap: 0;
+}
+[data-theme] .person {
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+[data-theme] .person-mark {
+  display: none;
+}
+[data-theme] .person-name {
+  font-weight: 600;
+}
+[data-theme] .person-wide {
+  padding-inline: 0;
+}
+[data-theme] .person-check {
+  border: 1.5px solid var(--ink);
+  background: var(--surface);
+}

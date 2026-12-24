@@ -1,0 +1,91 @@
+/* A fir garland with glass baubles on lavender. */
+@import '@fontsource/josefin-sans/500.css';
+@import '@fontsource/josefin-sans/700.css';
+
+:root {
+  --ground: #ffffff;
+  --ink: #4b1140;
+  --muted: #74476a;
+  --surface: #ffffff;
+  --surface-ink: #4b1140;
+  --line: #cdb9dd;
+  --header: #e9def3;
+  --header-ink: #4b1140;
+  --panel: #e9def3;
+  --panel-ink: #4b1140;
+  --panel-action: #4b1140;
+  --panel-action-ink: #ffffff;
+  --action: #4b1140;
+  --action-ink: #ffffff;
+  --quiet: #e9def3;
+  --quiet-ink: #4b1140;
+  --match: #8b1e5e;
+  --danger: #b3172a;
+  --ground-danger: #b3172a;
+  --radius: 1.25rem;
+  --font-title: 'Josefin Sans', sans-serif;
+  --font-body: 'Josefin Sans', system-ui, sans-serif;
+  --title-weight: 700;
+}
+
+[data-theme] .page-title {
+  font-size: clamp(2.875rem, 5.8vw, 4.75rem);
+}
+[data-theme] .is-short .page-title {
+  font-size: clamp(2.25rem, 4.4vw, 3.25rem);
+}
+.header-art {
+  height: 208px;
+  background: url('./art/bauble-garland.svg') right top / auto 230px no-repeat;
+}
+@media (min-width: 62rem) {
+  .site-header:not(.is-short) .header-art {
+    position: absolute;
+    top: 4rem;
+    right: 0;
+    left: 0;
+    height: calc(100% - 4rem);
+    background-size: max(100%, 1280px) auto;
+  }
+  .site-header:not(.is-short) .page-header {
+    min-height: 19.5rem;
+    padding-top: max(7rem, 8vw);
+    padding-right: 52%;
+  }
+}
+[data-theme] .is-short .header-art,
+.panel-art {
+  height: 72px;
+  background: url('./art/bauble-twig.svg') left top repeat-x;
+}
+
+[data-theme] .people {
+  gap: 0;
+}
+[data-theme] .person {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+[data-theme] .person-name {
+  font: 700 1.4375rem/1.15 var(--font-title);
+}
+[data-theme] .person-mark {
+  width: 3.25rem;
+  height: 3.6875rem;
+  background: url('./art/bauble-1.svg') center / contain no-repeat;
+  font-size: 0;
+}
+[data-theme] .person:nth-of-type(4n + 2) .person-mark {
+  background-image: url('./art/bauble-2.svg');
+}
+[data-theme] .person:nth-of-type(4n + 3) .person-mark {
+  background-image: url('./art/bauble-3.svg');
+}
+[data-theme] .person:nth-of-type(4n) .person-mark {
+  background-image: url('./art/bauble-4.svg');
+}
+[data-theme] .person-check {
+  border: 2px solid var(--ink);
+  background: var(--surface);
+}

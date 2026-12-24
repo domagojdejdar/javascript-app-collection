@@ -1,0 +1,32 @@
+              <!-- Emails of the draw on screen -->
+              <section x-data id="send-emails" x-show="$store.history.currentList && ($store.emails.total || $store.emails.error)" class="panel-body panel-next stack" x-cloak>
+                <div>
+                  <h2 x-text="$t('emails.title')"></h2>
+                  <p class="font-bold mt-2" x-text="$t('access.mode.' + $store.emails.shownMode)"></p>
+                </div>
+
+                <div x-show="$store.emails.canStart" class="stack" x-cloak>
+                  <p x-show="$store.emails.mode === null" x-text="$t('emails.intro')"></p>
+                  <p x-show="$store.emails.mode === 'log'" x-text="$t($store.access.emailMode === 'live' ? 'emails.nowLive' : 'emails.onlyLogged')"></p>
+                  <p x-show="$store.emails.differing" class="font-bold" x-text="$t('emails.differ', { count: $store.emails.differing })"></p>
+                  <button type="button" @click="$store.emails.ask()" class="btn btn-large btn-block" x-text="$t($store.access.emailMode === 'live' ? 'emails.send' : 'emails.log', { count: $store.emails.total })"></button>
+                </div>
+                <p x-show="$store.emails.total && !$store.emails.isNewest" x-text="$t('emails.oldDraw')" x-cloak></p>
+
+                <div aria-live="polite" class="stack">
+                  <div x-show="$store.emails.running" x-cloak>
+                    <p class="mb-2" x-text="$t('emails.progress', $store.emails.progress)"></p>
+                    <progress class="w-full" :max="$store.emails.progress.total" :value="$store.emails.progress.done" :aria-label="$t('emails.title')"></progress>
+                  </div>
+                  <div x-show="$store.emails.isPaused" x-cloak>
+                    <p class="font-bold mb-3" x-text="$t('emails.paused', $store.emails.progress)"></p>
+                    <button type="button" @click="$store.emails.askToContinue()" class="btn" x-text="$t('emails.resume')"></button>
+                  </div>
+                  <p x-show="!$store.emails.running && $store.emails.summary" class="font-bold" x-text="$store.emails.summary" x-cloak></p>
+                  <p x-show="$store.emails.note" x-text="$store.emails.note" x-cloak></p>
+                  <p x-show="$store.emails.error && !$store.emails.editing" class="error" x-text="$store.emails.error" role="alert" x-cloak></p>
+                  <button type="button" x-show="!$store.emails.total" @click="$store.emails.load()" class="btn btn-line" x-text="$t('emails.reload')" x-cloak></button>
+                </div>
+                <p x-show="$store.emails.counts.sent" class="small" x-text="$t('emails.acceptedHint')" x-cloak></p>
+                <p x-show="$store.emails.counts.unknown" class="small" x-text="$t('emails.unknownHint')" x-cloak></p>
+              </section>

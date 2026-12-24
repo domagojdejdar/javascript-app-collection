@@ -1,0 +1,32 @@
+@import '../../src/themes/knitted-jumper.css';
+
+/* A knitted curtain goes up */
+[data-theme] {
+  --page: var(--header);
+  --page-ink: var(--header-ink);
+}
+[data-theme] .reveal {
+  height: 231px;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: #1f427f;
+}
+[data-theme] .back {
+  background:
+    url('../../src/themes/art/knit-panel.svg') center top repeat-x,
+    url('../../src/themes/art/knit-panel.svg') center bottom repeat-x
+      var(--panel);
+}
+[data-theme] .card {
+  inset: 55px 0;
+  --card: #c81f33;
+  --match: #ffffff;
+  color: #ffffff;
+}
+[data-theme] .front {
+  inset: -1px;
+  background: url('../../src/themes/art/knit-band.svg') center top repeat-x;
+}
+[data-theme] .is-open .front {
+  transform: translateY(-101%);
+}

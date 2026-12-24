@@ -3,9 +3,21 @@
  * Handles adding new participants to the Secret Santa
  */
 
+import { storage } from '@/storage';
+import { isAbout } from '@/stores/attempt';
+
 export default () => ({
   name: '',
+  /** Only asked for in the full version */
+  email: '',
   isSubmitting: false,
+
+  init() {
+    window.addEventListener('list-changed', () => {
+      this.name = '';
+      this.email = '';
+    });
+  },
 
   /**
    * Get the participants store
@@ -22,25 +34,37 @@ export default () => ({
   },
 
   /**
+   * Whether the error is about this field
+   */
+  isWrong(field: 'name' | 'email'): boolean {
+    return !!this.participantsStore && isAbout(this.participantsStore, field);
+  },
+
+  /**
    * Check if input is valid (not empty after trim)
    */
   get isValid() {
+    if (storage.updateParticipant && !this.email.trim()) return false;
     return this.name.trim().length > 0;
   },
 
   /**
    * Handle form submission
    */
-  submit() {
+  async submit() {
     if (!this.isValid || this.isSubmitting) return;
 
     this.isSubmitting = true;
 
-    const success = this.participantsStore?.add(this.name);
+    const success = await this.participantsStore?.add(
+      this.name,
+      this.email || undefined
+    );
 
     if (success) {
       // Clear input on success
       this.name = '';
+      this.email = '';
 
       // Show success feedback (optional toast notification)
       this.showSuccessNotification();
@@ -73,6 +97,5 @@ export default () => ({
    */
   showSuccessNotification() {
     // Simple feedback - can be enhanced with a toast notification system
-    console.log('✅ Participant added successfully');
   },
 });

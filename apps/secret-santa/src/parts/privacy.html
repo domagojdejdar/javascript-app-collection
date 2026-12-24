@@ -1,0 +1,27 @@
+<div
+  id="privacy-notice"
+  x-data
+  x-show="$store.consent.page === 'privacy'"
+  x-effect="$store.consent.page === 'privacy' && setTimeout(() => $refs.title.focus(), 20)"
+  @keydown.escape.window="$store.consent.page === 'privacy' && $store.consent.closePolicy()"
+  class="policy"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="privacy-notice-title"
+  x-cloak
+>
+  <div class="wrap pt-8 pb-80">
+    <div class="narrow">
+      <button type="button" @click="$store.consent.closePolicy()" class="btn btn-quiet mb-8" x-text="$t('cookies.policy.back')"></button>
+      <h1 id="privacy-notice-title" x-ref="title" tabindex="-1" class="page-title policy-title mb-2" x-text="$t('privacy.title')"></h1>
+      <p class="muted mb-6" x-text="$t('cookies.policy.changed', { date: new Date($store.consent.privacy.changed + 'T12:00').toLocaleDateString($store.i18n.currentLanguage, { dateStyle: 'long' }) })"></p>
+      <template x-for="section in $store.consent.privacy.sections" :key="section">
+        <section class="mb-8">
+          <h2 class="mb-2" x-text="$t('privacy.' + $store.consent.version + '.' + section + '.title')"></h2>
+          <p x-text="$t('privacy.' + $store.consent.version + '.' + section + '.text')"></p>
+        </section>
+      </template>
+      <button type="button" @click="$store.consent.openPolicy()" class="link" x-text="$t('cookies.banner.policy')"></button>
+    </div>
+  </div>
+</div>

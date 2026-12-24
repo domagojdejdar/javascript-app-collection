@@ -1,0 +1,29 @@
+@import '../../src/themes/straw-stars.css';
+
+/* The star rises, and the name appears below it */
+[data-theme] {
+  --page: var(--header);
+  --page-ink: var(--header-ink);
+  --button: #ffffff;
+  --button-ink: #123b2d;
+}
+[data-theme] .reveal {
+  height: 21rem;
+}
+[data-theme] .card {
+  inset: 9.5rem 0 0;
+  --card: #123b2d;
+  --match: #ffffff;
+  color: #ffffff;
+}
+[data-theme] .receiver {
+  font-weight: 300;
+}
+[data-theme] .front {
+  background: url('../../src/themes/art/straw-star.svg') center / 18rem
+    no-repeat;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+[data-theme] .is-open .front {
+  transform: translateY(-5.75rem) scale(0.5) rotate(45deg);
+}

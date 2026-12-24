@@ -2,210 +2,155 @@
  * Alpine.js store for managing Secret Santa assignment history
  */
 
-import type { GeneratedList, Assignment, Participant, Group } from '@/types';
-import {
-  loadHistory,
-  saveToHistory,
-  updateHistoryEntry,
-  clearHistory as clearHistoryStorage,
-  loadCurrentList,
-  saveCurrentList,
-  clearCurrentList as clearCurrentListStorage,
-} from '@/utils/local-storage';
-import {
-  generateAssignments,
-  validateAssignments,
-} from '@/utils/assignment-logic';
-import { validateMinimumParticipants } from '@/utils/validation';
-import { generateId } from '@/utils/validation';
+import type { GeneratedList, Assignment } from '@/types';
+import { storage } from '@/storage';
+import { attempt, translate, whenSaved } from './attempt';
+import { loadAll } from './draw';
+
+/** Error keys of draws that need a confirmation. The error is the question. */
+export const REDRAW_PROMPTS: Record<string, string> = {
+  already_emailed: 'emails.redrawPrompt',
+  emails_waiting: 'emails.cancelPrompt',
+};
 
 export interface HistoryStore {
   currentList: GeneratedList | null;
   history: GeneratedList[];
   error: string | null;
+  errorKey: string | null;
   isGenerating: boolean;
 
   // Actions
-  init(): void;
-  generate(): boolean;
-  loadFromHistory(listId: string): boolean;
-  clearHistory(): void;
-  clearCurrent(): void;
-  revealAssignment(assignmentId: string): void;
+  generate(confirmed?: boolean): Promise<boolean>;
+  loadFromHistory(listId: string): Promise<boolean>;
+  clearHistory(): Promise<boolean>;
+  clearCurrent(): Promise<boolean>;
+  startFresh(): Promise<boolean>;
+  remake(list: GeneratedList): Promise<boolean>;
+  reveal(
+    listId: string,
+    assignmentId: string,
+    typedName: string
+  ): Promise<string | null>;
   unrevealed(): Assignment[];
   revealed(): Assignment[];
   getAssignmentForGiver(giverId: string): Assignment | undefined;
   canGenerate(): boolean;
-  trimHistory(maxCount: number): void;
+  setLimit(maxCount: number): Promise<boolean>;
   getMaxHistoryCount(): number;
+}
+
+/**
+ * Saves a change and shows the result. If only the second part fails, the
+ * change still counts as saved, so nobody repeats it.
+ */
+async function saveAndReload(
+  store: { error: string | null },
+  work: () => Promise<unknown>
+): Promise<boolean> {
+  if (!(await attempt(store, work))) return false;
+  if (!(await attempt(store, loadAll)) && store.error) {
+    store.error = translate(
+      'errors.refreshFailed',
+      'Saved, but the page could not be refreshed. Please reload it.'
+    );
+  }
+  return true;
 }
 
 export default (): HistoryStore => ({
   currentList: null,
   history: [],
   error: null,
+  errorKey: null,
   isGenerating: false,
 
   /**
-   * Initialize the store by loading from localStorage
-   */
-  init() {
-    this.currentList = loadCurrentList();
-    this.history = loadHistory();
-  },
-
-  /**
-   * Generate new Secret Santa assignments
+   * Draw a new version
    * @returns true if successful
    */
-  generate(): boolean {
-    this.error = null;
+  async generate(confirmed = false): Promise<boolean> {
+    if (this.isGenerating) return false;
     this.isGenerating = true;
 
-    const participantsStore = (window as any).Alpine?.store('participants');
-    const groupsStore = (window as any).Alpine?.store('groups');
+    // The draw must include changes that are still being saved
+    await whenSaved();
 
-    if (!participantsStore || !groupsStore) {
-      this.error = 'Required stores not available';
-      this.isGenerating = false;
-      return false;
-    }
-
-    const participants: Participant[] = participantsStore.participants;
-    const groups: Group[] = groupsStore.groups;
-
-    // Validate minimum participants
-    const minValidation = validateMinimumParticipants(participants);
-    if (!minValidation.isValid) {
-      this.error = minValidation.errorMessage || 'Not enough participants';
-      this.isGenerating = false;
-      return false;
-    }
-
-    // Validate group configuration if groups exist
-    if (groups.length > 0) {
-      const groupValidation = groupsStore.validate();
-      if (!groupValidation) {
-        this.error = groupsStore.error || 'Invalid group configuration';
-        this.isGenerating = false;
-        return false;
-      }
-    }
-
-    // Generate assignments
-    const result = generateAssignments(participants, groups);
+    const saved = await saveAndReload(this, () =>
+      storage.createDraw(confirmed)
+    );
 
     this.isGenerating = false;
-
-    if (!result.success) {
-      this.error = result.error || 'Failed to generate assignments';
-      return false;
-    }
-
-    // Create new generated list
-    const newList: GeneratedList = {
-      id: generateId(),
-      timestamp: Date.now(),
-      assignments: result.assignments!,
-      participants: JSON.parse(JSON.stringify(participants)), // Deep copy
-      groups: JSON.parse(JSON.stringify(groups)), // Deep copy
-    };
-
-    // Set as current list
-    this.currentList = newList;
-    saveCurrentList(newList);
-
-    // Add to history
-    saveToHistory(newList);
-    this.history = loadHistory();
-
-    return true;
+    return saved;
   },
 
   /**
-   * Load a list from history
-   * @param listId - ID of the list to load
-   * @returns true if successful
+   * Open a list from history as the current draw
    */
-  loadFromHistory(listId: string): boolean {
-    this.error = null;
-
-    const list = this.history.find((l) => l.id === listId);
-
-    if (!list) {
-      this.error = 'List not found in history';
-      return false;
-    }
-
-    // Validate the assignments are still valid
-    const isValid = validateAssignments(
-      list.assignments,
-      list.participants,
-      list.groups
-    );
-
-    if (!isValid) {
-      this.error = 'This historical list contains invalid assignments';
-      return false;
-    }
-
-    // Set as current list
-    this.currentList = list;
-    saveCurrentList(list);
-
-    return true;
+  async loadFromHistory(listId: string): Promise<boolean> {
+    const saved = await saveAndReload(this, () => storage.selectDraw(listId));
+    return saved;
   },
 
   /**
    * Clear all history
    */
-  clearHistory(): void {
-    this.history = [];
-    this.error = null;
-    clearHistoryStorage();
+  async clearHistory(): Promise<boolean> {
+    const saved = await saveAndReload(this, () => storage.clearHistory());
+    return saved;
   },
 
   /**
    * Clear the current list
    */
-  clearCurrent(): void {
-    this.currentList = null;
-    this.error = null;
-    clearCurrentListStorage();
+  async clearCurrent(): Promise<boolean> {
+    const saved = await attempt(this, () => storage.clearCurrentDraw());
+    if (saved) this.currentList = null;
+    return saved !== undefined;
   },
 
   /**
-   * Reveal an assignment (mark it as revealed)
-   * @param assignmentId - ID of the assignment to reveal
+   * Begin a new draw, keeping people, groups and history
    */
-  revealAssignment(assignmentId: string): void {
-    if (!this.currentList) {
-      this.error = 'No current list to reveal';
-      return;
-    }
+  async startFresh(): Promise<boolean> {
+    const saved = await saveAndReload(this, () => storage.startFresh());
+    return saved;
+  },
 
-    const assignment = this.currentList.assignments.find(
-      (a) => a.id === assignmentId
+  /**
+   * Set up a new draw with the people, groups and name of an old one
+   */
+  async remake(list: GeneratedList): Promise<boolean> {
+    const saved = await saveAndReload(this, () =>
+      storage.restoreSetup(list.id)
     );
+    return saved;
+  },
 
-    if (!assignment) {
-      this.error = 'Assignment not found';
-      return;
+  /**
+   * Check a typed name and get the match
+   * @returns the receiver's name, or null if the name is wrong or saving failed
+   */
+  async reveal(
+    listId: string,
+    assignmentId: string,
+    typedName: string
+  ): Promise<string | null> {
+    const saved = await attempt(this, () =>
+      storage.reveal(listId, assignmentId, typedName)
+    );
+    if (!saved || saved.value === null) return null;
+
+    for (const list of [this.currentList, ...this.history]) {
+      const assignment =
+        list?.id === listId &&
+        list.assignments.find((a) => a.id === assignmentId);
+      if (assignment) {
+        assignment.revealed = true;
+        assignment.revealedAt = Date.now();
+      }
     }
-
-    // Mark as revealed
-    assignment.revealed = true;
-    assignment.revealedAt = Date.now();
-
-    // Save to localStorage (both current list and history entry)
-    saveCurrentList(this.currentList);
-    updateHistoryEntry(this.currentList);
-
-    // Update local history array to reflect the change
-    const historyIndex = this.history.findIndex((h) => h.id === this.currentList!.id);
-    if (historyIndex !== -1) {
-      this.history[historyIndex] = { ...this.currentList };
-    }
+    return saved.value;
   },
 
   /**
@@ -244,22 +189,14 @@ export default (): HistoryStore => ({
   },
 
   /**
-   * Trim history to a specific maximum count
+   * Keep at most this many draws
    * @param maxCount - Maximum number of history items to keep
    */
-  trimHistory(maxCount: number): void {
-    if (this.history.length <= maxCount) return;
-
-    // Keep only the most recent maxCount items
-    this.history = this.history.slice(0, maxCount);
-
-    // Save to localStorage
-    try {
-      const StorageKeys = { HISTORY: 'secret-santa-history' };
-      localStorage.setItem(StorageKeys.HISTORY, JSON.stringify(this.history));
-    } catch (error) {
-      console.error('Error trimming history:', error);
-    }
+  async setLimit(maxCount: number): Promise<boolean> {
+    const saved = await saveAndReload(this, () =>
+      storage.setHistoryLimit(maxCount)
+    );
+    return saved;
   },
 
   /**

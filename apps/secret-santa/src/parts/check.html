@@ -1,0 +1,37 @@
+<template x-if="isChecking(assignment)">
+  <!-- The form disappears when the match is shown, and with it the focus -->
+  <div
+    class="person-wide"
+    x-effect="verificationModal.isRevealing && $el.closest('.person')?.querySelector('.person-check')?.focus()"
+    @keydown.escape.window="verificationModal.isRevealing && toggleCheck(assignment)"
+  >
+    <form x-show="!verificationModal.isRevealing" @submit.prevent="verifyAndReveal()">
+      <label class="label" :for="checkInputId" x-text="$t('viewer.typeName', { name: giverName })"></label>
+      <div class="form-row">
+        <input
+          type="text"
+          :id="checkInputId"
+          x-model="verificationModal.inputName"
+          @input="clearVerificationError"
+          @keydown="handleVerificationKeyPress($event)"
+          class="field grow"
+          :class="{ 'field-wrong': verificationModal.error }"
+          :aria-invalid="Boolean(verificationModal.error)"
+          maxlength="50"
+          autocomplete="off"
+        />
+        <button :disabled="verificationModal.isChecking" class="btn" x-text="$t('viewer.revealAssignment')"></button>
+      </div>
+      <p x-show="verificationModal.error" x-text="verificationModal.error" class="error small mt-2" role="alert"></p>
+    </form>
+    <div role="status">
+      <template x-if="verificationModal.isRevealing">
+        <p class="match-shown">
+          <span x-text="$t('viewer.givesTo')"></span>
+          <strong class="match-name" x-text="receiverName"></strong>
+          <span class="small" aria-hidden="true" x-text="$t('viewer.closeIn', { seconds: verificationModal.revealCountdown })"></span>
+        </p>
+      </template>
+    </div>
+  </div>
+</template>

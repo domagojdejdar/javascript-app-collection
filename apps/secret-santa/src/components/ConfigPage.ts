@@ -2,7 +2,8 @@
  * Alpine component for Configuration page
  */
 
-import { showAlert, showConfirm } from '@/utils/modal';
+import { showAlert, showConfirm, showStoreError } from '@/utils/modal';
+import { resetSession } from './reset-session';
 
 export default () => ({
   tempMaxHistoryCount: 5,
@@ -33,7 +34,11 @@ export default () => ({
    * Initialize component
    */
   init() {
-    this.tempMaxHistoryCount = this.configStore?.maxHistoryCount || 5;
+    this.cancelMaxHistoryCount();
+    // In the full version each list has its own limit
+    (this as any).$watch?.('maxHistoryCount', () =>
+      this.cancelMaxHistoryCount()
+    );
   },
 
   /**
@@ -71,18 +76,30 @@ export default () => ({
   /**
    * Save max history count
    */
-  saveMaxHistoryCount() {
+  async saveMaxHistoryCount() {
     if (this.tempMaxHistoryCount < 1 || this.tempMaxHistoryCount > 50) {
       showAlert('config.maxHistory.error');
       return;
     }
 
-    const oldCount = this.maxHistoryCount;
-    this.configStore?.setMaxHistoryCount(this.tempMaxHistoryCount);
-    this.hasUnsavedChanges = false;
+    await this.change(() =>
+      this.configStore?.setMaxHistoryCount(this.tempMaxHistoryCount)
+    );
+  },
 
-    if (this.tempMaxHistoryCount < oldCount && this.currentHistoryCount > this.tempMaxHistoryCount) {
-      const removed = this.currentHistoryCount - this.tempMaxHistoryCount;
+  /**
+   * Change the settings, and say if that failed or removed old draws
+   */
+  async change(work: () => Promise<boolean>) {
+    const before = this.currentHistoryCount;
+    if (!(await work())) {
+      showStoreError('history');
+      return;
+    }
+    this.cancelMaxHistoryCount();
+
+    const removed = before - this.currentHistoryCount;
+    if (removed > 0) {
       showAlert('config.maxHistory.trimmed', { count: removed });
     }
   },
@@ -99,7 +116,9 @@ export default () => ({
    * Toggle allow history assignment view
    */
   toggleAllowHistoryAssignmentView() {
-    this.configStore?.setAllowHistoryAssignmentView(!this.allowHistoryAssignmentView);
+    this.configStore?.setAllowHistoryAssignmentView(
+      !this.allowHistoryAssignmentView
+    );
   },
 
   /**
@@ -107,9 +126,7 @@ export default () => ({
    */
   resetToDefaults() {
     showConfirm('config.resetDefaults.prompt', () => {
-      this.configStore?.resetToDefaults();
-      this.tempMaxHistoryCount = 5;
-      this.hasUnsavedChanges = false;
+      void this.change(() => this.configStore?.resetToDefaults());
     });
   },
 
@@ -118,29 +135,8 @@ export default () => ({
    * If current list has assignments, it will be kept in history
    */
   resetCurrentSession() {
-    showConfirm('config.resetSession.prompt', () => {
-      // Get stores
-      const participantsStore = (window as any).Alpine?.store('participants');
-      const groupsStore = (window as any).Alpine?.store('groups');
-      const historyStore = (window as any).Alpine?.store('history');
-
-      // Save current list to history if it exists and has assignments
-      if (historyStore?.currentList && historyStore.currentList.assignments.length > 0) {
-        // The current list should already be in history from when it was generated
-        // Just clear the current reference
-        historyStore.clearCurrent();
-      } else if (historyStore) {
-        // No assignments or no current list, just clear
-        historyStore.clearCurrent();
-      }
-
-      // Clear participants and groups
-      if (participantsStore) {
-        participantsStore.clear();
-      }
-      if (groupsStore) {
-        groupsStore.clear();
-      }
+    showConfirm('config.resetSession.prompt', async () => {
+      if (!(await resetSession())) return;
 
       showAlert('config.resetSession.success');
     });

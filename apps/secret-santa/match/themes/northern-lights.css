@@ -1,0 +1,49 @@
+@import '../../src/themes/northern-lights.css';
+
+/* The shutters open and the window is lit */
+[data-theme] {
+  --page: var(--header);
+  --page-ink: var(--header-ink);
+}
+[data-theme] body {
+  background: var(--page) url('../../src/themes/art/lights-aurora.svg')
+    right -8rem top / max(100%, 1280px) auto no-repeat;
+}
+[data-theme] main > :not(.reveal, button) {
+  text-shadow: 0 0 0.75rem #0a1c33;
+}
+[data-theme] .reveal {
+  height: 17rem;
+  border: 0.75rem solid #eaf6f7;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+[data-theme] .back {
+  background: #ffd873;
+}
+[data-theme] .card {
+  --card: #ffd873;
+  --match: #241a2c;
+  color: #241a2c;
+}
+[data-theme] .front::before,
+[data-theme] .front::after {
+  content: '';
+  position: absolute;
+  inset: 0 50% 0 0;
+  border: 0.625rem solid #17405a;
+  background: repeating-linear-gradient(
+    #0f2a44 0 0.875rem,
+    #1d4d6b 0.875rem 1.25rem
+  );
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+[data-theme] .front::after {
+  inset: 0 0 0 50%;
+}
+[data-theme] .is-open .front::before {
+  transform: translateX(-101%);
+}
+[data-theme] .is-open .front::after {
+  transform: translateX(101%);
+}

@@ -1,0 +1,155 @@
+/* Twenty-four doors, some of them already open. */
+@import '@fontsource/fredoka/500.css';
+@import '@fontsource/fredoka/600.css';
+@import '@fontsource/fredoka/700.css';
+
+:root {
+  --ground: #0b565c;
+  --ink: #ffffff;
+  --muted: #d3e8e6;
+  --surface: #ffffff;
+  --surface-ink: #07363a;
+  --line: #7fb3b1;
+  --header: #07363a;
+  --header-ink: #ffffff;
+  --panel: #ffffff;
+  --panel-ink: #07363a;
+  --panel-action: #c93425;
+  --panel-action-ink: #ffffff;
+  --action: #c93425;
+  --action-ink: #ffffff;
+  --quiet: #f4b93a;
+  --quiet-ink: #3a1a08;
+  --match: #c93425;
+  --danger: #b3172a;
+  --ground-danger: #ffc9c2;
+  --radius: 0.375rem;
+  --font-title: Fredoka, sans-serif;
+  --font-body: Fredoka, system-ui, sans-serif;
+  --title-weight: 600;
+}
+
+[data-theme] .btn {
+  border-radius: 1.75rem;
+}
+[data-theme] .page-title {
+  font-size: clamp(2.625rem, 5.2vw, 4.125rem);
+}
+[data-theme] .is-short .page-title {
+  font-size: clamp(2rem, 4vw, 2.875rem);
+}
+.header-art {
+  height: clamp(180px, 19vw, 300px);
+  background: url('./art/advent-doors.svg') center / auto 100% repeat-x;
+}
+.is-short .header-art,
+.panel-art {
+  height: 60px;
+  background: #07363a url('./art/advent-row.svg') center / auto 100% repeat-x;
+}
+
+.person,
+.person-mark {
+  --tile: #f4b93a;
+  --tile-ink: #3a1a08;
+}
+.person:nth-of-type(4n + 2),
+.person:nth-of-type(4n + 2) .person-mark {
+  --tile: #c93425;
+  --tile-ink: #ffffff;
+}
+.person:nth-of-type(4n + 3),
+.person:nth-of-type(4n + 3) .person-mark {
+  --tile: #7fc4b8;
+  --tile-ink: #07363a;
+}
+.person:nth-of-type(4n),
+.person:nth-of-type(4n) .person-mark {
+  --tile: #ffffff;
+  --tile-ink: #0b565c;
+}
+.person-mark {
+  outline: 2px dashed var(--tile-ink);
+  outline-offset: -5px;
+  background: var(--tile);
+  color: var(--tile-ink);
+}
+[data-theme] .person-mark {
+  font-size: 1.625rem;
+}
+
+/* Up to 11 people: a door for each */
+.people-draw:not(.is-compact) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+  gap: 1.125rem;
+}
+.people-draw:not(.is-compact) .person {
+  position: relative;
+  flex-flow: column nowrap;
+  align-items: stretch;
+  gap: 0.625rem;
+  padding: 1.25rem;
+  border-radius: 0.375rem;
+  outline: 2px dashed var(--tile-ink);
+  outline-offset: -8px;
+  background: var(--tile);
+  color: var(--tile-ink);
+  --ink: var(--tile-ink);
+  --link: var(--tile-ink);
+  --wrong: var(--tile-ink);
+}
+@media (min-width: 36rem) {
+  .people-draw:not(.is-compact) .person {
+    min-height: 13rem;
+  }
+}
+.people-draw:not(.is-compact) .person.is-open {
+  outline: none;
+  --tile: #07363a;
+  --tile-ink: #ffffff;
+  --match: #f4b93a;
+}
+/* The open door, seen from the side */
+.people-draw:not(.is-compact) .person.is-open::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -0.875rem;
+  width: 0.875rem;
+  background: #f4b93a;
+  clip-path: polygon(0 6%, 100% 0, 100% 100%, 0 94%);
+}
+.people-draw:not(.is-compact) .person-mark {
+  display: none;
+}
+.people-draw:not(.is-compact) .person-text {
+  flex: none;
+}
+.people-draw:not(.is-compact) .person-name {
+  font: 600 1.5625rem/1.1 var(--font-title);
+}
+.people-draw:not(.is-compact) .person-wide {
+  order: 1;
+  flex: none;
+  padding: 0;
+}
+.people-draw:not(.is-compact) .person-actions {
+  order: 2;
+  flex: none;
+}
+.people-draw:not(.is-compact) .person-check {
+  order: 3;
+  align-self: flex-end;
+  margin-top: auto;
+  padding-inline: 1.125rem;
+  background: #ffffff;
+  color: #0b565c;
+}
+.people-draw:not(.is-compact)
+  .person:nth-of-type(4n):not(.is-open)
+  .person-check {
+  background: #0b565c;
+  color: #ffffff;
+}

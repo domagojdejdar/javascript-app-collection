@@ -1,0 +1,48 @@
+@import '../../src/themes/wrapping-paper.css';
+
+/* The lid comes off the parcel */
+[data-theme] .reveal {
+  height: 21rem;
+  overflow: hidden;
+}
+[data-theme] .card {
+  inset: 0.5rem 1.5rem 6rem;
+  border-radius: 0.875rem;
+  opacity: 0;
+  transform: translateY(6rem);
+  --card: #ffffff;
+  --match: #c4123a;
+  color: #43081a;
+  background: var(--card);
+}
+[data-theme] .front {
+  inset: 7.5rem 0.75rem 0;
+  background:
+    linear-gradient(#0c5b45, #0c5b45) center / 54px 100% no-repeat,
+    #c4123a url('../../src/themes/art/paper.svg');
+}
+/* The lid with its bow */
+[data-theme] .front::before {
+  content: '';
+  position: absolute;
+  inset: -8.75rem -0.75rem auto;
+  height: 11.5rem;
+  background:
+    url('../../src/themes/art/paper-bow.svg') center top / 200px 140px no-repeat,
+    linear-gradient(#13805f, #13805f) center bottom / 54px 3.5rem no-repeat,
+    linear-gradient(#a50d30, #a50d30) center bottom / 100% 3.5rem no-repeat;
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.4s ease-out;
+}
+[data-theme] .is-open .front {
+  transform: translateY(8.25rem);
+}
+[data-theme] .is-open .front::before {
+  opacity: 0;
+  transform: translateY(-16rem) rotate(-14deg);
+}
+[data-theme] .is-open .card {
+  opacity: 1;
+  transform: none;
+}
