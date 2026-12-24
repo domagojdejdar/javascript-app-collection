@@ -5,7 +5,7 @@ import { readCookie, setCookie } from './cookies';
 import { hmac, safeEqual } from './crypto';
 import { isLocal, type Env } from './env';
 import { empty, fail, readBody } from './http';
-import { signOut } from './sessions';
+import { forgetSession, signOut } from './sessions';
 
 const COOKIE = 'gate';
 const MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
@@ -58,13 +58,16 @@ export async function enterPassword(
   });
 }
 
-/** Removes this cookie too, when no cookies are wanted any more */
+/**
+ * Removes both cookies when they are no longer wanted. Also without a valid
+ * password cookie, for example after the password was changed. Then nothing
+ * reaches the database.
+ */
 export async function leave(request: Request, env: Env): Promise<Response> {
-  const response = await signOut(request, env);
-  response.headers.append(
-    'Set-Cookie',
-    setCookie(request, env, COOKIE, '', 0)
-  );
+  const response = (await isPastGate(request, env))
+    ? await signOut(request, env)
+    : forgetSession(request, env);
+  response.headers.append('Set-Cookie', setCookie(request, env, COOKIE, '', 0));
   return response;
 }
 

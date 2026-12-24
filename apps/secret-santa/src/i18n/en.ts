@@ -111,7 +111,7 @@ export default {
     full: {
       stored: {
         title: 'What is stored',
-        text: 'For each list, we store the names and email addresses of the people in it, the groups, and the draws with who gives to whom. We use this only to draw names and to tell everyone their match. We also store the email addresses of the people who create draws. When someone signs in, we store the network address (IP address) for a while, to limit how often anyone can try.',
+        text: 'For each list, we store the names and email addresses of the people in it, the groups, and the draws with who gives to whom. We use this only to draw names and to tell everyone their match. We also store the email addresses of the people who create draws. When someone signs in, we store the network address (IP address) to limit how often anyone can try. It is deleted when someone signs in a day or more later.',
       },
       access: {
         title: 'Who can see it',
@@ -123,7 +123,7 @@ export default {
       },
       duration: {
         title: 'How long it is kept',
-        text: 'A list stays until the person who created it deletes it. Draws keep a copy of the names and addresses from the day they were made, even if someone is removed from the list later. Older draws are deleted when there are more than the list keeps. Backups of the database can contain deleted data for some time.',
+        text: 'A list stays until the person who created it deletes it or loses their access to this website. Draws keep a copy of the names and addresses from the day they were made, even if someone is removed from the list later. Older draws are deleted when there are more than the list keeps. Backups of the database can contain deleted data for some time.',
       },
       removal: {
         title: 'How to have your data corrected or deleted',
@@ -494,7 +494,7 @@ export default {
       adminBadge: 'Admin',
       newEmail: 'Email address',
       add: 'Give access',
-      removePrompt: 'Remove access for {email}? They will be signed out right away.',
+      removePrompt: 'Remove access for {email}? They will be signed out right away, and all their lists and draws will be deleted.',
       modeTitle: 'Emails',
       modeHint: 'Sign-in codes are always sent.',
       logButton: 'Only log',

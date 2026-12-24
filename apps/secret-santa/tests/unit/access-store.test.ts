@@ -94,9 +94,6 @@ describe('getting into the full version', () => {
     answers['DELETE /api/gate'] = 'offline';
     expect(await access().leave()).toBe(false);
     expect(Alpine.store('globalModal').isOpen).toBe(true);
-    // Already gone
-    answers['DELETE /api/gate'] = [401, { error: 'password_required' }];
-    expect(await access().leave()).toBe(true);
   });
 
   it('goes from password to email to code to signed in', async () => {

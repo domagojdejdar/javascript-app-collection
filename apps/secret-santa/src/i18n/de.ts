@@ -111,7 +111,7 @@ export default {
     full: {
       stored: {
         title: 'Was gespeichert wird',
-        text: 'Zu jeder Liste speichern wir die Namen und E-Mail-Adressen der Personen, die Gruppen und die Auslosungen mit der Angabe, wer wen beschenkt. Wir verwenden das nur, um Namen auszulosen und allen ihr Ergebnis mitzuteilen. Außerdem speichern wir die E-Mail-Adressen der Personen, die Auslosungen erstellen. Bei einer Anmeldung speichern wir für einige Zeit die Netzwerkadresse (IP-Adresse), um die Zahl der Versuche zu begrenzen.',
+        text: 'Zu jeder Liste speichern wir die Namen und E-Mail-Adressen der Personen, die Gruppen und die Auslosungen mit der Angabe, wer wen beschenkt. Wir verwenden das nur, um Namen auszulosen und allen ihr Ergebnis mitzuteilen. Außerdem speichern wir die E-Mail-Adressen der Personen, die Auslosungen erstellen. Bei einer Anmeldung speichern wir die Netzwerkadresse (IP-Adresse), um die Zahl der Versuche zu begrenzen. Sie wird gelöscht, wenn sich frühestens einen Tag später wieder jemand anmeldet.',
       },
       access: {
         title: 'Wer es sehen kann',
@@ -123,7 +123,7 @@ export default {
       },
       duration: {
         title: 'Wie lange es gespeichert bleibt',
-        text: 'Eine Liste bleibt, bis die Person sie löscht, die sie erstellt hat. Auslosungen behalten eine Kopie der Namen und Adressen vom Tag der Auslosung, auch wenn jemand später von der Liste entfernt wird. Ältere Auslosungen werden gelöscht, sobald es mehr sind, als die Liste aufbewahrt. Sicherungen der Datenbank können gelöschte Daten noch einige Zeit enthalten.',
+        text: 'Eine Liste bleibt, bis die Person, die sie erstellt hat, sie löscht oder ihren Zugang zu dieser Website verliert. Auslosungen behalten eine Kopie der Namen und Adressen vom Tag der Auslosung, auch wenn jemand später von der Liste entfernt wird. Ältere Auslosungen werden gelöscht, sobald es mehr sind, als die Liste aufbewahrt. Sicherungen der Datenbank können gelöschte Daten noch einige Zeit enthalten.',
       },
       removal: {
         title: 'So lassen Sie Ihre Daten ändern oder löschen',
@@ -494,7 +494,7 @@ export default {
       adminBadge: 'Admin',
       newEmail: 'E-Mail-Adresse',
       add: 'Zugang geben',
-      removePrompt: 'Zugang für {email} entfernen? Die Person wird sofort abgemeldet.',
+      removePrompt: 'Zugang für {email} entfernen? Die Person wird sofort abgemeldet, und alle ihre Listen und Auslosungen werden gelöscht.',
       modeTitle: 'E-Mails',
       modeHint: 'Anmeldecodes werden immer gesendet.',
       logButton: 'Nur protokollieren',

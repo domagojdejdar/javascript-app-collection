@@ -111,7 +111,7 @@ export default {
     full: {
       stored: {
         title: 'Što se sprema',
-        text: 'Za svaki popis spremamo imena i adrese e-pošte osoba na njemu, grupe i izvlačenja s podatkom tko koga daruje. To koristimo samo za izvlačenje imena i da svakome javimo koga je izvukao. Spremamo i adrese e-pošte osoba koje izrađuju izvlačenja. Pri prijavi neko vrijeme čuvamo mrežnu adresu (IP adresu) kako bismo ograničili broj pokušaja.',
+        text: 'Za svaki popis spremamo imena i adrese e-pošte osoba na njemu, grupe i izvlačenja s podatkom tko koga daruje. To koristimo samo za izvlačenje imena i da svakome javimo koga je izvukao. Spremamo i adrese e-pošte osoba koje izrađuju izvlačenja. Pri prijavi spremamo mrežnu adresu (IP adresu) kako bismo ograničili broj pokušaja. Briše se kad se netko prijavi najmanje dan poslije.',
       },
       access: {
         title: 'Tko to može vidjeti',
@@ -123,7 +123,7 @@ export default {
       },
       duration: {
         title: 'Koliko se dugo čuva',
-        text: 'Popis ostaje dok ga ne izbriše osoba koja ga je izradila. Izvlačenja čuvaju kopiju imena i adresa od dana izvlačenja, čak i ako se netko poslije ukloni s popisa. Starija se izvlačenja brišu kad ih bude više nego što popis čuva. Sigurnosne kopije baze još neko vrijeme mogu sadržavati izbrisane podatke.',
+        text: 'Popis ostaje dok ga osoba koja ga je izradila ne izbriše ili dok ne izgubi pristup ovoj stranici. Izvlačenja čuvaju kopiju imena i adresa od dana izvlačenja, čak i ako se netko poslije ukloni s popisa. Starija se izvlačenja brišu kad ih bude više nego što popis čuva. Sigurnosne kopije baze još neko vrijeme mogu sadržavati izbrisane podatke.',
       },
       removal: {
         title: 'Kako ispraviti ili izbrisati svoje podatke',
@@ -494,7 +494,7 @@ export default {
       adminBadge: 'Admin',
       newEmail: 'Adresa e-pošte',
       add: 'Daj pristup',
-      removePrompt: 'Ukloniti pristup za {email}? Osoba će odmah biti odjavljena.',
+      removePrompt: 'Ukloniti pristup za {email}? Osoba će odmah biti odjavljena, a svi njezini popisi i izvlačenja bit će izbrisani.',
       modeTitle: 'E-poruke',
       modeHint: 'Kodovi za prijavu uvijek se šalju.',
       logButton: 'Samo bilježi',

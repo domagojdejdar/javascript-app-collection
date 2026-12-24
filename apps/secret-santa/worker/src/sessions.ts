@@ -66,10 +66,14 @@ export async function requireUser(
   return session;
 }
 
+/** Only takes the cookie away */
+export const forgetSession = (request: Request, env: Env): Response =>
+  empty({ 'Set-Cookie': setCookie(request, env, COOKIE, '', 0) });
+
 export async function signOut(request: Request, env: Env): Promise<Response> {
   const token = readCookie(request, env, COOKIE) ?? '';
   await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?')
     .bind(await sha256(token))
     .run();
-  return empty({ 'Set-Cookie': setCookie(request, env, COOKIE, '', 0) });
+  return forgetSession(request, env);
 }

@@ -197,12 +197,8 @@ export default () => ({
       await api('DELETE', '/api/gate');
     } catch (error) {
       const code = error instanceof ApiError ? error.code : '';
-      // Without the first cookie there is nothing to remove
-      if (code !== 'password_required') {
-        const { Alpine } = window as any;
-        Alpine.store('globalModal').alert(messageFor(code));
-        return false;
-      }
+      (window as any).Alpine.store('globalModal').alert(messageFor(code));
+      return false;
     }
     (window as any).Alpine.store('lists')?.forget();
     await this.refresh();

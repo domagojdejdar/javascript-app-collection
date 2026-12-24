@@ -44,10 +44,10 @@ async function handle(
   const route = `${request.method} ${new URL(request.url).pathname}`;
   if (route === 'GET /api/status') return status(request, env);
   if (route === 'POST /api/gate') return enterPassword(request, env);
+  if (route === 'DELETE /api/gate') return leave(request, env);
 
   const refused = await requireGate(request, env);
   if (refused) return refused;
-  if (route === 'DELETE /api/gate') return leave(request, env);
   if (route === 'POST /api/login/code') return requestCode(request, env, ctx);
   if (route === 'POST /api/login') return signIn(request, env);
 

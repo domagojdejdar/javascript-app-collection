@@ -57,7 +57,13 @@ describe('shared password', () => {
       const cookie = removed.find((text) => text.startsWith(`${name}=;`));
       expect(cookie, name).toContain('Max-Age=0');
     }
-    expect((await leave([])).status).toBe(401);
+    // Also cookies from before the shared password was changed
+    const old = await leave(['__Host-gate=1.old', '__Host-session=old'], {
+      // Without the password, nothing reaches the database
+      env: { DB: undefined },
+    });
+    expect(old.status).toBe(204);
+    expect(old.headers.getSetCookie()).toHaveLength(2);
     const foreign = { headers: { Origin: 'https://other.test' } };
     expect((await leave([gate], foreign)).status).toBe(403);
   });

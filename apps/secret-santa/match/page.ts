@@ -1,5 +1,6 @@
 import { decodeMatch, MATCH_PARAMETER } from '../src/shared/match-link';
 import type { Language } from '../src/shared/route';
+import { fitWords } from './fit';
 import { texts } from './texts';
 
 /** Names can have 50 letters */
@@ -52,6 +53,8 @@ export function showPage(
   const reveal = part('reveal');
   reveal.append(back, card, front);
 
+  const fitNames = () =>
+    main.querySelectorAll<HTMLElement>('h1, .receiver').forEach(fitWords);
   const note = line('p', text.careful, 'note');
   const button = line('button', text.reveal) as HTMLButtonElement;
   button.type = 'button';
@@ -65,6 +68,7 @@ export function showPage(
     } else {
       card.replaceChildren();
     }
+    fitNames();
     note.textContent = isOpen ? text.secret : text.careful;
     button.textContent = isOpen ? text.hide : text.reveal;
   });
@@ -75,4 +79,8 @@ export function showPage(
     note,
     button
   );
+  fitNames();
+  document.defaultView?.addEventListener('resize', fitNames);
+  // Letters have another width once their font is there
+  document.fonts?.addEventListener('loadingdone', fitNames);
 }
