@@ -13,8 +13,13 @@ import groupsStore from '@/stores/groups';
 import historyStore from '@/stores/history';
 import consentStore from '@/stores/consent';
 import i18nStore from '@/stores/i18n';
+import themeStore, { THEME_KEY } from '@/stores/theme';
 import participantsStore from '@/stores/participants';
 import { getCurrentPage } from '@/utils/router';
+
+vi.mock('@/themes', () => ({
+  loadStyle: async () => document.createElement('link'),
+}));
 
 const store = (name: string) => Alpine.store(name) as any;
 const json = (body: unknown, status = 200) =>
@@ -27,8 +32,13 @@ let lists: { id: string; name: string; peopleCount: number }[];
 let answers: Record<string, () => Promise<Response>>;
 let calls: string[];
 
+const THEMES: Record<string, string> = {
+  Office: 'gingerbread',
+  Family: 'straw-stars',
+};
+
 const content = (name: string) => ({
-  meta: { name, lastVersion: 0 },
+  meta: { name, lastVersion: 0, theme: THEMES[name] },
   participants: [
     { id: `${name}-p`, name: `${name} person`, email: 'p@b.co', createdAt: 1 },
   ],
@@ -85,6 +95,8 @@ describe('lists on screen', () => {
     Alpine.store('participants', participantsStore());
     Alpine.store('groups', groupsStore());
     Alpine.store('history', historyStore());
+    Alpine.store('theme', themeStore());
+    await store('theme').show('northern-lights');
     Alpine.store('lists', listsStore());
     Alpine.store('consent', consentStore());
     Alpine.store('consent').accept();
@@ -300,6 +312,81 @@ describe('lists on screen', () => {
     expect(store('lists').open?.name).toBe('Office');
     expect(calls).toContain('GET /api/lists/a');
     expect(store('participants').error).toMatch(/changed/);
+  });
+
+  describe('and their themes', () => {
+    const SAVE = 'PUT /api/lists/a/theme';
+
+    it('shows the theme of the open list, and its own one afterwards', async () => {
+      localStorage.setItem(THEME_KEY, 'glass-baubles');
+      await store('lists').openList('a');
+      await flush();
+      expect(store('theme').current).toBe('gingerbread');
+      expect(location.pathname).toContain('/en/gingerbread/');
+      await store('lists').closeList();
+      await flush();
+      expect(store('theme').current).toBe('glass-baubles');
+    });
+
+    it('saves a choice in the open list, otherwise in the browser', async () => {
+      await store('theme').choose('wrapping-paper');
+      expect(localStorage.getItem(THEME_KEY)).toBe('wrapping-paper');
+      await store('lists').openList('a');
+      await store('theme').choose('christmas-post');
+      expect(calls).toContain(SAVE);
+      expect(localStorage.getItem(THEME_KEY)).toBe('wrapping-paper');
+      await store('lists').closeList();
+      await store('theme').choose('straw-stars');
+      expect(calls.filter((call) => call.endsWith('/theme'))).toEqual([SAVE]);
+      expect(localStorage.getItem(THEME_KEY)).toBe('straw-stars');
+    });
+
+    it('goes back and says so if saving fails', async () => {
+      await store('lists').openList('a');
+      answers[SAVE] = () => json({ error: 'unavailable' }, 503);
+      await store('theme').choose('christmas-post');
+      expect(store('theme').current).toBe('gingerbread');
+      expect(store('theme').error).toContain('could not be saved');
+    });
+
+    it('saves two quick choices in their order', async () => {
+      await store('lists').openList('a');
+      let finish = () => {};
+      answers[SAVE] = () =>
+        new Promise((resolve) => {
+          finish = () => resolve(new Response(null, { status: 204 }));
+        });
+      const first = store('theme').choose('christmas-post');
+      await flush();
+      const second = store('theme').choose('straw-stars');
+      await flush();
+      expect(calls.filter((call) => call === SAVE)).toHaveLength(1);
+      finish();
+      await first;
+      await flush();
+      expect(calls.filter((call) => call === SAVE)).toHaveLength(2);
+      finish();
+      await second;
+      expect(store('theme').current).toBe('straw-stars');
+    });
+
+    it('ignores a late answer for a closed list', async () => {
+      await store('lists').openList('a');
+      let fail = () => {};
+      answers[SAVE] = () =>
+        new Promise((resolve) => {
+          fail = () => resolve(Response.json({}, { status: 503 }));
+        });
+      const choice = store('theme').choose('christmas-post');
+      await flush();
+      await store('lists').openList('b');
+      await flush();
+      fail();
+      await choice;
+      expect(store('theme').current).toBe('straw-stars');
+      expect(store('theme').error).toBeNull();
+      expect(store('lists').open?.name).toBe('Family');
+    });
   });
 
   it('leaves nothing behind after signing out', async () => {

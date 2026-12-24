@@ -6,6 +6,7 @@ import {
   normalizeName,
   validateListName,
 } from '../../src/shared/rules';
+import { isTheme } from '../../src/shared/themes';
 import { handleDraws, readDraws } from './draws';
 import { handleEmails } from './emails';
 import type { Env } from './env';
@@ -21,6 +22,7 @@ export interface ListRow {
   draw_name: string;
   current_draw_id: string | null;
   history_limit: number;
+  theme: string;
 }
 
 /** Finds a list by its ID and owner together */
@@ -30,7 +32,7 @@ export function requireList(
   listId: string
 ): Promise<ListRow | null> {
   return env.DB.prepare(
-    `SELECT id, name, draw_name, current_draw_id, history_limit
+    `SELECT id, name, draw_name, current_draw_id, history_limit, theme
      FROM lists WHERE id = ? AND user_id = ?`
   )
     .bind(listId, userId)
@@ -103,7 +105,7 @@ async function showList(env: Env, list: ListRow): Promise<Response> {
     readDraws(env, list.id),
   ]);
   const rest = JSON.stringify({
-    meta,
+    meta: { ...meta, theme: list.theme },
     participants,
     groups,
     currentDrawId: list.current_draw_id,
@@ -111,6 +113,19 @@ async function showList(env: Env, list: ListRow): Promise<Response> {
   });
   // The draws are JSON text already
   return jsonText(`${rest.slice(0, -1)},"draws":${draws}}`);
+}
+
+async function setTheme(
+  request: Request,
+  env: Env,
+  listId: string
+): Promise<Response> {
+  const theme = (await readBody(request))?.theme;
+  if (!isTheme(theme)) return fail(400, 'bad_request');
+  await env.DB.prepare('UPDATE lists SET theme = ? WHERE id = ?')
+    .bind(theme, listId)
+    .run();
+  return empty();
 }
 
 /** Returns null if the call is not about lists */
@@ -146,6 +161,7 @@ export async function handleLists(
   if (!list) return null;
   if (!rest && method === 'GET') return showList(env, list);
   const route = `${method} ${rest}`;
+  if (route === 'PUT /theme') return setTheme(request, env, list.id);
   return (
     (await handleSetup(route, request, env, list)) ??
     (await handleEmails(route, request, env, list, session.user.email, ctx)) ??

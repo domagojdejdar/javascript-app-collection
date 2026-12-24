@@ -11,6 +11,7 @@ import drawStore from '@/stores/draw';
 import groupsStore from '@/stores/groups';
 import historyStore from '@/stores/history';
 import consentStore from '@/stores/consent';
+import themeStore from '@/stores/theme';
 import i18nStore from '@/stores/i18n';
 import participantsStore from '@/stores/participants';
 import { navigateTo } from '@/utils/router';
@@ -111,6 +112,7 @@ describe('emails on screen', () => {
     Alpine.store('groups', groupsStore());
     Alpine.store('history', historyStore());
     Alpine.store('lists', listsStore());
+    Alpine.store('theme', themeStore());
     Alpine.store('consent', consentStore());
     Alpine.store('consent').accept();
     Alpine.store('access', accessStore());

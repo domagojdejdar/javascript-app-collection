@@ -10,6 +10,8 @@ export interface DrawMeta {
   name: string;
   /** Highest version drawn so far under this name, 0 before the first */
   lastVersion: number;
+  /** Only in saved lists, which have their own look */
+  theme?: string;
 }
 
 export interface AppSnapshot {

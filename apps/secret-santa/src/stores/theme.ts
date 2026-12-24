@@ -31,15 +31,15 @@ export const startTheme = (): ThemeId =>
 export default () => ({
   current: null as ThemeId | null,
   options: THEMES,
-  failed: false,
+  failure: null as 'loadFailed' | 'saveFailed' | null,
   /** Tells late answers apart */
   turn: 0,
   /** Replaced while a list with its own theme is open */
   saveChoice: null as ((theme: ThemeId) => Promise<boolean>) | null,
 
   get error(): string | null {
-    return this.failed
-      ? (window as any).Alpine.store('i18n').t('theme.loadFailed')
+    return this.failure
+      ? (window as any).Alpine.store('i18n').t(`theme.${this.failure}`)
       : null;
   },
 
@@ -62,7 +62,7 @@ export default () => ({
    */
   async show(theme: ThemeId): Promise<boolean> {
     const turn = ++this.turn;
-    this.failed = false;
+    this.failure = null;
     if (theme === this.current) return true;
     try {
       const style = await loadStyle(theme);
@@ -71,7 +71,7 @@ export default () => ({
         return false;
       }
     } catch {
-      if (turn === this.turn) this.failed = true;
+      if (turn === this.turn) this.failure = 'loadFailed';
       return false;
     }
     this.apply(theme);
@@ -94,6 +94,7 @@ export default () => ({
     const isSaved = this.saveChoice
       ? await this.saveChoice(theme)
       : saveInBrowser(theme);
-    if (!isSaved && turn === this.turn && before) await this.show(before);
+    if (isSaved || turn !== this.turn || !before) return;
+    if (await this.show(before)) this.failure = 'saveFailed';
   },
 });

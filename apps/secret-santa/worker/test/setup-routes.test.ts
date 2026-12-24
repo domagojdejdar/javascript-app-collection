@@ -56,7 +56,7 @@ describe('people and groups', () => {
       createdAt: expect.any(Number),
     });
     expect(await setup()).toEqual({
-      meta: { name: 'Office', lastVersion: 0 },
+      meta: { name: 'Office', lastVersion: 0, theme: 'knitted-jumper' },
       participants: [saved],
       groups: [],
       currentDrawId: null,

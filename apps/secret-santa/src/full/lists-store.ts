@@ -2,6 +2,7 @@
  * Alpine.js store for the saved lists and the one that is open
  */
 import { storage as openStorage, useStorage } from '@/storage';
+import { isTheme, type ThemeId } from '@/shared/themes';
 import type { AppSnapshot } from '@/storage/types';
 import { showSnapshot } from '@/stores/draw';
 import { showConfirm } from '@/utils/modal';
@@ -28,6 +29,7 @@ const EMPTY: AppSnapshot = {
 };
 
 const access = () => (window as any).Alpine.store('access');
+const look = () => (window as any).Alpine.store('theme');
 
 /** Replaces the storage, so late answers for the last list are ignored */
 function switchTo(listId: string, call: typeof api) {
@@ -131,6 +133,21 @@ export default () => ({
     this.open = { id, name: list.name };
     sessionStorage.setItem(OPEN_LIST, id);
     navigateTo('participants');
+
+    const { theme } = snapshot.meta;
+    if (isTheme(theme)) void look().show(theme);
+    // One after the other, so the last choice is the one that stays
+    let saving: Promise<unknown> = Promise.resolve();
+    look().saveChoice = (choice: ThemeId): Promise<boolean> => {
+      const saved = saving.then(() =>
+        this.callFrom(id, 'PUT', `/api/lists/${id}/theme`, { theme: choice })
+      );
+      saving = saved.catch(() => {});
+      return saved.then(
+        () => true,
+        () => false
+      );
+    };
   },
 
   /** A call for the open list. Handles what concerns more than one field. */
@@ -176,6 +193,10 @@ export default () => ({
 
   /** Leave the list, keeping nothing of it in memory */
   close(): void {
+    if (this.open) {
+      look().saveChoice = null;
+      void look().show(look().ownTheme());
+    }
     this.open = null;
     switchTo('none', api);
     // Also closes any window with a match

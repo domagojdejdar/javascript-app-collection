@@ -20,6 +20,7 @@ export default {
     label: 'Theme',
     loadFailed:
       'This theme could not be loaded. Check your connection and try again.',
+    saveFailed: 'This theme could not be saved. Try again.',
     names: {
       'knitted-jumper': 'Knitted jumper',
       'christmas-post': 'Christmas post',

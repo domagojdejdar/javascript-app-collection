@@ -128,5 +128,9 @@ describe('choosing a theme', () => {
     await theme().choose('straw-stars');
     expect(theme().current).toBe('gingerbread');
     expect(styles()).toEqual(['gingerbread']);
+    expect(theme().error).toContain('could not be saved');
+    theme().saveChoice = null;
+    await theme().choose('straw-stars');
+    expect(theme().error).toBeNull();
   });
 });

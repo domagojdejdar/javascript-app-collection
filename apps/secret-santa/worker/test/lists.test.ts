@@ -89,6 +89,28 @@ describe('lists', () => {
     expect((await ivan.post('/api/lists', { name: 'A3' })).status).toBe(201);
   });
 
+  it('has a theme for each list', async () => {
+    const path = await newList(ana);
+    const other = await newList(ana, 'Family');
+    const themeOf = async (list: string) =>
+      (await (await ana.get(list)).json<{ meta: { theme: string } }>()).meta
+        .theme;
+    expect(await themeOf(path)).toBe('knitted-jumper');
+
+    const choose = (theme: unknown) => ana.put(`${path}/theme`, { theme });
+    expect((await choose('gingerbread')).status).toBe(204);
+    expect((await choose('straw-stars')).status).toBe(204);
+    expect(await themeOf(path)).toBe('straw-stars');
+    expect(await themeOf(other)).toBe('knitted-jumper');
+
+    for (const wrong of ['disco', '', 5, null, undefined]) {
+      expect((await choose(wrong)).status, String(wrong)).toBe(400);
+    }
+    const foreign = await ivan.put(`${path}/theme`, { theme: 'gingerbread' });
+    expect(foreign.status).toBe(404);
+    expect(await themeOf(path)).toBe('straw-stars');
+  });
+
   it("hides other users' lists, from admins too", async () => {
     const path = await newList(ana);
     const admin = await signInAs('admin@example.com', 1);
