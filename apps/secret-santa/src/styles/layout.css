@@ -618,6 +618,9 @@ input[type='checkbox'] {
 .policy-title {
   font-size: clamp(2.125rem, 4.4vw, 3.25rem);
 }
+.policy h2 {
+  hyphens: manual;
+}
 .divided > li {
   padding-block: 1rem;
   border-top: 2px solid var(--line);

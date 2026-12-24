@@ -1,9 +1,9 @@
 <div
   id="cookie-policy"
   x-data
-  x-show="$store.consent.showsPolicy"
-  x-effect="$store.consent.showsPolicy && setTimeout(() => $refs.title.focus(), 20)"
-  @keydown.escape.window="$store.consent.showsPolicy && $store.consent.closePolicy()"
+  x-show="$store.consent.page === 'cookies'"
+  x-effect="$store.consent.page === 'cookies' && setTimeout(() => $refs.title.focus(), 20)"
+  @keydown.escape.window="$store.consent.page === 'cookies' && $store.consent.closePolicy()"
   class="policy"
   role="dialog"
   aria-modal="true"
@@ -71,7 +71,7 @@
     <h2 id="cookie-banner-title" class="mb-2" x-text="$t('cookies.banner.' + $store.consent.version + '.title')"></h2>
     <p class="mb-4">
       <span x-text="$t('cookies.banner.' + $store.consent.version + '.text')"></span>
-      <button type="button" x-show="!$store.consent.showsPolicy" @click="$store.consent.openPolicy()" class="link" x-text="$t('cookies.banner.policy')"></button>
+      <button type="button" x-show="$store.consent.page !== 'cookies'" @click="$store.consent.openPolicy()" class="link" x-text="$t('cookies.banner.policy')"></button>
     </p>
 
     <template x-if="$store.consent.categories.length === 0">

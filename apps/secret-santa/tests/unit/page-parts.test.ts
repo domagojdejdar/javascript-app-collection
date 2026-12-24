@@ -45,6 +45,11 @@ describe('page of each version', () => {
       expect(times(page, 'id="cookie-banner"')).toBe(1);
       expect(times(page, 'id="cookie-policy"')).toBe(1);
       expect(page).toContain('$store.consent.openPolicy()');
+      expect(times(page, 'id="privacy-notice"')).toBe(1);
+      // In the menu, and next to the sign-in form
+      expect(times(page, "$store.consent.openPolicy('privacy')")).toBe(
+        isFull ? 2 : 1
+      );
     }
   });
 

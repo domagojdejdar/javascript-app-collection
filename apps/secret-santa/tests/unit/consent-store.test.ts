@@ -180,6 +180,19 @@ describe('the policy', () => {
     expect(location.pathname + location.hash).toBe('/hr/gingerbread/');
   });
 
+  it('is a different page than the privacy notice', () => {
+    history.replaceState(null, '', '/hr/gingerbread/#privacy');
+    const store = visit();
+    expect(store.page).toBe('privacy');
+    expect(store.showsPolicy).toBe(true);
+    store.openPolicy();
+    expect([store.page, location.hash]).toEqual(['cookies', '#cookies']);
+    store.openPolicy('privacy');
+    expect([store.page, location.hash]).toEqual(['privacy', '#privacy']);
+    store.closePolicy();
+    expect([store.page, location.hash]).toEqual([null, '']);
+  });
+
   it('closes with the back button', () => {
     const store = visit();
     store.openPolicy();

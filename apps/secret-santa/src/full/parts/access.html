@@ -142,7 +142,10 @@
 
       <p id="access-error" x-show="$store.access.error" x-text="$store.access.error" class="error mt-4" role="alert" x-cloak></p>
       <button x-show="$store.access.step === 'unavailable'" type="button" @click="$store.access.refresh()" class="btn mt-4" x-text="$t('access.tryAgain')" x-cloak></button>
-      <button type="button" @click="$store.consent.openPolicy()" class="link small block mt-10" x-text="$t('cookies.menu')"></button>
+      <div class="flex flex-wrap gap-x-6 gap-y-2 mt-10">
+        <button type="button" @click="$store.consent.openPolicy()" class="link small" x-text="$t('cookies.menu')"></button>
+        <button type="button" @click="$store.consent.openPolicy('privacy')" class="link small" x-text="$t('privacy.title')"></button>
+      </div>
     </div>
   </main>
 </div>

@@ -52,6 +52,7 @@
             <div class="menu-part">
               <button type="button" x-show="hasSessionData" class="menu-item" @click="closeMenu(); resetCurrentSession()" x-text="$t('config.resetSession.button')"></button>
               <button type="button" class="menu-item" @click="closeMenu(); $nextTick(() => $store.consent.openPolicy())" x-text="$t('cookies.menu')"></button>
+              <button type="button" class="menu-item" @click="closeMenu(); $nextTick(() => $store.consent.openPolicy('privacy'))" x-text="$t('privacy.title')"></button>
             </div>
           </dialog>
         </div>
@@ -558,6 +559,7 @@
       </footer>
     </div>
 
+    <!-- part:privacy -->
     <!-- part:cookies -->
     <!-- Global Modal (replaces alert/confirm). The text gets the focus, so
          pressing Enter by accident never confirms anything. -->

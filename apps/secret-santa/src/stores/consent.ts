@@ -9,9 +9,13 @@ import {
   type OptionalCategory,
   type StoredItem,
 } from '@/shared/cookies';
+import { PRIVACY_CHANGED, PRIVACY_SECTIONS } from '@/shared/privacy';
 
 export const CONSENT_KEY = 'secret-santa-consent';
-const POLICY_HASH = '#cookies';
+type Page = 'cookies' | 'privacy';
+const PAGES: Page[] = ['cookies', 'privacy'];
+const pageInAddress = (): Page | null =>
+  PAGES.find((page) => location.hash === `#${page}`) ?? null;
 const ASK_AGAIN_AFTER = 365 * 24 * 60 * 60 * 1000;
 const OPTIONAL: OptionalCategory[] = ['statistics', 'marketing'];
 
@@ -76,7 +80,8 @@ export default ({
     changed,
     consent: null as Consent | null,
     isOpen: false,
-    showsPolicy: false,
+    /** The page that is open: the cookie policy or the privacy notice */
+    page: null as Page | null,
     /** What is ticked in the banner */
     draft: { statistics: false, marketing: false },
     /** Removes the cookies only the backend can. False if that failed. */
@@ -85,9 +90,9 @@ export default ({
     init(): void {
       this.use(readConsent(changed));
       this.isOpen = !this.isDecided;
-      this.showsPolicy = location.hash === POLICY_HASH;
+      this.page = pageInAddress();
       window.addEventListener('hashchange', () => {
-        this.showsPolicy = location.hash === POLICY_HASH;
+        this.page = pageInAddress();
       });
       // Answered in another tab
       window.addEventListener('storage', ({ key }) => {
@@ -95,6 +100,17 @@ export default ({
         this.use(readConsent(changed));
         this.isOpen = !this.isDecided;
       });
+    },
+
+    get showsPolicy(): boolean {
+      return this.page !== null;
+    },
+
+    get privacy(): { changed: string; sections: string[] } {
+      return {
+        changed: PRIVACY_CHANGED,
+        sections: PRIVACY_SECTIONS[this.version as 'free' | 'full'],
+      };
     },
 
     get isDecided(): boolean {
@@ -197,10 +213,13 @@ export default ({
       this.isOpen = true;
     },
 
-    openPolicy(): void {
-      focusedBefore = document.activeElement as HTMLElement | null;
-      location.hash = POLICY_HASH;
-      this.showsPolicy = true;
+    openPolicy(page: Page = 'cookies'): void {
+      // From one to the other, the way back stays the same
+      if (!this.page) {
+        focusedBefore = document.activeElement as HTMLElement | null;
+      }
+      location.hash = page;
+      this.page = page;
     },
 
     closePolicy(): void {
@@ -209,7 +228,7 @@ export default ({
         '',
         location.pathname + location.search
       );
-      this.showsPolicy = false;
+      this.page = null;
       // After the page behind it can be used again
       setTimeout(() => focusedBefore?.focus());
     },

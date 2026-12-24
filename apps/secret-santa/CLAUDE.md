@@ -20,3 +20,13 @@ This includes cookies set by other companies' scripts. The tests cannot see thos
 - Refusing must not turn off any feature. Signing in depends on the necessary cookies only.
 - Never send the value of `myDrawResult`. It contains a match.
 - Mention the company that gets the data in the policy texts.
+
+## Privacy notice
+
+`privacy` in `src/i18n/en.ts`, `de.ts` and `hr.ts` says what is stored about people, who receives it, how long it is kept and how to have it deleted.
+
+Whenever one of these changes (a new table or column, another email service such as Mailjet or Brevo, logs, statistics), in the same commit:
+
+1. Change the texts in all three languages. They must stay true and short.
+2. Set `PRIVACY_CHANGED` in `src/shared/privacy.ts` to today.
+3. Run the tests. After a new migration, put its fingerprint into `tests/unit/privacy.test.ts`, even if the texts needed no change.
