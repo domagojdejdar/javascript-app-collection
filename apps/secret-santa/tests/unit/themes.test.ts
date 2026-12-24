@@ -29,12 +29,13 @@ const COLOURS = [
   'quiet-ink',
   'match',
   'danger',
+  'ground-danger',
 ];
 const OTHERS = ['radius', 'font-title', 'font-body', 'title-weight'];
 const PAIRS = [
   ['ground', 'ink'],
   ['ground', 'muted'],
-  ['ground', 'danger'],
+  ['ground', 'ground-danger'],
   ['surface', 'surface-ink'],
   ['surface', 'match'],
   ['surface', 'danger'],
@@ -56,15 +57,37 @@ function contrast(a: string, b: string): number {
   return (high + 0.05) / (low + 0.05);
 }
 
+/** 'selector|property' for every declaration, without media queries */
+function declarations(css: string): string[] {
+  return [
+    ...css.replace(/\/\*[^]*?\*\//g, '').matchAll(/([^{};]+)\{([^{}]*)\}/g),
+  ].flatMap(([, selectors, body]) =>
+    selectors.split(',').flatMap((selector) =>
+      [...body.matchAll(/(?:^|;)\s*([a-z-]+)\s*:/g)].map(
+        // background-color and background count as the same property
+        ([, name]) => `${selector.trim()}|${name.replace(/^(\w+)-.*/, '$1')}`
+      )
+    )
+  );
+}
+
 it('measures contrast correctly', () => {
   expect(contrast('#000000', '#ffffff')).toBeCloseTo(21);
   expect(contrast('#767676', '#ffffff')).toBeCloseTo(4.54, 1);
 });
 
-it('only has themes that can be chosen', () => {
-  for (const file of files) {
-    expect(THEMES).toContain(file.replace('.css', ''));
-  }
+it('has a stylesheet for every theme that can be chosen, and no other', () => {
+  const names = files.map((file) => file.replace('.css', ''));
+  expect(names.sort()).toEqual([...THEMES].sort());
+});
+
+it('shows people as tiles in two themes, and only up to 11 people', () => {
+  const tiles = files.filter((file) =>
+    readFileSync(`${FOLDER}/${file}`, 'utf8').includes(
+      '.people-draw:not(.is-compact)'
+    )
+  );
+  expect(tiles.sort()).toEqual(['advent-calendar.css', 'wrapping-paper.css']);
 });
 
 describe.each(files)('%s', (file) => {
@@ -83,6 +106,14 @@ describe.each(files)('%s', (file) => {
   it.each(PAIRS)('is readable: %s and %s', (back, front) => {
     const value = contrast(token(back)!, token(front)!);
     expect(value).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('wins over the layout, whichever file loads first', () => {
+    const layout = new Set(
+      declarations(readFileSync('src/styles/layout.css', 'utf8'))
+    );
+    const equal = declarations(css).filter((entry) => layout.has(entry));
+    expect(equal).toEqual([]);
   });
 
   it('has all its files and asks no other website for any', () => {

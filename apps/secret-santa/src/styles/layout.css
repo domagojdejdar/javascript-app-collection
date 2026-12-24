@@ -8,7 +8,7 @@ body {
   background: var(--ground);
   color: var(--ink);
   --link: var(--ink);
-  --wrong: var(--danger);
+  --wrong: var(--ground-danger);
   font: 500 1.0625rem/1.5 var(--font-body, system-ui, sans-serif);
 }
 
@@ -210,8 +210,13 @@ input[type='checkbox'] {
   display: flex;
 }
 @media (min-width: 48rem) {
-  .topnav,
   .header-look {
+    display: flex;
+  }
+}
+/* On tablets the long German names need the room */
+@media (min-width: 62rem) {
+  .topnav {
     display: flex;
   }
 }

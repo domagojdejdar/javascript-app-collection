@@ -1,0 +1,136 @@
+/* Post box yellow, stamps, postmarks and an airmail envelope. */
+@import '@fontsource/barlow/500.css';
+@import '@fontsource/barlow/600.css';
+@import '@fontsource/barlow/700.css';
+@import '@fontsource/barlow-condensed/700.css';
+
+:root {
+  --ground: #ffffff;
+  --ink: #14284b;
+  --muted: #45557a;
+  --surface: #ffffff;
+  --surface-ink: #14284b;
+  --line: #14284b;
+  --header: #ffcb05;
+  --header-ink: #14284b;
+  --panel: #ffffff;
+  --panel-ink: #14284b;
+  --panel-action: #c8202f;
+  --panel-action-ink: #ffffff;
+  --action: #14284b;
+  --action-ink: #ffffff;
+  --quiet: #ffe27a;
+  --quiet-ink: #14284b;
+  --match: #14284b;
+  --danger: #b3172a;
+  --ground-danger: #b3172a;
+  --radius: 0.1875rem;
+  --font-title: 'Barlow Condensed', sans-serif;
+  --font-body: Barlow, system-ui, sans-serif;
+  --title-weight: 700;
+}
+
+[data-theme] {
+  --edge: repeating-linear-gradient(
+    120deg,
+    #c8202f 0 16px,
+    #ffffff 16px 28px,
+    #2c5aa0 28px 44px,
+    #ffffff 44px 56px
+  );
+}
+[data-theme] .page-title {
+  font-size: clamp(3.25rem, 8.4vw, 6.75rem);
+  line-height: 0.9;
+  letter-spacing: -0.015em;
+}
+[data-theme] .is-short .page-title {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+}
+[data-theme] h2 {
+  font-size: 2.125rem;
+}
+
+.site-header {
+  display: flex;
+  flex-direction: column;
+}
+.header-art {
+  order: 1;
+  height: 120px;
+  margin: 0 1.25rem 1rem;
+  background: url('./art/post-stamps.svg') left center / auto 100% no-repeat;
+}
+@media (min-width: 62rem) {
+  .site-header:not(.is-short) .header-art {
+    position: absolute;
+    right: max(1.25rem, calc((100% - 72.5rem) / 2));
+    bottom: 1.5rem;
+    width: 400px;
+    height: 200px;
+    margin: 0;
+  }
+  .site-header:not(.is-short) .page-header {
+    min-height: 15rem;
+    padding-right: max(27.5rem, calc((100% - 72.5rem) / 2 + 26rem));
+  }
+}
+
+[data-theme] .is-short .header-art {
+  height: 12px;
+  margin: 0;
+  background: var(--edge);
+}
+
+[data-theme] .panel {
+  padding: 0.75rem;
+  border-radius: 0;
+  background: var(--edge);
+}
+.panel-body,
+.cookie-body {
+  background: var(--panel);
+}
+.panel-art + .panel-body,
+.panel-art + .panel-body + .panel-body:not(.panel-next) {
+  background: var(--panel) url('./art/post-candle.svg') right 1rem top 1rem
+    no-repeat;
+}
+.panel-art + .panel-body h2,
+.panel-art + .panel-body + .panel-body:not(.panel-next) h2 {
+  min-height: 4.25rem;
+  padding-right: 5rem;
+}
+[data-theme] .cookie-banner {
+  padding: 0.75rem 0 0;
+}
+
+[data-theme] .people {
+  gap: 0;
+}
+[data-theme] .person {
+  padding: 0.8125rem 0;
+  border-bottom: 2px solid var(--line);
+  border-radius: 0;
+}
+[data-theme] .person-mark {
+  display: none;
+}
+[data-theme] .person-name {
+  font: 700 1.6875rem/1.1 var(--font-title);
+}
+[data-theme] .person-check {
+  border: 2px solid var(--line);
+  background: var(--surface);
+}
+[data-theme] .person-wide {
+  padding: 0.875rem 1rem;
+  background: #ffcb05;
+  --wrong: var(--ink);
+}
+[data-theme] .match-name {
+  width: fit-content;
+  margin-block: 0.25rem;
+  padding: 0.125rem 0.625rem;
+  background: var(--surface);
+}

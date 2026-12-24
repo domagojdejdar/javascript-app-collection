@@ -1,0 +1,219 @@
+/* Printed paper, a ribbon and parcels with name tags. */
+@import '@fontsource/baloo-2/500.css';
+@import '@fontsource/baloo-2/700.css';
+@import '@fontsource/baloo-2/800.css';
+
+:root {
+  --ground: #ffd3dc;
+  --ink: #43081a;
+  --muted: #6b2138;
+  --surface: #ffffff;
+  --surface-ink: #43081a;
+  --line: #f0a3b4;
+  --header: #ffffff;
+  --header-ink: #43081a;
+  --panel: #ffffff;
+  --panel-ink: #43081a;
+  --panel-action: #0c5b45;
+  --panel-action-ink: #ffffff;
+  --action: #43081a;
+  --action-ink: #ffffff;
+  --quiet: #ffd3dc;
+  --quiet-ink: #43081a;
+  --match: #c4123a;
+  --danger: #b3172a;
+  --ground-danger: #a01226;
+  --radius: 0.5rem;
+  --font-title: 'Baloo 2', sans-serif;
+  --font-body: 'Baloo 2', system-ui, sans-serif;
+  --title-weight: 700;
+}
+
+[data-theme] {
+  --edge: max(1.25rem, calc((100% - 72.5rem) / 2));
+}
+[data-theme] .btn {
+  border-radius: 1.75rem;
+}
+
+/* The header is a wrapped parcel, its texts are on labels */
+[data-theme] .site-header {
+  padding-top: 1.25rem;
+  padding-bottom: 6.5rem;
+  background: #c4123a url('./art/paper.svg');
+}
+[data-theme] .site-header.is-short {
+  padding-bottom: 1.5rem;
+}
+[data-theme] .topbar {
+  margin-inline: var(--edge);
+  padding: 0.375rem 1.5rem;
+  border-radius: 1.75rem;
+  background: var(--header);
+}
+.header-art {
+  position: absolute;
+  top: 0;
+  right: 16%;
+  bottom: 0;
+  width: 54px;
+  background: #0c5b45;
+}
+.header-art::after {
+  content: '';
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  width: 130px;
+  height: 91px;
+  background: url('./art/paper-bow.svg') center / contain no-repeat;
+  transform: translateX(-50%);
+}
+.is-short .header-art::after {
+  display: none;
+}
+[data-theme] .page-header {
+  width: fit-content;
+  max-width: min(40rem, calc(100% - 2.5rem));
+  margin: 1.5rem var(--edge) 0;
+  padding: 1.25rem 4rem 1.375rem 1.5rem;
+  border-radius: 0.875rem 4rem 4rem 0.875rem;
+  background: var(--header);
+}
+.page-header::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 0.625rem);
+  right: 1.375rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: #c4123a;
+}
+[data-theme] .page-title {
+  font-weight: 800;
+  font-size: clamp(2.375rem, 5vw, 3.625rem);
+}
+[data-theme] .is-short .page-title {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+}
+@media (min-width: 62rem) {
+  [data-theme] .site-header:not(.is-short) {
+    padding-bottom: 2.75rem;
+  }
+  .site-header:not(.is-short) .page-header {
+    margin-top: 2.25rem;
+  }
+  .header-art::after {
+    bottom: 2.75rem;
+    width: 220px;
+    height: 154px;
+  }
+}
+.panel-art {
+  height: 36px;
+  background: #c4123a url('./art/paper.svg');
+}
+
+.person,
+.person-mark {
+  --tile: #c4123a;
+  --tile-ink: #ffffff;
+  --ribbon: #ffd3dc;
+}
+.person:nth-of-type(6n + 2),
+.person:nth-of-type(6n + 2) .person-mark {
+  --tile: #0c5b45;
+  --ribbon: #ffb63d;
+}
+.person:nth-of-type(6n + 3),
+.person:nth-of-type(6n + 3) .person-mark {
+  --tile: #ff9fb3;
+  --tile-ink: #43081a;
+  --ribbon: #c4123a;
+}
+.person:nth-of-type(6n + 4),
+.person:nth-of-type(6n + 4) .person-mark {
+  --tile: #ffb63d;
+  --tile-ink: #43081a;
+  --ribbon: #0c5b45;
+}
+.person:nth-of-type(6n + 5),
+.person:nth-of-type(6n + 5) .person-mark {
+  --tile: #ff9fb3;
+  --tile-ink: #43081a;
+  --ribbon: #0c5b45;
+}
+.person:nth-of-type(6n),
+.person:nth-of-type(6n) .person-mark {
+  --ribbon: #ffb63d;
+}
+.person-mark {
+  background: var(--tile);
+  color: var(--tile-ink);
+}
+
+/* Up to 11 people: a parcel for each */
+.people-draw:not(.is-compact) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 1.125rem;
+}
+.people-draw:not(.is-compact) .person {
+  flex-flow: column nowrap;
+  align-items: stretch;
+  gap: 0.625rem;
+  padding: 1rem;
+  overflow: hidden;
+  border-radius: 0.375rem;
+  background: var(--tile);
+  color: var(--tile-ink);
+  --ink: var(--tile-ink);
+  --link: var(--tile-ink);
+  --wrong: var(--tile-ink);
+}
+@media (min-width: 36rem) {
+  .people-draw:not(.is-compact) .person {
+    min-height: 12.75rem;
+  }
+}
+.people-draw:not(.is-compact) .person::before {
+  content: '';
+  order: 1;
+  flex: none;
+  height: 1rem;
+  margin-inline: -1rem;
+  background: var(--ribbon);
+}
+.people-draw:not(.is-compact) .person-mark {
+  display: none;
+}
+.people-draw:not(.is-compact) .person-text {
+  flex: none;
+}
+.people-draw:not(.is-compact) .person-name {
+  font: 700 1.5625rem/1.1 var(--font-title);
+}
+.people-draw:not(.is-compact) .person-wide {
+  order: 2;
+  flex: none;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--surface-ink);
+  --ink: var(--surface-ink);
+  --link: var(--surface-ink);
+  --wrong: var(--danger);
+}
+.people-draw:not(.is-compact) .person-actions {
+  order: 3;
+  flex: none;
+}
+.people-draw:not(.is-compact) .person-check {
+  order: 4;
+  align-self: flex-end;
+  margin-top: auto;
+  padding-inline: 1.125rem;
+  background: #ffffff;
+  color: #43081a;
+}

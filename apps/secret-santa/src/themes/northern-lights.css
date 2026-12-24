@@ -1,0 +1,91 @@
+/* A clear night, snow and lit windows. */
+@import '@fontsource/lexend/500.css';
+@import '@fontsource/lexend/600.css';
+@import '@fontsource/lexend/700.css';
+
+:root {
+  --ground: #0f2a44;
+  --ink: #eaf6f7;
+  --muted: #b9d3dc;
+  --surface: #17405a;
+  --surface-ink: #eaf6f7;
+  --line: #3b6883;
+  --header: #0a1c33;
+  --header-ink: #ffffff;
+  --panel: #17405a;
+  --panel-ink: #eaf6f7;
+  --panel-action: #7df0c0;
+  --panel-action-ink: #06231f;
+  --action: #7df0c0;
+  --action-ink: #06231f;
+  --quiet: #eaf6f7;
+  --quiet-ink: #0a1c33;
+  --match: #ffd873;
+  --danger: #ffb8b0;
+  --ground-danger: #ffb8b0;
+  --radius: 0.75rem;
+  --font-title: Lexend, sans-serif;
+  --font-body: Lexend, system-ui, sans-serif;
+  --title-weight: 600;
+}
+
+[data-theme] {
+  color-scheme: dark;
+}
+
+.site-header {
+  display: flex;
+  flex-direction: column;
+}
+.header-art {
+  order: 1;
+  height: 220px;
+  background: url('./art/lights-sky.svg') right bottom / max(100%, 761px) auto
+    no-repeat;
+}
+@media (min-width: 62rem) {
+  .site-header:not(.is-short) .header-art {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    background-size: max(100%, 1280px) auto;
+  }
+  .site-header:not(.is-short) .page-header {
+    padding-top: 2.75rem;
+    padding-right: 50%;
+    padding-bottom: max(9.5rem, 12vw);
+  }
+}
+
+[data-theme] .page-title {
+  font-size: clamp(2.625rem, 5.2vw, 4.25rem);
+  line-height: 1.05;
+}
+[data-theme] .is-short .page-title {
+  font-size: clamp(2rem, 4vw, 2.875rem);
+}
+[data-theme] .is-short .header-art,
+.panel-art {
+  height: 56px;
+  background: #0a1c33 url('./art/lights-pines.svg') left bottom repeat-x;
+}
+[data-theme] h2 {
+  font-size: 1.6875rem;
+}
+[data-theme] .side-menu,
+[data-theme] .look-list {
+  background: #0a1c33;
+}
+
+[data-theme] .person-name {
+  font-weight: 600;
+}
+[data-theme] .person-mark {
+  width: 2.75rem;
+  height: 2.75rem;
+  background: url('./art/lights-window.svg') center / contain no-repeat;
+  font-size: 0;
+}
+[data-theme] .person.is-open .person-mark {
+  background-image: url('./art/lights-window-lit.svg');
+}
