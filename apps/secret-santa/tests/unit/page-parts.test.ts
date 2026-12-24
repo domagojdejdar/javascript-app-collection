@@ -53,6 +53,12 @@ describe('page of each version', () => {
     }
   });
 
+  it('can say in both versions that the theme did not load', () => {
+    for (const isFull of [true, false]) {
+      expect(times(buildPage(source, isFull), 'id="theme-missing"')).toBe(1);
+    }
+  });
+
   it('switches every sign-in form off until cookies are accepted', () => {
     const forms = buildPage(source, true)
       .split('<form ')

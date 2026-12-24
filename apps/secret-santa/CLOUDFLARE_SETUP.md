@@ -88,7 +88,7 @@ Replies go to the person who made the draw, so participants see that address.
 
 The link contains the match in encoded form. Anyone who has the link can see it. It is part of the address, so Cloudflare receives it when the page is opened. If you ever add visitor statistics, let them count only the path, such as `/de/gingerbread/`. It says which languages and themes are used. Never let them record the `myDrawResult` parameter, or they would contain the matches.
 
-**Themes:** each list has its own theme, chosen at the top of the page while the list is open. The page behind **See your match** uses it too. Emails keep the theme the list had when they were sent.
+**Themes:** a new list starts with the theme you see when you create it. After that, each list has its own theme, chosen at the top of the page while the list is open. The page behind **See your match** uses it too. Emails keep the theme the list had when they were sent.
 
 ## 5. More email providers (optional)
 

@@ -214,6 +214,7 @@ export default () => ({
     await this.run(async () => {
       const { id } = await api<{ id: string }>('POST', '/api/lists', {
         name: this.newName,
+        theme: look().current ?? look().ownTheme(),
       });
       this.newName = '';
       await this.load();

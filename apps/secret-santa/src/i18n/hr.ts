@@ -20,6 +20,7 @@ export default {
     label: 'Tema',
     loadFailed:
       'Ova se tema nije mogla učitati. Provjerite vezu i pokušajte ponovno.',
+    retry: 'Pokušaj ponovno',
     saveFailed: 'Ova se tema nije mogla spremiti. Pokušajte ponovno.',
     names: {
       'knitted-jumper': 'Pleteni džemper',

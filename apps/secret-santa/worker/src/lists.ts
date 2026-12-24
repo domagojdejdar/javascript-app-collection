@@ -6,7 +6,7 @@ import {
   normalizeName,
   validateListName,
 } from '../../src/shared/rules';
-import { isTheme } from '../../src/shared/themes';
+import { DEFAULT_THEME, isTheme, type ThemeId } from '../../src/shared/themes';
 import { handleDraws, readDraws } from './draws';
 import { handleEmails } from './emails';
 import type { Env } from './env';
@@ -55,7 +55,8 @@ async function showLists(env: Env, userId: string): Promise<Response> {
 async function createList(
   env: Env,
   userId: string,
-  name: string
+  name: string,
+  theme: ThemeId
 ): Promise<Response> {
   const id = crypto.randomUUID();
   const now = Date.now();
@@ -63,12 +64,12 @@ async function createList(
   // CAST, because Cloudflare's database API may turn numbers into text.
   const created = await env.DB.prepare(
     `INSERT INTO lists
-       (id, user_id, name, name_key, draw_name, created_at, updated_at)
-     SELECT ?1, ?2, ?3, ?4, ?3, ?5, ?5
+       (id, user_id, name, name_key, draw_name, created_at, updated_at, theme)
+     SELECT ?1, ?2, ?3, ?4, ?3, ?5, ?5, ?7
      WHERE (SELECT COUNT(*) FROM lists WHERE user_id = ?2) < CAST(?6 AS INTEGER)
      ON CONFLICT DO NOTHING RETURNING id`
   )
-    .bind(id, userId, normalizeName(name), nameKey(name), now, MAX_LISTS)
+    .bind(id, userId, normalizeName(name), nameKey(name), now, MAX_LISTS, theme)
     .first();
   if (created) return json({ id }, 201);
 
@@ -152,11 +153,15 @@ export async function handleLists(
     return empty();
   }
   if (!rest && method === (list ? 'PUT' : 'POST')) {
-    const name = (await readBody(request))?.name;
-    if (typeof name !== 'string') return fail(400, 'bad_request');
+    const { name, theme = DEFAULT_THEME } = (await readBody(request)) ?? {};
+    if (typeof name !== 'string' || !isTheme(theme)) {
+      return fail(400, 'bad_request');
+    }
     const check = validateListName(name);
     if (!check.isValid) return invalid(check);
-    return list ? renameList(env, list, name) : createList(env, userId, name);
+    return list
+      ? renameList(env, list, name)
+      : createList(env, userId, name, theme);
   }
   if (!list) return null;
   if (!rest && method === 'GET') return showList(env, list);

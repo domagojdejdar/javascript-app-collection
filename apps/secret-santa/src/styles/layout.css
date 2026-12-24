@@ -3,6 +3,46 @@
  * (src/themes). Areas with their own background set --ink and its friends
  * again, so everything inside them stays readable.
  */
+
+/* Only seen when a theme could not be loaded. Any theme is stronger. */
+:where(:root) {
+  --ground: white;
+  --ink: black;
+  --muted: dimgray;
+  --surface: white;
+  --surface-ink: black;
+  --line: silver;
+  --header: white;
+  --header-ink: black;
+  --panel: whitesmoke;
+  --panel-ink: black;
+  --panel-action: black;
+  --panel-action-ink: white;
+  --action: black;
+  --action-ink: white;
+  --quiet: gainsboro;
+  --quiet-ink: black;
+  --match: black;
+  --danger: darkred;
+  --ground-danger: darkred;
+  --radius: 0.5rem;
+  --font-title: system-ui, sans-serif;
+  --font-body: system-ui, sans-serif;
+  --title-weight: 700;
+}
+.theme-missing {
+  position: sticky;
+  z-index: 40;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--surface);
+  color: var(--surface-ink);
+  border-bottom: 3px solid var(--danger);
+}
 body {
   margin: 0;
   background: var(--ground);

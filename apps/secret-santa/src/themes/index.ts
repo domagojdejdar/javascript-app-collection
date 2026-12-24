@@ -2,6 +2,7 @@
  * The stylesheets of the themes. Only the chosen one is loaded.
  */
 import type { ThemeId } from '@/shared/themes';
+import { hasRules } from '@/utils/style';
 
 const files = import.meta.glob<string>('./*.css', {
   query: '?url',
@@ -13,15 +14,16 @@ const files = import.meta.glob<string>('./*.css', {
 export function loadStyle(theme: ThemeId): Promise<HTMLLinkElement> {
   return new Promise((resolve, reject) => {
     const href = files[`./${theme}.css`];
-    if (!href) return reject(new Error(`No stylesheet for ${theme}`));
+    if (href === undefined) return reject(new Error(`No stylesheet for ${theme}`));
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.dataset.themeStyle = theme;
-    link.onload = () => resolve(link);
-    link.onerror = () => {
+    const fail = () => {
       link.remove();
       reject(new Error(`Could not load ${theme}`));
     };
+    link.onload = () => (hasRules(link) ? resolve(link) : fail());
+    link.onerror = fail;
     link.href = href;
     document.head.append(link);
   });

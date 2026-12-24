@@ -74,6 +74,22 @@ export default ({
 } = {}) => {
   let waiting: { category: OptionalCategory; start: () => void }[] = [];
   let focusedBefore: HTMLElement | null = null;
+  let askedFrom: Element | null = null;
+
+  /** Back to the button that opened the banner, or to the page's heading */
+  const leaveBanner = () => {
+    const places = [askedFrom, ...document.querySelectorAll('h1')];
+    askedFrom = null;
+    // After the banner is gone and the page has changed
+    setTimeout(() => {
+      for (const place of places as (HTMLElement | null)[]) {
+        if (place?.tagName === 'H1') place.tabIndex = -1;
+        place?.focus();
+        // Hidden ones do not take the focus
+        if (place && document.activeElement === place) return;
+      }
+    }, 20);
+  };
 
   return {
     version: import.meta.env.VITE_TARGET === 'full' ? 'full' : 'free',
@@ -182,6 +198,7 @@ export default ({
         // It still counts for this visit
       }
       this.isOpen = false;
+      leaveBanner();
       this.use(consent);
     },
 
@@ -195,11 +212,13 @@ export default ({
     },
 
     open(): void {
+      askedFrom = document.activeElement;
       this.isOpen = true;
     },
 
     later(): void {
       this.isOpen = false;
+      leaveBanner();
     },
 
     async withdraw(): Promise<void> {
@@ -210,7 +229,7 @@ export default ({
         // Nothing was saved
       }
       this.use(null);
-      this.isOpen = true;
+      this.open();
     },
 
     openPolicy(page: Page = 'cookies'): void {

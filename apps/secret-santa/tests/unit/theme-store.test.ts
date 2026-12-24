@@ -46,12 +46,110 @@ describe('the theme at the start', () => {
 
   it('keeps the stylesheet the page came with', async () => {
     history.replaceState(null, '', '/en/straw-stars/');
-    addStyle('straw-stars');
+    const link = addStyle('straw-stars');
+    Object.defineProperty(link, 'sheet', { value: { cssRules: [{}] } });
     await theme().start();
     expect(loadStyle).not.toHaveBeenCalled();
     expect(theme().current).toBe('straw-stars');
     // Opening an address is not a choice
     expect(localStorage.getItem(THEME_KEY)).toBeNull();
+  });
+});
+
+describe('a theme that does not load with the page', () => {
+  const offline = () => Promise.reject(new Error('offline'));
+
+  const unreadable = {
+    get cssRules() {
+      throw new DOMException('', 'SecurityError');
+    },
+  };
+  // The second one: the server answered with a page instead of the file
+  it.each([
+    ['nothing', null],
+    ['an empty one', { cssRules: [] }],
+    ['an unreadable one', unreadable],
+  ])('is tried once more if there is %s', async (_what, sheet) => {
+    history.replaceState(null, '', '/en/straw-stars/');
+    Object.defineProperty(addStyle('straw-stars'), 'sheet', { value: sheet });
+    await theme().start();
+    expect(loadStyle).toHaveBeenCalledTimes(1);
+    expect(styles()).toEqual(['straw-stars']);
+    expect(theme()).toMatchObject({ current: 'straw-stars', missing: null });
+  });
+
+  it('is reported on the page and can be tried again', async () => {
+    history.replaceState(null, '', '/en/straw-stars/');
+    vi.mocked(loadStyle).mockImplementation(offline);
+    await theme().start();
+    expect(theme().missing).toBe('straw-stars');
+    await theme().retry();
+    expect(theme().missing).toBe('straw-stars');
+    vi.mocked(loadStyle).mockImplementation(async (id) => addStyle(id));
+    await theme().retry();
+    expect(theme()).toMatchObject({ current: 'straw-stars', missing: null });
+  });
+
+  it('is reported in the picker only if it was chosen there', async () => {
+    await theme().start();
+    vi.mocked(loadStyle).mockImplementation(offline);
+    await theme().choose('gingerbread');
+    expect(theme()).toMatchObject({ failure: 'loadFailed', missing: null });
+    await theme().show('gingerbread');
+    expect(theme()).toMatchObject({ failure: null, missing: 'gingerbread' });
+  });
+});
+
+describe('two quick choices', () => {
+  let answers: ((isSaved: boolean) => void)[];
+  beforeEach(async () => {
+    await theme().start();
+    answers = [];
+    theme().saveChoice = () =>
+      new Promise<boolean>((resolve) => answers.push(resolve));
+  });
+  const tick = () => new Promise((resolve) => setTimeout(resolve));
+
+  it('go back to the saved theme if neither can be saved', async () => {
+    const first = theme().choose('gingerbread');
+    await tick();
+    const second = theme().choose('straw-stars');
+    await tick();
+    answers[0](false);
+    await first;
+    expect(theme().current).toBe('straw-stars');
+    answers[1](false);
+    await second;
+    expect(theme().current).toBe('knitted-jumper');
+    expect(theme().error).toContain('could not be saved');
+  });
+
+  it('go back to the first if only that one was saved', async () => {
+    const first = theme().choose('gingerbread');
+    await tick();
+    const second = theme().choose('straw-stars');
+    await tick();
+    answers[0](true);
+    answers[1](false);
+    await Promise.all([first, second]);
+    expect(theme().current).toBe('gingerbread');
+  });
+
+  it('go back if one is not saved and the other does not load', async () => {
+    const first = theme().choose('gingerbread');
+    await tick();
+    let fail = () => {};
+    vi.mocked(loadStyle).mockImplementationOnce(
+      () => new Promise((_, reject) => (fail = () => reject(new Error())))
+    );
+    const second = theme().choose('straw-stars');
+    answers[0](false);
+    await first;
+    // The second one can still succeed
+    expect(theme().current).toBe('gingerbread');
+    fail();
+    await second;
+    expect(theme().current).toBe('knitted-jumper');
   });
 });
 

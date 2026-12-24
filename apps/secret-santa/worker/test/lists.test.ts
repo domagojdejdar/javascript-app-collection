@@ -111,6 +111,18 @@ describe('lists', () => {
     expect(await themeOf(path)).toBe('straw-stars');
   });
 
+  it('starts a list with the theme that was chosen', async () => {
+    const create = (name: string, theme?: unknown) =>
+      ana.post('/api/lists', { name, theme });
+    const { id } = await (await create('Club', 'gingerbread')).json<any>();
+    const list = await (await ana.get(`/api/lists/${id}`)).json<any>();
+    expect(list.meta.theme).toBe('gingerbread');
+    for (const wrong of ['disco', '', 5, null]) {
+      expect((await create('Other', wrong)).status, String(wrong)).toBe(400);
+    }
+    expect(await names(ana)).toEqual(['Club']);
+  });
+
   it("hides other users' lists, from admins too", async () => {
     const path = await newList(ana);
     const admin = await signInAs('admin@example.com', 1);

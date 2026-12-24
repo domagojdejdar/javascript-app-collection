@@ -47,7 +47,10 @@
   id="cookie-banner"
   x-data
   x-show="$store.consent.isOpen"
+  x-effect="$store.consent.isOpen && setTimeout(() => $refs.title.focus({ preventScroll: true }), 20)"
   class="cookie-banner panel"
+  role="dialog"
+  aria-describedby="cookie-banner-text"
   aria-labelledby="cookie-banner-title"
   x-cloak
 >
@@ -68,9 +71,9 @@
       </g>
     </svg>
     <div>
-    <h2 id="cookie-banner-title" class="mb-2" x-text="$t('cookies.banner.' + $store.consent.version + '.title')"></h2>
+    <h2 id="cookie-banner-title" x-ref="title" tabindex="-1" class="mb-2" x-text="$t('cookies.banner.' + $store.consent.version + '.title')"></h2>
     <p class="mb-4">
-      <span x-text="$t('cookies.banner.' + $store.consent.version + '.text')"></span>
+      <span id="cookie-banner-text" x-text="$t('cookies.banner.' + $store.consent.version + '.text')"></span>
       <button type="button" x-show="$store.consent.page !== 'cookies'" @click="$store.consent.openPolicy()" class="link" x-text="$t('cookies.banner.policy')"></button>
     </p>
 

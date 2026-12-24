@@ -20,6 +20,7 @@ export default {
     label: 'Design',
     loadFailed:
       'Dieses Design konnte nicht geladen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.',
+    retry: 'Erneut versuchen',
     saveFailed: 'Dieses Design konnte nicht gespeichert werden. Versuchen Sie es erneut.',
     names: {
       'knitted-jumper': 'Strickpullover',

@@ -2,6 +2,7 @@
  * Alpine.js store for getting into the full version:
  * shared password, then email address, then the code sent to it
  */
+import type { Alpine } from 'alpinejs';
 import { getCurrentLanguage } from '@/i18n';
 import { ApiError, api, setCsrf } from './client';
 
@@ -10,6 +11,7 @@ export type AccessStep =
   | 'password'
   | 'email'
   | 'code'
+  | 'cookies'
   | 'ready'
   | 'unavailable';
 export type EmailMode = 'log' | 'live';
@@ -63,6 +65,21 @@ export function messageFor(code: string | null): string | null {
   );
 }
 
+/** Closes and opens the app when the answer about cookies changes */
+export function followCookies(alpine: Alpine): void {
+  let before: boolean | null = null;
+  alpine.effect(() => {
+    const access = alpine.store('access');
+    const now = access.needsCookies as boolean;
+    const hasChanged = before !== null && now !== before;
+    before = now;
+    // Forms stay as they are, so nothing typed or sent is lost
+    if (hasChanged && ['ready', 'cookies', 'loading'].includes(access.step)) {
+      void access.refresh();
+    }
+  });
+}
+
 export default () => ({
   step: 'loading' as AccessStep,
   user: null as Status['user'],
@@ -87,14 +104,17 @@ export default () => ({
     try {
       const status = await api<Status>('GET', '/api/status');
       setCsrf(status.csrf);
-      this.user = status.user;
+      // A session from before does not replace a yes to cookies
+      const user = this.needsCookies ? null : status.user;
+      this.user = user;
       this.emailMode = status.emailMode;
       this.rescue = status.rescue ?? false;
       this.errorCode = null;
       if (!status.gate) this.step = 'password';
-      else this.step = status.user ? 'ready' : 'email';
+      else if (user) this.step = 'ready';
+      else this.step = status.user ? 'cookies' : 'email';
       const lists = (window as any).Alpine.store('lists');
-      await lists?.follow(status.user?.email ?? null);
+      await lists?.follow(user?.email ?? null);
     } catch (error) {
       this.step = 'unavailable';
       this.errorCode = error instanceof ApiError ? error.code : '';

@@ -16,7 +16,7 @@
     <div class="narrow">
       <p x-show="$store.access.step === 'loading'" x-text="$t('common.loading')"></p>
 
-      <div x-show="$store.access.needsCookies && ['password', 'email', 'code'].includes($store.access.step)" class="stack mb-6">
+      <div x-show="$store.access.needsCookies && ['password', 'email', 'code', 'cookies'].includes($store.access.step)" class="stack mb-6">
         <p class="font-bold" x-text="$t('access.needsCookies')"></p>
         <button type="button" x-show="!$store.consent.isOpen" @click="$store.consent.open()" class="btn" x-text="$t('access.askCookies')"></button>
       </div>

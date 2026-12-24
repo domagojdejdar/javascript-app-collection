@@ -3,7 +3,7 @@ import Alpine from 'alpinejs';
 import { changeLanguage, initI18n } from '@/i18n';
 import GroupManager from '@/components/GroupManager';
 import NameInput from '@/components/NameInput';
-import accessStore from '@/full/access-store';
+import accessStore, { followCookies } from '@/full/access-store';
 import listsStore from '@/full/lists-store';
 import PersonEditor from '@/full/PersonEditor';
 import GlobalModal from '@/components/GlobalModal';
@@ -11,7 +11,7 @@ import configStore from '@/stores/config';
 import drawStore from '@/stores/draw';
 import groupsStore from '@/stores/groups';
 import historyStore from '@/stores/history';
-import consentStore from '@/stores/consent';
+import consentStore, { CONSENT_KEY } from '@/stores/consent';
 import i18nStore from '@/stores/i18n';
 import themeStore, { THEME_KEY } from '@/stores/theme';
 import participantsStore from '@/stores/participants';
@@ -141,6 +141,23 @@ describe('lists on screen', () => {
     expect(store('lists').open.name).toBe('Family');
     expect(names()).toEqual(['Family person']);
     expect(store('lists').error).toBeNull();
+  });
+
+  it('stays closed until cookies are accepted, even if signed in', async () => {
+    followCookies(Alpine);
+    await store('lists').openList('a');
+    // Taken back or run out in another tab
+    localStorage.removeItem(CONSENT_KEY);
+    store('consent').use(null);
+    await vi.waitFor(() => expect(store('access').step).toBe('cookies'));
+    expect(store('lists')).toMatchObject({ open: null, lists: [] });
+    expect(names()).toEqual([]);
+    store('consent').later();
+    await store('access').refresh();
+    expect(store('access').step).toBe('cookies');
+    store('consent').accept();
+    await vi.waitFor(() => expect(store('lists').open?.name).toBe('Office'));
+    expect(store('access').step).toBe('ready');
   });
 
   it('creates a list and opens it', async () => {
@@ -326,6 +343,23 @@ describe('lists on screen', () => {
       await store('lists').closeList();
       await flush();
       expect(store('theme').current).toBe('glass-baubles');
+    });
+
+    it('starts a new list in the theme on the screen', async () => {
+      await store('theme').choose('wrapping-paper');
+      answers['POST /api/lists'] = () => {
+        lists.push({ id: 'c', name: 'Club', peopleCount: 0 });
+        return json({ id: 'c' }, 201);
+      };
+      store('lists').newName = 'Club';
+      await store('lists').create();
+      const [, init] = vi
+        .mocked(fetch)
+        .mock.calls.find(([, call]) => call?.method === 'POST')!;
+      expect(JSON.parse(String(init!.body))).toEqual({
+        name: 'Club',
+        theme: 'wrapping-paper',
+      });
     });
 
     it('saves a choice in the open list, otherwise in the browser', async () => {
