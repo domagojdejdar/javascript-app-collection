@@ -64,6 +64,16 @@ describe('email with a match', () => {
     expect(html).toContain('See your match');
   });
 
+  it.each(['en', 'de', 'hr'] as const)(
+    'links to the privacy notice, without the match: %s',
+    (language) => {
+      const { text, html } = write({ language });
+      const url = `https://match.test/${language}/gingerbread/#privacy`;
+      expect(text.trim().endsWith(url)).toBe(true);
+      expect(html).toContain(`href="${url}"`);
+    }
+  );
+
   it('says which version it is', () => {
     expect(write().subject).toBe('Secret Santa: Ured 2026');
     expect(write({ version: 2 }).subject).toBe(

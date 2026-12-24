@@ -1,6 +1,9 @@
 import { existsSync, readFileSync } from 'fs';
 import { resolve } from 'path';
 import { beforeEach, describe, expect, it } from 'vitest';
+import de from '@/i18n/de';
+import en from '@/i18n/en';
+import hr from '@/i18n/hr';
 import {
   decodeMatch,
   encodeMatch,
@@ -187,6 +190,44 @@ describe('match page', () => {
     // Opening another link does not add a second one
     show(matchUrl(PAGE, match, 'gingerbread'));
     expect(picker()).toHaveLength(3);
+  });
+
+  describe('and the privacy notice', () => {
+    const goTo = (hash: string) => {
+      history.replaceState(null, '', `/${hash}`);
+      window.dispatchEvent(new Event('hashchange'));
+    };
+    const link = () =>
+      document.querySelector<HTMLAnchorElement>('footer a[href="#privacy"]');
+    beforeEach(() => () => history.replaceState(null, '', '/'));
+
+    it('opens from the match and leads back to it', () => {
+      show(matchUrl(PAGE, match, 'gingerbread'));
+      expect(link()!.textContent).toBe('Privacy notice');
+      goTo('#privacy');
+      const { title, full } = en.privacy;
+      expect(root().querySelector('h1')!.textContent).toBe(title);
+      for (const { title, text } of Object.values(full)) {
+        expect(root().textContent).toContain(title);
+        expect(root().textContent).toContain(text);
+      }
+      expect(root().textContent).toContain('December 24, 2026');
+      expect(document.activeElement).toBe(root().querySelector('h1'));
+      expect(link()).toBeNull();
+      pick('de').click();
+      expect(root().textContent).toContain(de.privacy.full.stored.text);
+      expect(root().querySelector('button.return')).not.toBeNull();
+      goTo('');
+      expect(root().textContent).toContain('Hallo Đurđa');
+      expect(document.documentElement.outerHTML).not.toContain('Željko');
+    });
+
+    it('opens from the email, where there is no match to go back to', () => {
+      history.replaceState(null, '', '/#privacy');
+      showPage(document, '', 'en-US', 'hr');
+      expect(root().textContent).toContain(hr.privacy.full.removal.text);
+      expect(root().querySelector('.return')).toBeNull();
+    });
   });
 
   it('can change the language of a damaged link', () => {

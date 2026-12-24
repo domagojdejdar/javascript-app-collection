@@ -17,7 +17,9 @@ const showInAddress = (chosen: Language) =>
   history.replaceState(
     null,
     '',
-    routePath(BASE, chosen, theme ?? DEFAULT_THEME) + location.search
+    routePath(BASE, chosen, theme ?? DEFAULT_THEME) +
+      location.search +
+      location.hash
   );
 const show = () =>
   showPage(

@@ -2,9 +2,18 @@
  * The email with the button to a match. The match itself is only inside the
  * encoded link, because Gmail keeps a readable copy of every sent email.
  */
-import { matchUrl, type MatchLink } from '../../../src/shared/match-link';
+import de from '../../../src/i18n/privacy/de';
+import en from '../../../src/i18n/privacy/en';
+import hr from '../../../src/i18n/privacy/hr';
+import {
+  matchUrl,
+  privacyUrl,
+  type MatchLink,
+} from '../../../src/shared/match-link';
 import type { ThemeId } from '../../../src/shared/themes';
 import type { Mail } from './message';
+
+const privacyTitles = { en: en.title, de: de.title, hr: hr.title };
 
 const texts = {
   en: {
@@ -68,6 +77,10 @@ export function matchMail({
   const version = text.version(link.version);
   const note = [version, ...(replacesEarlier ? [text.replaces] : [])];
   const url = matchUrl(pageUrl, link, theme);
+  const privacy = {
+    title: privacyTitles[link.language],
+    url: privacyUrl(pageUrl, link.language, theme),
+  };
   const lines = [
     text.hello(link.giver),
     text.ready(link.draw, version),
@@ -81,11 +94,11 @@ export function matchMail({
     subject: `Secret Santa: ${link.draw}${
       link.version > 1 ? ` (${note.join(', ')})` : ''
     }`,
-    text: `${lines.join('\n\n')}\n\n${text.button}:\n${url}\n`,
+    text: `${lines.join('\n\n')}\n\n${text.button}:\n${url}\n\n${privacy.title}:\n${privacy.url}\n`,
     html: `<div style="font-family:sans-serif;font-size:16px;line-height:1.5;color:#1f2937">${lines
       .map((line) => `<p>${escapeHtml(line)}</p>`)
       .join(
         ''
-      )}<p><a href="${escapeHtml(url)}" style="display:inline-block;padding:12px 24px;border-radius:8px;background:#c41e3a;color:#ffffff;font-weight:bold;text-decoration:none">${text.button}</a></p></div>`,
+      )}<p><a href="${escapeHtml(url)}" style="display:inline-block;padding:12px 24px;border-radius:8px;background:#c41e3a;color:#ffffff;font-weight:bold;text-decoration:none">${text.button}</a></p><p style="margin-top:32px;font-size:14px"><a href="${escapeHtml(privacy.url)}" style="color:#4b5563">${privacy.title}</a></p></div>`,
   };
 }

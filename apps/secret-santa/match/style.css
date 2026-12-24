@@ -104,6 +104,32 @@ button {
   font-weight: 700;
   cursor: pointer;
 }
+h1:focus {
+  outline: none;
+}
+footer {
+  padding: 0 1.25rem 1rem;
+}
+footer a {
+  display: inline-block;
+  padding: 0.75rem;
+  color: inherit;
+  font-size: 1rem;
+}
+.is-notice {
+  justify-content: flex-start;
+  gap: 1.5rem;
+  max-width: 40rem;
+  text-align: left;
+}
+.is-notice h1 {
+  font-size: 2rem;
+}
+.is-notice h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
 .languages {
   display: flex;
   justify-content: center;

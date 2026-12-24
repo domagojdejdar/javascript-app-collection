@@ -42,6 +42,19 @@ export function matchUrl(
   return url.href;
 }
 
+/** The notice is part of the match page, so the link needs no match */
+export function privacyUrl(
+  pageUrl: string,
+  language: MatchLink['language'],
+  theme: ThemeId
+): string {
+  const url = new URL(pageUrl);
+  const base = url.pathname.replace(/\/?$/, '/');
+  url.pathname = routePath(base, language, theme);
+  url.hash = 'privacy';
+  return url.href;
+}
+
 const isText = (value: unknown, max: number): value is string =>
   typeof value === 'string' && value.trim() !== '' && value.length <= max;
 
