@@ -1,6 +1,16 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { resolve } from 'path';
 import { buildPage } from './page-parts';
+import { routePagesPlugin } from './route-pages';
+import de from './src/i18n/de';
+import en from './src/i18n/en';
+import hr from './src/i18n/hr';
+
+const titles = {
+  en: en.home.title,
+  de: de.home.title,
+  hr: hr.home.title,
+};
 
 /**
  * Builds the page of the chosen version, and the headers Cloudflare adds to
@@ -19,6 +29,9 @@ const versionPage = (isFull: boolean): Plugin => ({
         '  X-Content-Type-Options: nosniff',
         '  Referrer-Policy: no-referrer',
         '  X-Robots-Tag: noindex, nofollow',
+        // Their names change with their content
+        '/assets/*',
+        '  Cache-Control: public, max-age=31536000, immutable',
         '',
       ].join('\n'),
     });
@@ -38,7 +51,7 @@ export default defineConfig(({ mode }) => {
       mode === 'production' && !isFull
         ? '/javascript-app-collection/secret-santa/'
         : '/',
-    plugins: [versionPage(isFull)],
+    plugins: [versionPage(isFull), routePagesPlugin(titles)],
     define: {
       'import.meta.env.VITE_TARGET': JSON.stringify(isFull ? 'full' : 'free'),
     },

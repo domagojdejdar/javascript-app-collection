@@ -1,3 +1,5 @@
-interface ImportMeta {
-  readonly env: { readonly VITE_TARGET: 'free' | 'full' };
+/// <reference types="vite/client" />
+
+interface ImportMetaEnv {
+  readonly VITE_TARGET: 'free' | 'full';
 }
