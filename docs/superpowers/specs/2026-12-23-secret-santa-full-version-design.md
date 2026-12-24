@@ -161,11 +161,15 @@ A visual redesign of both versions is the last stage, using the vendored `fronte
 
 Decided on 2026-12-24: one layout with eight themes. Knitted jumper is the default. The others are Christmas post, Wrapping paper, Gingerbread, Northern lights, Advent calendar, Glass baubles and Straw stars. A theme changes colours, lettering, pictures and the reveal, never wording or features. In the full version each list has a theme, and its match emails use it. In the free version the theme is saved in the browser. The picker is in the header, and in the side menu on phones. Themes with tiles switch to compact rows from 12 people.
 
-Every language and theme has its own address, `/<language>/<theme>/`, in the app and on the match page. Each is a real page made by the build, because GitHub Pages cannot rewrite addresses. This gives the right look from the first paint, links that keep the look, and visitor counts by language and theme without reading the match.
+Every language and theme has its own address, `/<language>/<theme>/`, in the app and on the match page. Each is a real page made by the build, because GitHub Pages cannot rewrite addresses. This gives the right look from the first paint, links that keep the look, and visitor counts by language and theme without reading the match. Statistics may count the path, never the value of `myDrawResult`. Links with an unknown theme open in the default look.
 
 ## Cookies
 
 Decided on 2026-12-24. Both versions show a cookie banner in the look of the theme and have a cookie policy page. The full version uses two necessary cookies, for the shared password and the session. Signing in is off until they are accepted. The free version uses no cookies, and its banner says so. One list in the code names every cookie and stored value, feeds the policy page and is checked by a test. Statistics and marketing are prepared as optional categories, are off until chosen, and are never needed to sign in.
+
+## Privacy notice
+
+Added on 2026-12-24. A short page at `#privacy`, next to the cookie policy and readable without signing in. It says what is stored about people, who receives it, how emails are sent, how long data is kept and that the organiser of a draw can correct or delete it. It names no contact address. A test asks for it to be checked whenever the database changes.
 
 ## Testing
 

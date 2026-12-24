@@ -86,7 +86,9 @@ Replies go to the person who made the draw, so participants see that address.
 
 **Drawing again after sending** gives people a different match. The app warns you, and the new email says that it replaces the earlier one. The old link keeps showing the old match with its version number.
 
-The link contains the match in encoded form. Anyone who has the link can see it. It is part of the address, so Cloudflare receives it when the page is opened. If you ever add visitor statistics to that website, leave out the `myDrawResult` parameter, or the statistics would contain the matches.
+The link contains the match in encoded form. Anyone who has the link can see it. It is part of the address, so Cloudflare receives it when the page is opened. If you ever add visitor statistics, let them count only the path, such as `/de/gingerbread/`. It says which languages and themes are used. Never let them record the `myDrawResult` parameter, or they would contain the matches.
+
+**Themes:** each list has its own theme, chosen at the top of the page while the list is open. The page behind **See your match** uses it too. Emails keep the theme the list had when they were sent.
 
 ## 5. More email providers (optional)
 
@@ -105,7 +107,9 @@ The app stops at 400 emails a day with Gmail. If you need more, or a fallback fo
 2. Test it as described below.
 3. Run `npm run provider brevo` and enter the key.
 
-**Testing one provider:** use the local version under "Trying things out on your computer". In `.dev.vars`, fill in `GMAIL_USER` and only that provider's keys, and leave `GMAIL_APP_PASSWORD` empty. Choose **Really send** and send a draw in which every address is your own. The button in the email must lead directly to `http://127.0.0.1:8788/?myDrawResult=…`.
+**Testing one provider:** use the local version under "Trying things out on your computer". In `.dev.vars`, fill in `GMAIL_USER` and only that provider's keys, and leave `GMAIL_APP_PASSWORD` empty. Choose **Really send** and send a draw in which every address is your own. The button in the email must lead directly to `http://127.0.0.1:8788/<language>/<theme>/?myDrawResult=…`.
+
+**Before you use one for real,** add it to the privacy notice, which only names Gmail. The steps are in `CLAUDE.md` under "Privacy notice".
 
 To stop using a provider: `npx wrangler secret delete BREVO_KEY -c wrangler.deploy.jsonc`, or `MAILJET_KEY`.
 
@@ -115,7 +119,13 @@ To stop using a provider: `npx wrangler secret delete BREVO_KEY -c wrangler.depl
 npm run deploy
 ```
 
-Secrets and data stay as they are.
+This also updates the database when a new version needs it. Secrets and data stay as they are.
+
+To be safe, save a copy of the data first. The file contains names, addresses and matches, so keep it private and delete it when you no longer need it. Git ignores files with this ending:
+
+```bash
+npx wrangler d1 export DB --remote -c wrangler.deploy.jsonc --output backup-$(date +%Y%m%d).export.sql
+```
 
 ## Keep the address private
 
