@@ -1,73 +1,114 @@
+/*
+ * The match page has the same parts in every theme. The files in themes/
+ * decide where they are and how they move.
+ */
 * {
   box-sizing: border-box;
 }
-
 body {
   margin: 0;
-  min-height: 100vh;
-  padding: 24px 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  background: #165b33;
-  color: #1f2937;
-  font: 18px/1.5 system-ui, sans-serif;
+  background: var(--page, var(--ground));
+  color: var(--page-ink, var(--ink));
+  font: 500 1.125rem/1.4 var(--font-body, system-ui, sans-serif);
   text-align: center;
 }
-
-.brand {
-  margin: 0;
-  color: #fff;
-  font-weight: 700;
-}
-
 main {
-  width: 100%;
-  max-width: 440px;
-  padding: 32px 24px;
-  border-radius: 16px;
-  background: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.75rem;
+  max-width: 25rem;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem;
+  overflow: hidden;
   overflow-wrap: anywhere;
 }
-
-h1 {
-  margin: 0 0 8px;
-  font-size: 28px;
-  line-height: 1.2;
-}
-
+h1,
 p {
-  margin: 0 0 20px;
+  margin: 0;
 }
-
+h1 {
+  font: var(--title-weight, 700) 2.5rem/1.1 var(--font-title, sans-serif);
+}
+h1.is-long {
+  font-size: 2rem;
+}
+h1.is-longest {
+  font-size: 1.625rem;
+}
+/* Two lines, so the button stays where it is */
+.note {
+  display: grid;
+  place-content: center;
+  min-height: 2.8em;
+}
 .draw {
-  color: #4b5563;
-  font-size: 16px;
+  font-size: 1rem;
 }
-
+.reveal {
+  position: relative;
+  width: 100%;
+  margin: 0.75rem 0;
+}
+.back,
+.card,
+.front {
+  position: absolute;
+  inset: 0;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.75rem;
+}
+.front {
+  pointer-events: none;
+  transition:
+    transform 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.4s ease-out;
+}
+.is-open .card {
+  transition:
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.2s ease-out;
+}
+.front-name {
+  display: none;
+}
 .receiver {
-  display: block;
-  margin: 0 0 20px;
-  color: #c41e3a;
-  font-size: 40px;
-  line-height: 1.2;
+  color: var(--match);
+  font: var(--title-weight, 700) 3.5rem/1.05 var(--font-title, sans-serif);
 }
-
+.receiver.is-long {
+  font-size: 2.125rem;
+}
+.receiver.is-longest {
+  font-size: 1.5rem;
+}
 button {
-  min-height: 48px;
-  padding: 12px 24px;
+  min-height: 3.5rem;
+  padding: 0.5rem 1.5rem;
   border: 0;
-  border-radius: 8px;
-  background: #c41e3a;
-  color: #fff;
+  border-radius: var(--radius, 0.5rem);
+  background: var(--button, var(--action));
+  color: var(--button-ink, var(--action-ink));
   font: inherit;
+  font-size: 1.25rem;
   font-weight: 700;
   cursor: pointer;
 }
-
 button:focus-visible {
-  outline: 3px solid #165b33;
+  outline: 3px solid currentColor;
+  outline-color: var(--page-ink, var(--ink));
   outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
 }

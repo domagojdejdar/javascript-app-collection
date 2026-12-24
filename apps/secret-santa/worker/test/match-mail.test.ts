@@ -16,6 +16,7 @@ const write = (changes: Partial<MatchLink> = {}, replacesEarlier = false) =>
     replyTo: 'host@example.com',
     link: { ...link, ...changes },
     pageUrl: 'https://match.test/',
+    theme: 'gingerbread',
     replacesEarlier,
   });
 const decodeParts = (message: string) =>
@@ -57,7 +58,7 @@ describe('email with a match', () => {
   it('links to the page with everything it needs', () => {
     const { text, html } = write();
     const [url] = text.match(/https:\S+/)!;
-    expect(url.startsWith('https://match.test/?myDrawResult=')).toBe(true);
+    expect(url.startsWith('https://match.test/en/gingerbread/?myDrawResult=')).toBe(true);
     expect(decodeMatch(url.split('myDrawResult=')[1])).toEqual(link);
     expect(html).toContain(`href="${url}"`);
     expect(html).toContain('See your match');

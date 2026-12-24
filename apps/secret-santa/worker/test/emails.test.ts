@@ -103,6 +103,8 @@ describe('emailing a draw', () => {
 
   it('only saves the messages in log mode', async () => {
     const path = await draw();
+    const list = path.split('/draws')[0];
+    await ana.put(`${list}/theme`, { theme: 'straw-stars' });
     await sendAll(path, 'log');
     expect(sent).toEqual([]);
     const { people } = await show(path);
@@ -114,6 +116,7 @@ describe('emailing a draw', () => {
     );
     const message = await saved.json<{ subject: string; text: string }>();
     expect(message.subject).toBe('Secret Santa: Office');
+    expect(message.text).toContain('/en/straw-stars/?myDrawResult=');
     const link = decodeMatch(message.text.match(/\?myDrawResult=(\S+)/)![1])!;
     expect(link).toMatchObject({ giver: 'Ana', draw: 'Office', version: 1 });
     expect(NAMES.slice(1, 4)).toContain(link.receiver);

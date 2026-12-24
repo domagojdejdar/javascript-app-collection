@@ -2,6 +2,9 @@
  * The value of ?myDrawResult= in a "See your match" link. It is encoded so that nobody
  * reads the match by accident. It is not encrypted.
  */
+import { routePath } from './route';
+import type { ThemeId } from './themes';
+
 export interface MatchLink {
   giver: string;
   receiver: string;
@@ -26,9 +29,15 @@ export function encodeMatch(match: MatchLink): string {
     .replace(/=+$/, '');
 }
 
-/** The link for the email */
-export function matchUrl(pageUrl: string, match: MatchLink): string {
+/** The link for the email. The theme is only in the path, not in the value. */
+export function matchUrl(
+  pageUrl: string,
+  match: MatchLink,
+  theme: ThemeId
+): string {
   const url = new URL(pageUrl);
+  const base = url.pathname.replace(/\/?$/, '/');
+  url.pathname = routePath(base, match.language, theme);
   url.searchParams.set(MATCH_PARAMETER, encodeMatch(match));
   return url.href;
 }

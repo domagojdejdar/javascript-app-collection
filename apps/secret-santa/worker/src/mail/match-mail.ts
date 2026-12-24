@@ -3,6 +3,7 @@
  * encoded link, because Gmail keeps a readable copy of every sent email.
  */
 import { matchUrl, type MatchLink } from '../../../src/shared/match-link';
+import type { ThemeId } from '../../../src/shared/themes';
 import type { Mail } from './message';
 
 const texts = {
@@ -53,18 +54,20 @@ export function matchMail({
   replyTo,
   link,
   pageUrl,
+  theme,
   replacesEarlier,
 }: {
   to: string;
   replyTo: string;
   link: MatchLink;
   pageUrl: string;
+  theme: ThemeId;
   replacesEarlier: boolean;
 }): Mail {
   const text = texts[link.language];
   const version = text.version(link.version);
   const note = [version, ...(replacesEarlier ? [text.replaces] : [])];
-  const url = matchUrl(pageUrl, link);
+  const url = matchUrl(pageUrl, link, theme);
   const lines = [
     text.hello(link.giver),
     text.ready(link.draw, version),

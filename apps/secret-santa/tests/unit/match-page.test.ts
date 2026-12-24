@@ -1,4 +1,5 @@
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
+import { resolve } from 'path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   decodeMatch,
@@ -6,7 +7,9 @@ import {
   matchUrl,
   type MatchLink,
 } from '@/shared/match-link';
+import { THEMES } from '@/shared/themes';
 import { showPage } from '../../match/page';
+import { contrast } from './contrast';
 
 const PAGE = 'https://match.test/';
 const match: MatchLink = {
@@ -28,8 +31,12 @@ describe('match link', () => {
   });
 
   it('puts the match into a named query parameter', () => {
-    expect(matchUrl(PAGE, match)).toBe(
-      `${PAGE}?myDrawResult=${encodeMatch(match)}`
+    expect(matchUrl(PAGE, match, 'gingerbread')).toBe(
+      `${PAGE}en/gingerbread/?myDrawResult=${encodeMatch(match)}`
+    );
+    const german = { ...match, language: 'de' } as const;
+    expect(matchUrl('https://a.test/wichteln', german, 'straw-stars')).toBe(
+      `https://a.test/wichteln/de/straw-stars/?myDrawResult=${encodeMatch(german)}`
     );
   });
 
@@ -64,27 +71,55 @@ describe('match page', () => {
   });
 
   it('shows the match only after Reveal', () => {
-    show(matchUrl(PAGE, match));
+    show(matchUrl(PAGE, match, 'gingerbread'));
     expect(root().textContent).toContain('Office 2026');
     expect(root().textContent).toContain('Version 2');
     expect(root().textContent).toContain('Đurđa');
     expect(document.documentElement.outerHTML).not.toContain('Željko');
     reveal();
     expect(root().textContent).toContain('Željko');
-    expect(root().querySelector('button')).toBeNull();
+    expect(root().querySelector('.reveal')!.className).toContain('is-open');
+  });
+
+  it('can hide the match again', () => {
+    show(matchUrl(PAGE, match, 'gingerbread'));
+    reveal();
+    expect(root().querySelector('button')!.textContent).toBe('Hide it again');
+    reveal();
+    expect(document.documentElement.outerHTML).not.toContain('Željko');
+    expect(root().querySelector('button')!.textContent).toBe('Reveal my match');
+    reveal();
+    expect(root().textContent).toContain('Željko');
+  });
+
+  it('still opens links from before there were themes', () => {
+    show(`${PAGE}?myDrawResult=${encodeMatch(match)}`);
+    reveal();
+    expect(root().textContent).toContain('Željko');
+  });
+
+  it('gives long names smaller letters', () => {
+    const size = (receiver: string) => {
+      show(matchUrl(PAGE, { ...match, receiver }, 'gingerbread'));
+      reveal();
+      return root().querySelector('.receiver')!.className;
+    };
+    expect(size('Ana')).toBe('receiver');
+    expect(size('Marija Magdalena')).toBe('receiver is-long');
+    expect(size('x'.repeat(50))).toBe('receiver is-longest');
   });
 
   it('finds the match among other parameters', () => {
-    const url = new URL(matchUrl(PAGE, match));
+    const url = new URL(matchUrl(PAGE, match, 'gingerbread'));
     show(`${PAGE}?utm_source=mail&${url.search.slice(1)}&page=2#top`);
     reveal();
     expect(root().textContent).toContain('Željko');
   });
 
   it('hides the match again when the link changes', () => {
-    show(matchUrl(PAGE, match));
+    show(matchUrl(PAGE, match, 'gingerbread'));
     reveal();
-    show(matchUrl(PAGE, { ...match, receiver: 'Marta' }));
+    show(matchUrl(PAGE, { ...match, receiver: 'Marta' }, 'gingerbread'));
     expect(root().textContent).not.toMatch(/Željko|Marta/);
     reveal();
     expect(root().textContent).toContain('Marta');
@@ -92,7 +127,13 @@ describe('match page', () => {
 
   it('shows names as text, never as HTML', () => {
     const receiver = '<img src=x onerror=alert(1)>';
-    show(matchUrl(PAGE, { ...match, receiver, draw: '<b>Office</b>' }));
+    show(
+      matchUrl(
+        PAGE,
+        { ...match, receiver, draw: '<b>Office</b>' },
+        'gingerbread'
+      )
+    );
     reveal();
     expect(root().querySelector('img, b')).toBeNull();
     expect(root().textContent).toContain(receiver);
@@ -102,9 +143,14 @@ describe('match page', () => {
     ['de', 'Hallo Đurđa'],
     ['hr', 'Bok, Đurđa'],
   ] as const)('speaks the language of the draw: %s', (language, greeting) => {
-    show(matchUrl(PAGE, { ...match, language }));
+    show(matchUrl(PAGE, { ...match, language }, 'gingerbread'));
     expect(root().textContent).toContain(greeting);
     expect(document.documentElement.lang).toBe(language);
+  });
+
+  it('explains a damaged link in the language of its address', () => {
+    showPage(document, '?myDrawResult=broken', 'en-US', 'hr');
+    expect(root().textContent).toContain('nepotpuna');
   });
 
   it.each([
@@ -116,5 +162,36 @@ describe('match page', () => {
     showPage(document, '?myDrawResult=broken', language);
     expect(root().textContent).toContain(text);
     expect(root().querySelector('button')).toBeNull();
+  });
+});
+
+describe('match page themes', () => {
+  it.each(THEMES)('%s has its own reveal and all its pictures', (theme) => {
+    const folder = 'match/themes';
+    const css = readFileSync(`${folder}/${theme}.css`, 'utf8');
+    expect(css).toContain(`@import '../../src/themes/${theme}.css'`);
+    expect(css).toContain('.is-open');
+    expect(css).not.toMatch(/https?:/);
+    for (const [, path] of css.matchAll(/(?:url\(|@import )'([^']+)'/g)) {
+      expect(existsSync(resolve(folder, path)), path).toBe(true);
+    }
+  });
+
+  it.each(THEMES)('%s shows a match that can be read', (theme) => {
+    const css = readFileSync(`match/themes/${theme}.css`, 'utf8');
+    const card = css.match(/\n\[data-theme\] \.card \{([^}]*)\}/)![1];
+    const value = (name: string) =>
+      card.match(new RegExp(`(?:^|\\s)${name}: (#[0-9a-f]{6});`))?.[1] ?? '';
+    // --card is what is behind the text, also where that is a picture
+    expect(contrast(value('--card'), value('color'))).toBeGreaterThan(4.5);
+    expect(contrast(value('--card'), value('--match'))).toBeGreaterThan(4.5);
+  });
+
+  it('may only load its own files', () => {
+    const headers = readFileSync('match/public/_headers', 'utf8');
+    expect(headers).toContain("default-src 'none'");
+    expect(headers).toContain("font-src 'self'");
+    expect(headers).toContain("img-src 'self' data:");
+    expect(headers).not.toMatch(/https?:|unsafe|\*\./);
   });
 });

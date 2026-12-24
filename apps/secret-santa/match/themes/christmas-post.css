@@ -1,0 +1,48 @@
+@import '../../src/themes/christmas-post.css';
+
+/* A letter comes out of the envelope */
+[data-theme] {
+  --page: var(--header);
+  --page-ink: var(--header-ink);
+}
+[data-theme] .reveal {
+  height: 21rem;
+  overflow: hidden;
+}
+[data-theme] .card {
+  inset: 0 1.25rem 5.5rem;
+  transform: translateY(6rem);
+  --card: #ffffff;
+  --match: #14284b;
+  color: #14284b;
+  background: var(--card);
+}
+[data-theme] .front {
+  inset: auto 0 0;
+  height: 15rem;
+  border: 0.75rem solid transparent;
+  background:
+    url('../../src/themes/art/post-candle.svg') right 0.875rem top 0.875rem
+      no-repeat padding-box,
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    var(--edge) border-box;
+  color: var(--ink);
+}
+[data-theme] .front-name {
+  display: block;
+  position: absolute;
+  bottom: 1.25rem;
+  left: 1.25rem;
+  max-width: 75%;
+  font: 700 2.25rem/1 var(--font-title);
+  text-align: left;
+}
+[data-theme] .is-open .card {
+  transform: none;
+}
+[data-theme] .is-open .front {
+  transform: translateY(9.5rem);
+}
+[data-theme] .is-open .front-name {
+  visibility: hidden;
+}

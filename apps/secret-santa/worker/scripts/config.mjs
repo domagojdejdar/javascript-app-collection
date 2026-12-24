@@ -106,7 +106,11 @@ export const matchConfig = (base, { accountId }) => ({
   compatibility_date: base.compatibility_date,
   workers_dev: true,
   preview_urls: false,
-  assets: { directory: '../dist-match' },
+  // An address with an unknown theme gets the start page, which can show it
+  assets: {
+    directory: '../dist-match',
+    not_found_handling: 'single-page-application',
+  },
 });
 
 /** The database is reached through databaseUrl, see database-proxy.mjs */

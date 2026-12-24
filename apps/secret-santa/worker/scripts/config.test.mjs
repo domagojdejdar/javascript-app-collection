@@ -52,7 +52,11 @@ test('the match page is only static files', () => {
     compatibility_date: '2026-12-01',
     workers_dev: true,
     preview_urls: false,
-    assets: { directory: '../dist-match' },
+    // Links with an unknown theme still open
+    assets: {
+      directory: '../dist-match',
+      not_found_handling: 'single-page-application',
+    },
   });
 });
 

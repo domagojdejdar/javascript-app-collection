@@ -2,6 +2,7 @@
  * Emails of one draw. The browser asks for one small step at a time, so
  * each stays within the free plan's limits.
  */
+import { DEFAULT_THEME, isTheme } from '../../src/shared/themes';
 import type { MatchLink } from '../../src/shared/match-link';
 import { cleanEmail } from '../../src/shared/email';
 import { nameKey } from '../../src/shared/rules';
@@ -184,6 +185,9 @@ async function sendClaimed(
   )
     .bind(listId, nameKey(draw.name), draw.version)
     .first();
+  const theme = await env.DB.prepare('SELECT theme FROM lists WHERE id = ?')
+    .bind(listId)
+    .first('theme');
   const mails = rows.map(({ email, giver, receiver }) =>
     matchMail({
       to: email,
@@ -196,6 +200,7 @@ async function sendClaimed(
         language: draw.language,
       },
       pageUrl: env.MATCH_PAGE_URL,
+      theme: isTheme(theme) ? theme : DEFAULT_THEME,
       replacesEarlier: earlier !== null,
     })
   );
