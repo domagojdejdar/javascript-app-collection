@@ -10,6 +10,7 @@ import groupsStore from '@/stores/groups';
 import historyStore from '@/stores/history';
 import configStore from '@/stores/config';
 import i18nStore from '@/stores/i18n';
+import themeStore from '@/stores/theme';
 
 // Import components
 import Navigation from '@/components/Navigation';
@@ -33,6 +34,7 @@ window.Alpine = Alpine;
 
 // Register Alpine stores
 Alpine.store('i18n', i18nStore());
+Alpine.store('theme', themeStore());
 Alpine.store('config', configStore());
 Alpine.store('draw', drawStore());
 Alpine.store('participants', participantsStore());
@@ -85,6 +87,8 @@ if (import.meta.env.VITE_TARGET === 'full') {
   const { startFullVersion } = await import('@/full');
   startFullVersion(Alpine);
 }
+
+await (Alpine.store('theme') as ReturnType<typeof themeStore>).start();
 
 // Reset to home page on page load/refresh
 resetToHome();

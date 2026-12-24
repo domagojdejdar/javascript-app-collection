@@ -16,6 +16,21 @@ export default {
     resetSession: 'Resetiraj trenutnu sesiju',
   },
 
+  theme: {
+    label: 'Tema',
+    loadFailed:
+      'Ova se tema nije mogla učitati. Provjerite vezu i pokušajte ponovno.',
+    names: {
+      'knitted-jumper': 'Pleteni džemper',
+      'christmas-post': 'Božićna pošta',
+      'wrapping-paper': 'Ukrasni papir',
+      gingerbread: 'Medenjaci',
+      'northern-lights': 'Polarna svjetlost',
+      'advent-calendar': 'Adventski kalendar',
+      'glass-baubles': 'Staklene kuglice',
+      'straw-stars': 'Zvijezde od slame',
+    },
+  },
   navigation: {
     language: 'Jezik',
     toggleMenu: 'Prebaci izbornik',

@@ -16,6 +16,21 @@ export default {
     resetSession: 'Reset Current Session',
   },
 
+  theme: {
+    label: 'Theme',
+    loadFailed:
+      'This theme could not be loaded. Check your connection and try again.',
+    names: {
+      'knitted-jumper': 'Knitted jumper',
+      'christmas-post': 'Christmas post',
+      'wrapping-paper': 'Wrapping paper',
+      gingerbread: 'Gingerbread',
+      'northern-lights': 'Northern lights',
+      'advent-calendar': 'Advent calendar',
+      'glass-baubles': 'Glass baubles',
+      'straw-stars': 'Straw stars',
+    },
+  },
   navigation: {
     language: 'Language',
     toggleMenu: 'Toggle menu',

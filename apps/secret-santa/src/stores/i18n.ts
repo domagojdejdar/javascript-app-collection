@@ -8,6 +8,7 @@ import {
   type Language,
   LANGUAGES,
 } from '@/i18n';
+import { showInAddress } from '@/utils/address';
 
 export interface I18nStore {
   currentLanguage: Language;
@@ -30,6 +31,8 @@ export default (): I18nStore => ({
   async setLanguage(lang: Language) {
     await changeLanguage(lang);
     this.currentLanguage = lang;
+    const theme = (window as any).Alpine?.store('theme')?.current;
+    if (theme) showInAddress(theme);
 
     // Trigger a re-render by dispatching a custom event
     window.dispatchEvent(

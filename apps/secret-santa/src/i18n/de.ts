@@ -16,6 +16,21 @@ export default {
     resetSession: 'Aktuelle Sitzung zurücksetzen',
   },
 
+  theme: {
+    label: 'Design',
+    loadFailed:
+      'Dieses Design konnte nicht geladen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.',
+    names: {
+      'knitted-jumper': 'Strickpullover',
+      'christmas-post': 'Weihnachtspost',
+      'wrapping-paper': 'Geschenkpapier',
+      gingerbread: 'Lebkuchen',
+      'northern-lights': 'Nordlichter',
+      'advent-calendar': 'Adventskalender',
+      'glass-baubles': 'Glaskugeln',
+      'straw-stars': 'Strohsterne',
+    },
+  },
   navigation: {
     language: 'Sprache',
     toggleMenu: 'Menü umschalten',
