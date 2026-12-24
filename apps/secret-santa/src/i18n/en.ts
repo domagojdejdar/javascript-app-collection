@@ -97,6 +97,8 @@ export default {
   },
   navigation: {
     language: 'Language',
+    main: 'Main pages',
+    menu: 'Menu',
     toggleMenu: 'Toggle menu',
   },
 
@@ -247,9 +249,9 @@ export default {
     members: 'members',
     minParticipants: 'Add at least 2 participants to create groups',
     breadcrumb: {
-      step1Done: '1. Participants ✓',
+      step1Done: '1. Participants',
       step2: '2. Groups (Optional)',
-      step2Done: '2. Groups ✓',
+      step2Done: '2. Groups',
       step3: '3. Generate Assignments',
       participants: 'Participants',
       current: 'Groups (Optional)',
@@ -274,11 +276,12 @@ export default {
     groupsWithExclusions: 'groups with exclusions',
     revealed: 'revealed',
     secretSantaAssignments: 'Secret Santa Assignments',
-    clickToReveal: 'Click on a name to verify and reveal your Secret Santa assignment',
+    clickToReveal:
+      'Choose someone, type their name and see their match for 5 seconds.',
     revealedAt: 'Revealed',
     breadcrumb: {
-      step1Done: '1. Participants ✓',
-      step2Done: '2. Groups ✓',
+      step1Done: '1. Participants',
+      step2Done: '2. Groups',
       step3: '3. Generate Assignments',
       participants: 'Participants',
       groups: 'Groups (Optional)',
@@ -289,7 +292,7 @@ export default {
   // Assignment viewer
   viewer: {
     title: 'Your Assignments',
-    verifyIdentity: '🎅 Verify Your Identity',
+    verifyIdentity: 'Verify Your Identity',
     clickToReveal: 'Click on your name to reveal your Secret Santa assignment',
     verify: 'Verify and Reveal',
     enterName: 'Enter your name to view this assignment from history',
@@ -304,6 +307,10 @@ export default {
     closeNow: 'Close Now',
     gives: '{giver} gives to {receiver}',
     givesTo: 'gives to',
+    check: 'Check',
+    checkFor: 'Check the match of {name}',
+    closeFor: 'Close the match of {name}',
+    typeName: 'Type "{name}" to see the match',
     revealed: 'Revealed {date}',
   },
 
@@ -426,6 +433,7 @@ export default {
 
   // Getting into the full version
   access: {
+    title: 'Sign in',
     needsCookies: 'Signing in needs two cookies. Please accept them first.',
     askCookies: 'Show the cookie question',
     passwordLabel: 'Password for this site',
@@ -525,6 +533,7 @@ export default {
     acceptedHint: '"Accepted" means the email service took the email. It does not prove that it arrived.',
     unknownHint: '"Unclear" means the connection was lost while sending. Ask the person before you send it again.',
     status: {
+      none: 'Not sent',
       pending: 'Waiting',
       sending: 'Sending',
       sent: 'Accepted',
@@ -533,8 +542,6 @@ export default {
       unknown: 'Unclear',
       cancelled: 'Cancelled',
     },
-    showAll: 'Show everyone ({count})',
-    showLess: 'Show less',
     showMessage: 'Show message',
     hideMessage: 'Hide message',
     openLink: 'Open the link to the match',
@@ -569,6 +576,6 @@ export default {
     loading: 'Loading...',
     error: 'Error',
     success: 'Success',
-    footer: 'Made with ❤️ for spreading holiday cheer',
+    footer: 'Made for spreading holiday cheer',
   },
 };

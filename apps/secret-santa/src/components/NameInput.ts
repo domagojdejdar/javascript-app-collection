@@ -97,6 +97,5 @@ export default () => ({
    */
   showSuccessNotification() {
     // Simple feedback - can be enhanced with a toast notification system
-    console.log('✅ Participant added successfully');
   },
 });

@@ -2,28 +2,29 @@
   id="cookie-policy"
   x-data
   x-show="$store.consent.showsPolicy"
-  x-effect="$store.consent.showsPolicy && $nextTick(() => $refs.title.focus())"
+  x-effect="$store.consent.showsPolicy && setTimeout(() => $refs.title.focus(), 20)"
   @keydown.escape.window="$store.consent.showsPolicy && $store.consent.closePolicy()"
-  class="fixed inset-0 z-50 overflow-y-auto bg-white"
+  class="policy"
   role="dialog"
   aria-modal="true"
   aria-labelledby="cookie-policy-title"
   x-cloak
 >
-  <div class="mx-auto max-w-2xl px-4 pt-8 pb-96">
-    <button type="button" @click="$store.consent.closePolicy()" class="btn btn-outline mb-8" x-text="$t('cookies.policy.back')"></button>
-    <h1 id="cookie-policy-title" x-ref="title" tabindex="-1" class="text-3xl font-bold text-gray-800 mb-2" x-text="$t('cookies.policy.title')"></h1>
-    <p class="text-gray-600 mb-6" x-text="$t('cookies.policy.changed', { date: new Date($store.consent.changed + 'T12:00').toLocaleDateString($store.i18n.currentLanguage, { dateStyle: 'long' }) })"></p>
-    <p class="text-gray-800 mb-4" x-text="$t('cookies.policy.intro.' + $store.consent.version)"></p>
-    <p class="text-gray-800 mb-8" x-text="$t('cookies.policy.noOthers')"></p>
+  <div class="wrap pt-8 pb-80">
+    <div class="narrow">
+    <button type="button" @click="$store.consent.closePolicy()" class="btn btn-quiet mb-8" x-text="$t('cookies.policy.back')"></button>
+    <h1 id="cookie-policy-title" x-ref="title" tabindex="-1" class="page-title policy-title mb-2" x-text="$t('cookies.policy.title')"></h1>
+    <p class="muted mb-6" x-text="$t('cookies.policy.changed', { date: new Date($store.consent.changed + 'T12:00').toLocaleDateString($store.i18n.currentLanguage, { dateStyle: 'long' }) })"></p>
+    <p class="mb-4" x-text="$t('cookies.policy.intro.' + $store.consent.version)"></p>
+    <p class="mb-8" x-text="$t('cookies.policy.noOthers')"></p>
 
-    <h2 class="text-xl font-bold text-gray-800 mb-4" x-text="$t('cookies.policy.listTitle')"></h2>
-    <ul class="divide-y divide-gray-200 mb-8">
-      <template x-for="item in $store.consent.items" :key="item.name">
-        <li class="py-4">
-          <p class="font-bold text-gray-800 break-all" x-text="item.name"></p>
-          <p class="text-gray-800" x-text="$t('cookies.purposes.' + item.text)"></p>
-          <p class="text-sm text-gray-600">
+    <h2 class="mb-4" x-text="$t('cookies.policy.listTitle')"></h2>
+    <ul class="divided mb-8">
+      <template x-for="item in $store.consent.groups" :key="item.text">
+        <li>
+          <p class="font-bold break-words" x-text="item.names.join(', ')"></p>
+          <p x-text="$t('cookies.purposes.' + item.text)"></p>
+          <p class="small muted">
             <span x-text="$t('cookies.kinds.' + item.kind)"></span>,
             <span x-text="$t('cookies.categories.' + item.category)"></span>,
             <span x-text="item.duration.days ? $t('cookies.duration.days', { days: item.duration.days }) : $t('cookies.duration.' + item.duration)"></span>
@@ -32,11 +33,12 @@
       </template>
     </ul>
 
-    <h2 class="text-xl font-bold text-gray-800 mb-2" x-text="$t('cookies.policy.choiceTitle')"></h2>
-    <p class="text-gray-800 mb-4" x-text="$t('cookies.policy.choice.' + $store.consent.version)"></p>
+    <h2 class="mb-2" x-text="$t('cookies.policy.choiceTitle')"></h2>
+    <p class="mb-4" x-text="$t('cookies.policy.choice.' + $store.consent.version)"></p>
     <div class="flex flex-wrap gap-3">
-      <button type="button" @click="$store.consent.open()" class="btn btn-outline" x-text="$t('cookies.policy.change')"></button>
-      <button type="button" x-show="$store.consent.isDecided" @click="$store.consent.withdraw()" class="btn btn-outline" x-text="$t('cookies.policy.withdraw')"></button>
+      <button type="button" @click="$store.consent.open()" class="btn btn-quiet" x-text="$t('cookies.policy.change')"></button>
+      <button type="button" x-show="$store.consent.isDecided" @click="$store.consent.withdraw()" class="btn btn-quiet" x-text="$t('cookies.policy.withdraw')"></button>
+    </div>
     </div>
   </div>
 </div>
@@ -45,44 +47,61 @@
   id="cookie-banner"
   x-data
   x-show="$store.consent.isOpen"
-  class="fixed inset-x-0 bottom-0 z-50 max-h-full overflow-y-auto bg-white shadow-2xl"
+  class="cookie-banner panel"
   aria-labelledby="cookie-banner-title"
   x-cloak
 >
-  <div class="mx-auto max-w-4xl p-4 md:p-6">
-    <h2 id="cookie-banner-title" class="text-xl font-bold text-gray-800 mb-2" x-text="$t('cookies.banner.' + $store.consent.version + '.title')"></h2>
-    <p class="text-gray-800 mb-4">
+  <div class="panel-art" aria-hidden="true"></div>
+  <div class="wrap cookie-body">
+    <!-- A plate of cookies, one of them bitten -->
+    <svg class="cookie-plate" viewBox="0 0 128 72" aria-hidden="true">
+      <ellipse cx="64" cy="56" rx="62" ry="14" fill="var(--ink)" opacity=".3" />
+      <ellipse cx="64" cy="51" rx="62" ry="14" fill="var(--ink)" />
+      <g fill="var(--cookie)">
+        <circle cx="38" cy="34" r="20" />
+        <circle cx="90" cy="34" r="20" />
+        <path d="M64 4a20 20 0 0 1 9 2.200a6 6 0 0 0 5 9a6 6 0 0 0 5.500 5.500A20 20 0 1 1 64 4Z" />
+      </g>
+      <g fill="var(--crumb)">
+        <circle cx="30" cy="30" r="3" /><circle cx="42" cy="42" r="3" /><circle cx="86" cy="42" r="3" />
+        <circle cx="98" cy="34" r="3" /><circle cx="58" cy="16" r="3" /><circle cx="66" cy="28" r="3" /><circle cx="54" cy="29" r="2.500" />
+      </g>
+    </svg>
+    <div>
+    <h2 id="cookie-banner-title" class="mb-2" x-text="$t('cookies.banner.' + $store.consent.version + '.title')"></h2>
+    <p class="mb-4">
       <span x-text="$t('cookies.banner.' + $store.consent.version + '.text')"></span>
-      <button type="button" x-show="!$store.consent.showsPolicy" @click="$store.consent.openPolicy()" class="underline" x-text="$t('cookies.banner.policy')"></button>
+      <button type="button" x-show="!$store.consent.showsPolicy" @click="$store.consent.openPolicy()" class="link" x-text="$t('cookies.banner.policy')"></button>
     </p>
 
     <template x-if="$store.consent.categories.length === 0">
       <div class="flex flex-wrap gap-3">
-        <button type="button" @click="$store.consent.accept()" class="btn btn-primary" x-text="$t('cookies.banner.' + $store.consent.version + '.accept')"></button>
-        <button type="button" x-show="$store.consent.version === 'full'" @click="$store.consent.later()" class="btn btn-outline" x-text="$t('cookies.banner.later')"></button>
+        <button type="button" @click="$store.consent.accept()" class="btn" x-text="$t('cookies.banner.' + $store.consent.version + '.accept')"></button>
+        <button type="button" x-show="$store.consent.version === 'full'" @click="$store.consent.later()" class="btn btn-line" x-text="$t('cookies.banner.later')"></button>
       </div>
     </template>
 
     <template x-if="$store.consent.categories.length > 0">
       <div>
         <div class="flex flex-wrap gap-x-6 gap-y-2 mb-4">
-          <label class="flex items-center gap-2 text-gray-800">
+          <label class="flex items-center gap-2">
             <input type="checkbox" checked disabled />
             <span x-text="$t('cookies.categories.necessary')"></span>
           </label>
           <template x-for="category in $store.consent.categories" :key="category">
-            <label class="flex items-center gap-2 text-gray-800">
+            <label class="flex items-center gap-2">
               <input type="checkbox" x-model="$store.consent.draft[category]" />
               <span x-text="$t('cookies.categories.' + category)"></span>
             </label>
           </template>
         </div>
         <div class="flex flex-wrap gap-3">
-          <button type="button" @click="$store.consent.accept()" class="btn btn-primary" x-text="$t('cookies.banner.onlyNecessary')"></button>
-          <button type="button" @click="$store.consent.acceptDraft()" class="btn btn-primary" x-text="$t('cookies.banner.save')"></button>
-          <button type="button" @click="$store.consent.accept($store.consent.categories)" class="btn btn-primary" x-text="$t('cookies.banner.all')"></button>
+          <button type="button" @click="$store.consent.accept()" class="btn" x-text="$t('cookies.banner.onlyNecessary')"></button>
+          <button type="button" @click="$store.consent.acceptDraft()" class="btn" x-text="$t('cookies.banner.save')"></button>
+          <button type="button" @click="$store.consent.accept($store.consent.categories)" class="btn" x-text="$t('cookies.banner.all')"></button>
         </div>
       </div>
     </template>
+    </div>
   </div>
 </section>

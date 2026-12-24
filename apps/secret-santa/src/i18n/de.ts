@@ -97,6 +97,8 @@ export default {
   },
   navigation: {
     language: 'Sprache',
+    main: 'Hauptseiten',
+    menu: 'Menü',
     toggleMenu: 'Menü umschalten',
   },
 
@@ -247,9 +249,9 @@ export default {
     members: 'Mitglieder',
     minParticipants: 'Fügen Sie mindestens 2 Teilnehmer hinzu, um Gruppen zu erstellen',
     breadcrumb: {
-      step1Done: '1. Teilnehmer ✓',
+      step1Done: '1. Teilnehmer',
       step2: '2. Gruppen (optional)',
-      step2Done: '2. Gruppen ✓',
+      step2Done: '2. Gruppen',
       step3: '3. Zuweisungen generieren',
       participants: 'Teilnehmer',
       current: 'Gruppen (optional)',
@@ -274,11 +276,12 @@ export default {
     groupsWithExclusions: 'Gruppen mit Ausschlüssen',
     revealed: 'aufgedeckt',
     secretSantaAssignments: 'Wichtel-Zuweisungen',
-    clickToReveal: 'Klicken Sie auf einen Namen, um Ihre Wichtel-Zuweisung zu überprüfen und aufzudecken',
+    clickToReveal:
+      'Wählen Sie eine Person, geben Sie ihren Namen ein und sehen Sie 5 Sekunden lang ihre Zuteilung.',
     revealedAt: 'Aufgedeckt',
     breadcrumb: {
-      step1Done: '1. Teilnehmer ✓',
-      step2Done: '2. Gruppen ✓',
+      step1Done: '1. Teilnehmer',
+      step2Done: '2. Gruppen',
       step3: '3. Zuweisungen generieren',
       participants: 'Teilnehmer',
       groups: 'Gruppen (optional)',
@@ -289,7 +292,7 @@ export default {
   // Assignment viewer
   viewer: {
     title: 'Ihre Zuweisungen',
-    verifyIdentity: '🎅 Identität überprüfen',
+    verifyIdentity: 'Identität überprüfen',
     clickToReveal: 'Klicken Sie auf Ihren Namen, um Ihre Wichtel-Zuweisung aufzudecken',
     verify: 'Überprüfen und aufdecken',
     enterName: 'Geben Sie Ihren Namen ein, um diese Zuweisung aus der Historie anzuzeigen',
@@ -303,7 +306,11 @@ export default {
     closeIn: 'Schließt in {seconds} Sekunden',
     closeNow: 'Jetzt schließen',
     gives: '{giver} schenkt {receiver}',
-    givesTo: 'schenkt',
+    givesTo: 'beschenkt',
+    check: 'Prüfen',
+    checkFor: 'Zuteilung von {name} prüfen',
+    closeFor: 'Zuteilung von {name} schließen',
+    typeName: 'Geben Sie „{name}“ ein, um die Zuteilung zu sehen',
     revealed: 'Aufgedeckt {date}',
   },
 
@@ -426,6 +433,7 @@ export default {
 
   // Getting into the full version
   access: {
+    title: 'Anmelden',
     needsCookies: 'Die Anmeldung braucht zwei Cookies. Bitte akzeptieren Sie sie zuerst.',
     askCookies: 'Cookie-Frage anzeigen',
     passwordLabel: 'Passwort für diese Seite',
@@ -525,6 +533,7 @@ export default {
     acceptedHint: '„Angenommen“ heißt, dass der E-Mail-Dienst die E-Mail übernommen hat. Es beweist nicht, dass sie angekommen ist.',
     unknownHint: '„Unklar“ heißt, dass die Verbindung beim Senden abgebrochen ist. Fragen Sie die Person, bevor Sie erneut senden.',
     status: {
+      none: 'Nicht gesendet',
       pending: 'Wartet',
       sending: 'Wird gesendet',
       sent: 'Angenommen',
@@ -533,8 +542,6 @@ export default {
       unknown: 'Unklar',
       cancelled: 'Abgebrochen',
     },
-    showAll: 'Alle anzeigen ({count})',
-    showLess: 'Weniger anzeigen',
     showMessage: 'Nachricht anzeigen',
     hideMessage: 'Nachricht ausblenden',
     openLink: 'Link zur Auslosung öffnen',
@@ -569,6 +576,6 @@ export default {
     loading: 'Wird geladen...',
     error: 'Fehler',
     success: 'Erfolg',
-    footer: 'Mit ❤️ gemacht, um Urlaubsfreude zu verbreiten',
+    footer: 'Gemacht, um Weihnachtsfreude zu verbreiten',
   },
 };

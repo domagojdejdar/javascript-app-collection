@@ -97,5 +97,3 @@ resetToHome();
 
 // Start Alpine
 Alpine.start();
-
-console.log('🎅 Secret Santa app initialized!');

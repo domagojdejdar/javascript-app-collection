@@ -81,13 +81,6 @@ export default () => ({
   },
 
   /**
-   * Get the icon for the get started button
-   */
-  get getStartedIcon(): string {
-    return this.hasSessionData ? '▶️' : '🎁';
-  },
-
-  /**
    * Toggle menu open/close
    */
   toggleMenu() {
@@ -105,6 +98,7 @@ export default () => ({
    * Navigate to a page
    */
   goTo(page: PageName) {
+    this.closeMenu();
     navigateTo(page);
   },
 
@@ -112,6 +106,7 @@ export default () => ({
    * Start/continue action - goes to participants
    */
   handleGetStarted() {
+    this.closeMenu();
     navigateTo('participants');
   },
 
@@ -143,50 +138,24 @@ export default () => ({
     return this.currentPage === page;
   },
 
+  /** The ones there is room for in the header */
+  get mainItems() {
+    const names = ['participants', 'groups', 'assignments', 'history'];
+    return this.menuItems.filter(({ name }) => names.includes(name));
+  },
+
   /**
    * Get menu items
    */
   get menuItems() {
     return [
-      { name: 'home', label: this.t('nav.home'), icon: '🏠' },
-      { name: 'participants', label: this.t('nav.participants'), icon: '👥' },
-      { name: 'groups', label: this.t('nav.groups'), icon: '🎄' },
-      { name: 'assignments', label: this.t('nav.assignments'), icon: '🎁' },
-      { name: 'history', label: this.t('nav.history'), icon: '📜' },
-      { name: 'config', label: this.t('nav.config'), icon: '⚙️' },
-      { name: 'how-to', label: this.t('nav.howTo'), icon: '❓' },
+      { name: 'home', label: this.t('nav.home') },
+      { name: 'participants', label: this.t('nav.participants') },
+      { name: 'groups', label: this.t('nav.groups') },
+      { name: 'assignments', label: this.t('nav.assignments') },
+      { name: 'history', label: this.t('nav.history') },
+      { name: 'config', label: this.t('nav.config') },
+      { name: 'how-to', label: this.t('nav.howTo') },
     ];
-  },
-
-  /**
-   * Handle Escape key to close menu
-   */
-  handleKeyPress(event: KeyboardEvent) {
-    if (event.key === 'Escape' && this.isMenuOpen) {
-      this.closeMenu();
-    }
-  },
-
-  /**
-   * Get current language
-   */
-  get currentLanguage() {
-    return this.i18nStore?.currentLanguage || 'en';
-  },
-
-  /**
-   * Get language options
-   */
-  get languageOptions() {
-    return this.i18nStore?.languages || {};
-  },
-
-  /**
-   * Switch language
-   */
-  async switchLanguage(lang: string) {
-    if (this.i18nStore) {
-      await this.i18nStore.setLanguage(lang);
-    }
   },
 });

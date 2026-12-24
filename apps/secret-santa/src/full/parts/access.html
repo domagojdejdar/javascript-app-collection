@@ -1,149 +1,148 @@
-<div x-data :inert="$store.consent.showsPolicy" x-show="$store.access.step !== 'ready' || !$store.lists.open" class="min-h-screen flex flex-col items-center justify-center gap-6 p-4">
-  <main class="bg-white rounded-2xl shadow-xl p-6 md:p-8 w-full max-w-lg">
-    <div class="flex items-center justify-between gap-4 mb-6">
-      <h1 class="text-2xl font-bold text-christmas-red">🎅 <span x-text="$t('home.title')"></span></h1>
-      <div class="flex gap-1">
-        <template x-for="(language, code) in $store.i18n.languages" :key="code">
-          <button
-            type="button"
-            @click="$store.i18n.setLanguage(code)"
-            :aria-label="language.name"
-            :aria-pressed="$store.i18n.currentLanguage === code"
-            :class="$store.i18n.currentLanguage === code ? 'bg-gray-200' : 'hover:bg-gray-100'"
-            class="p-2 rounded-lg text-xl leading-none"
-            x-text="language.flag"
-          ></button>
-        </template>
+<div x-data :inert="$store.consent.showsPolicy" x-show="$store.access.step !== 'ready' || !$store.lists.open" x-cloak>
+  <header class="site-header is-short">
+    <div class="wrap topbar">
+      <strong class="brand flex items-center" x-text="$t('home.title')"></strong>
+      <div class="header-look is-always">
+        <!-- part:look -->
       </div>
     </div>
-
-    <p x-show="$store.access.step === 'loading'" class="text-gray-600" x-text="$t('common.loading')"></p>
-
-    <div x-show="$store.access.needsCookies && ['password', 'email', 'code'].includes($store.access.step)" class="mb-6">
-      <p class="font-medium text-gray-800 mb-2" x-text="$t('access.needsCookies')"></p>
-      <button type="button" x-show="!$store.consent.isOpen" @click="$store.consent.open()" class="btn btn-primary" x-text="$t('access.askCookies')"></button>
+    <div class="header-art" aria-hidden="true"></div>
+    <div class="wrap page-header">
+      <h1 class="page-title" x-text="$t($store.access.step === 'ready' ? 'lists.title' : 'access.title')"></h1>
     </div>
+  </header>
 
-    <template x-if="$store.access.step === 'password'">
-      <form @submit.prevent="$store.access.submitPassword()">
-        <fieldset :disabled="$store.access.needsCookies" class="disabled:opacity-60">
-          <label for="access-password" class="block font-medium text-gray-800 mb-2" x-text="$t('access.passwordLabel')"></label>
-          <input id="access-password" type="password" x-model="$store.access.password" x-init="$nextTick(() => $el.focus())" class="input mb-4" autocomplete="current-password" required aria-describedby="access-error" />
-          <button :disabled="$store.access.busy" class="btn btn-primary w-full disabled:opacity-50" x-text="$t('common.next')"></button>
-        </fieldset>
-      </form>
-    </template>
+  <main class="wrap page">
+    <div class="narrow">
+      <p x-show="$store.access.step === 'loading'" x-text="$t('common.loading')"></p>
 
-    <template x-if="$store.access.step === 'email'">
-      <form @submit.prevent="$store.access.requestCode()">
-        <fieldset :disabled="$store.access.needsCookies" class="disabled:opacity-60">
-          <label for="access-email" class="block font-medium text-gray-800 mb-2" x-text="$t('access.emailLabel')"></label>
-          <input id="access-email" type="email" x-model="$store.access.email" x-init="$nextTick(() => $el.focus())" class="input mb-2" autocomplete="email" maxlength="254" required aria-describedby="access-email-hint access-error" />
-          <p id="access-email-hint" class="text-sm text-gray-600 mb-4" x-text="$t('access.emailHint')"></p>
-          <button :disabled="$store.access.busy" class="btn btn-primary w-full mb-3 disabled:opacity-50" x-text="$t('access.sendCode')"></button>
-          <button type="button" @click="$store.access.haveCode()" class="btn btn-outline w-full" x-text="$t('access.haveCode')"></button>
-        </fieldset>
-      </form>
-    </template>
+      <div x-show="$store.access.needsCookies && ['password', 'email', 'code'].includes($store.access.step)" class="stack mb-6">
+        <p class="font-bold" x-text="$t('access.needsCookies')"></p>
+        <button type="button" x-show="!$store.consent.isOpen" @click="$store.consent.open()" class="btn" x-text="$t('access.askCookies')"></button>
+      </div>
 
-    <template x-if="$store.access.step === 'code'">
-      <form @submit.prevent="$store.access.submitCode()">
-        <fieldset :disabled="$store.access.needsCookies" class="disabled:opacity-60">
-          <label for="access-code" class="block font-medium text-gray-800 mb-2" x-text="$t('access.codeLabel')"></label>
-          <input id="access-code" type="text" x-model="$store.access.code" x-init="$nextTick(() => $el.focus())" class="input mb-2 text-xl tracking-widest" autocomplete="one-time-code" inputmode="numeric" maxlength="7" required aria-describedby="access-code-hint access-error" />
-          <p id="access-code-hint" class="text-sm text-gray-600 mb-4 break-words" x-text="$t('access.codeHint', { email: $store.access.email })"></p>
-          <button :disabled="$store.access.busy" class="btn btn-primary w-full mb-3 disabled:opacity-50" x-text="$t('access.signIn')"></button>
-          <button type="button" @click="$store.access.changeEmail()" class="btn btn-outline w-full" x-text="$t('access.changeEmail')"></button>
-        </fieldset>
-      </form>
-    </template>
+      <template x-if="$store.access.step === 'password'">
+        <form @submit.prevent="$store.access.submitPassword()">
+          <fieldset :disabled="$store.access.needsCookies" class="stack max-w-md">
+            <div>
+              <label for="access-password" class="label" x-text="$t('access.passwordLabel')"></label>
+              <input id="access-password" type="password" x-model="$store.access.password" x-init="$nextTick(() => $el.focus())" class="field" autocomplete="current-password" required aria-describedby="access-error" />
+            </div>
+            <button :disabled="$store.access.busy" class="btn btn-large btn-block" x-text="$t('common.next')"></button>
+          </fieldset>
+        </form>
+      </template>
 
-    <template x-if="$store.access.step === 'ready'">
-      <div>
-        <div class="flex flex-wrap items-center gap-2 mb-6">
-          <span class="text-gray-700 break-all" x-text="$store.access.user?.email"></span>
-          <span
-            class="badge"
-            :class="$store.access.emailMode === 'live' ? 'badge-primary' : 'badge-secondary'"
-            x-text="$t('access.mode.' + $store.access.emailMode)"
-          ></span>
-        </div>
-        <p x-show="$store.access.rescue" class="bg-yellow-50 border-2 border-yellow-400 rounded-lg p-3 mb-4 font-medium" x-text="$t('access.rescue')"></p>
+      <template x-if="$store.access.step === 'email'">
+        <form @submit.prevent="$store.access.requestCode()">
+          <fieldset :disabled="$store.access.needsCookies" class="stack max-w-md">
+            <div>
+              <label for="access-email" class="label" x-text="$t('access.emailLabel')"></label>
+              <input id="access-email" type="email" x-model="$store.access.email" x-init="$nextTick(() => $el.focus())" class="field" autocomplete="email" maxlength="254" required aria-describedby="access-email-hint access-error" />
+              <p id="access-email-hint" class="small muted mt-2" x-text="$t('access.emailHint')"></p>
+            </div>
+            <button :disabled="$store.access.busy" class="btn btn-large btn-block" x-text="$t('access.sendCode')"></button>
+            <button type="button" @click="$store.access.haveCode()" class="btn btn-line btn-block" x-text="$t('access.haveCode')"></button>
+          </fieldset>
+        </form>
+      </template>
 
-        <section class="mb-6">
-          <h2 class="text-xl font-bold text-gray-800 mb-4" x-text="$t('lists.title')"></h2>
-          <p x-show="$store.lists.lists.length === 0" class="text-gray-600 mb-4" x-text="$t('lists.none')"></p>
-          <ul class="divide-y divide-gray-200 mb-4">
+      <template x-if="$store.access.step === 'code'">
+        <form @submit.prevent="$store.access.submitCode()">
+          <fieldset :disabled="$store.access.needsCookies" class="stack max-w-md">
+            <div>
+              <label for="access-code" class="label" x-text="$t('access.codeLabel')"></label>
+              <input id="access-code" type="text" x-model="$store.access.code" x-init="$nextTick(() => $el.focus())" class="field text-xl tracking-widest" autocomplete="one-time-code" inputmode="numeric" maxlength="7" required aria-describedby="access-code-hint access-error" />
+              <p id="access-code-hint" class="small muted mt-2 break-words" x-text="$t('access.codeHint', { email: $store.access.email })"></p>
+            </div>
+            <button :disabled="$store.access.busy" class="btn btn-large btn-block" x-text="$t('access.signIn')"></button>
+            <button type="button" @click="$store.access.changeEmail()" class="btn btn-line btn-block" x-text="$t('access.changeEmail')"></button>
+          </fieldset>
+        </form>
+      </template>
+
+      <template x-if="$store.access.step === 'ready'">
+        <div class="stack">
+          <p>
+            <span class="break-all" x-text="$store.access.user?.email"></span>
+            <strong class="block" x-text="$t('access.mode.' + $store.access.emailMode)"></strong>
+          </p>
+          <p x-show="$store.access.rescue" class="error" x-text="$t('access.rescue')"></p>
+
+          <p x-show="$store.lists.lists.length === 0" x-text="$t('lists.none')"></p>
+          <ul class="people">
             <template x-for="list in $store.lists.lists" :key="list.id">
-              <li class="py-2">
-                <div x-show="$store.lists.renaming !== list.id" class="flex flex-wrap items-center gap-x-4 gap-y-1">
-                  <button type="button" @click="$store.lists.openList(list.id)" class="flex-1 min-w-0 text-left rounded-lg p-2 -ml-2 hover:bg-gray-100">
-                    <span class="block font-medium text-gray-800 break-words" x-text="list.name"></span>
-                    <span class="text-sm text-gray-600" x-text="$t('lists.people', { count: list.peopleCount })"></span>
-                  </button>
-                  <button type="button" @click="$store.lists.startRename(list)" class="text-christmas-green hover:underline" :aria-label="$t('lists.rename') + ' ' + list.name" x-text="$t('lists.rename')"></button>
-                  <button type="button" @click="$store.lists.remove(list)" :disabled="$store.lists.busy" class="text-red-600 hover:underline" :aria-label="$t('common.delete') + ' ' + list.name" x-text="$t('common.delete')"></button>
+              <li class="person px-4">
+                <button type="button" x-show="$store.lists.renaming !== list.id" @click="$store.lists.openList(list.id)" class="person-text text-left min-h-11">
+                  <span class="person-name block underline" x-text="list.name"></span>
+                  <span class="small" x-text="$t('lists.people', { count: list.peopleCount })"></span>
+                </button>
+                <div x-show="$store.lists.renaming !== list.id" class="person-actions">
+                  <button type="button" @click="$store.lists.startRename(list)" class="link" :aria-label="$t('lists.rename') + ' ' + list.name" x-text="$t('lists.rename')"></button>
+                  <button type="button" @click="$store.lists.remove(list)" :disabled="$store.lists.busy" class="link link-danger" :aria-label="$t('common.delete') + ' ' + list.name" x-text="$t('common.delete')"></button>
                 </div>
                 <template x-if="$store.lists.renaming === list.id">
-                  <form @submit.prevent="$store.lists.rename()" @keydown.escape="$store.lists.renaming = null" class="flex flex-col sm:flex-row gap-2">
-                    <input type="text" x-model="$store.lists.renamed" x-init="$nextTick(() => $el.focus())" class="input" maxlength="60" required :aria-label="$t('lists.name')" />
-                    <button :disabled="$store.lists.busy" class="btn btn-primary disabled:opacity-50" x-text="$t('common.save')"></button>
-                    <button type="button" @click="$store.lists.renaming = null" class="btn btn-outline" x-text="$t('common.cancel')"></button>
+                  <form @submit.prevent="$store.lists.rename()" @keydown.escape="$store.lists.renaming = null" class="form-row w-full py-2">
+                    <input type="text" x-model="$store.lists.renamed" x-init="$nextTick(() => $el.focus())" class="field grow" maxlength="60" required :aria-label="$t('lists.name')" />
+                    <button :disabled="$store.lists.busy" class="btn" x-text="$t('common.save')"></button>
+                    <button type="button" @click="$store.lists.renaming = null" class="btn btn-quiet" x-text="$t('common.cancel')"></button>
                   </form>
                 </template>
               </li>
             </template>
           </ul>
-          <form @submit.prevent="$store.lists.create()" class="flex flex-col sm:flex-row gap-3">
-            <input type="text" x-model="$store.lists.newName" class="input" maxlength="60" required :aria-label="$t('lists.name')" :placeholder="$t('lists.name')" />
-            <button :disabled="$store.lists.busy" class="btn btn-primary whitespace-nowrap disabled:opacity-50" x-text="$t('lists.create')"></button>
+          <form @submit.prevent="$store.lists.create()" class="form-row">
+            <input type="text" x-model="$store.lists.newName" class="field grow" maxlength="60" required :aria-label="$t('lists.name')" :placeholder="$t('lists.name')" />
+            <button :disabled="$store.lists.busy" class="btn" x-text="$t('lists.create')"></button>
           </form>
-          <p x-show="$store.lists.error" x-text="$store.lists.error" class="text-red-600 text-sm mt-2" role="alert"></p>
-        </section>
+          <p x-show="$store.lists.error" x-text="$store.lists.error" class="error small" role="alert"></p>
 
-        <template x-if="$store.access.user?.isAdmin">
-          <details x-data="adminPage" class="border-t border-gray-200 pt-4 mb-6">
-            <summary class="cursor-pointer font-medium text-gray-800 py-2 mb-4" x-text="$t('access.admin.title')"></summary>
-            <h2 class="text-xl font-bold text-gray-800 mb-4" x-text="$t('access.admin.usersTitle')"></h2>
-            <ul class="divide-y divide-gray-200 mb-4">
-              <template x-for="user in users" :key="user.id">
-                <li class="flex items-center justify-between gap-3 py-2">
-                  <span class="break-all" x-text="user.email"></span>
-                  <span x-show="user.isAdmin" class="badge badge-secondary" x-text="$t('access.admin.adminBadge')"></span>
-                  <button x-show="!user.isAdmin" type="button" @click="remove(user)" :disabled="busy" class="text-red-600 hover:underline" :aria-label="$t('participants.remove') + ' ' + user.email" x-text="$t('participants.remove')"></button>
-                </li>
-              </template>
-            </ul>
-            <form @submit.prevent="add()" class="flex flex-col sm:flex-row gap-3">
-              <input type="email" x-model="newEmail" class="input" maxlength="254" required :aria-label="$t('access.admin.newEmail')" :placeholder="$t('access.admin.newEmail')" />
-              <button :disabled="busy" class="btn btn-secondary whitespace-nowrap disabled:opacity-50" x-text="$t('access.admin.add')"></button>
-            </form>
-            <p x-show="error" x-text="error" class="text-red-600 text-sm mt-2" role="alert"></p>
+          <template x-if="$store.access.user?.isAdmin">
+            <details x-data="adminPage" class="menu-part">
+              <summary class="cursor-pointer font-bold py-2" x-text="$t('access.admin.title')"></summary>
+              <div class="stack pt-4">
+                <h2 x-text="$t('access.admin.usersTitle')"></h2>
+                <ul class="people">
+                  <template x-for="user in users" :key="user.id">
+                    <li class="person px-4">
+                      <span class="person-text" x-text="user.email"></span>
+                      <strong x-show="user.isAdmin" class="small" x-text="$t('access.admin.adminBadge')"></strong>
+                      <button x-show="!user.isAdmin" type="button" @click="remove(user)" :disabled="busy" class="link link-danger" :aria-label="$t('participants.remove') + ' ' + user.email" x-text="$t('participants.remove')"></button>
+                    </li>
+                  </template>
+                </ul>
+                <form @submit.prevent="add()" class="form-row">
+                  <input type="email" x-model="newEmail" class="field grow" maxlength="254" required :aria-label="$t('access.admin.newEmail')" :placeholder="$t('access.admin.newEmail')" />
+                  <button :disabled="busy" class="btn" x-text="$t('access.admin.add')"></button>
+                </form>
+                <p x-show="error" x-text="error" class="error small" role="alert"></p>
 
-            <h2 class="text-xl font-bold text-gray-800 mt-8 mb-2" x-text="$t('access.admin.modeTitle')"></h2>
-            <p class="text-sm text-gray-600 mb-3" x-text="$t('access.admin.modeHint')"></p>
-            <div class="flex gap-3">
-              <template x-for="mode in ['log', 'live']" :key="mode">
-                <button
-                  type="button"
-                  @click="changeMode(mode)"
-                  :disabled="busy"
-                  :aria-pressed="$store.access.emailMode === mode"
-                  :class="$store.access.emailMode === mode ? 'btn-secondary' : 'btn-outline'"
-                  class="btn flex-1"
-                  x-text="$t('access.admin.' + mode + 'Button')"
-                ></button>
-              </template>
-            </div>
-          </details>
-        </template>
+                <h2 class="pt-4" x-text="$t('access.admin.modeTitle')"></h2>
+                <p x-text="$t('access.admin.modeHint')"></p>
+                <div class="form-row">
+                  <template x-for="mode in ['log', 'live']" :key="mode">
+                    <button
+                      type="button"
+                      @click="changeMode(mode)"
+                      :disabled="busy"
+                      :aria-pressed="$store.access.emailMode === mode"
+                      :class="{ 'btn-line': $store.access.emailMode !== mode }"
+                      class="btn grow"
+                      x-text="$t('access.admin.' + mode + 'Button')"
+                    ></button>
+                  </template>
+                </div>
+              </div>
+            </details>
+          </template>
 
-        <button type="button" @click="$store.access.signOut()" :disabled="$store.access.busy" class="btn btn-outline w-full" x-text="$t('access.signOut')"></button>
-      </div>
-    </template>
+          <button type="button" @click="$store.access.signOut()" :disabled="$store.access.busy" class="btn btn-line" x-text="$t('access.signOut')"></button>
+        </div>
+      </template>
 
-    <p id="access-error" x-show="$store.access.error" x-text="$store.access.error" class="text-red-600 mt-4" role="alert" x-cloak></p>
-    <button x-show="$store.access.step === 'unavailable'" type="button" @click="$store.access.refresh()" class="btn btn-outline w-full mt-4" x-text="$t('access.tryAgain')" x-cloak></button>
-    <button type="button" @click="$store.consent.openPolicy()" class="mt-6 text-sm text-gray-600 underline" x-text="$t('cookies.menu')"></button>
+      <p id="access-error" x-show="$store.access.error" x-text="$store.access.error" class="error mt-4" role="alert" x-cloak></p>
+      <button x-show="$store.access.step === 'unavailable'" type="button" @click="$store.access.refresh()" class="btn mt-4" x-text="$t('access.tryAgain')" x-cloak></button>
+      <button type="button" @click="$store.consent.openPolicy()" class="link small block mt-10" x-text="$t('cookies.menu')"></button>
+    </div>
   </main>
 </div>

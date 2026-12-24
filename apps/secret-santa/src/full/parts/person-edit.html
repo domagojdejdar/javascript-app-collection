@@ -1,13 +1,13 @@
-                        <div x-data="personEditor(participant)">
-                          <p x-show="!isEditing" class="text-sm text-gray-600 break-all">
-                            <span x-text="participant.email"></span>
-                            <button type="button" @click="start(); $nextTick(() => $refs.name.focus())" class="ml-2 text-christmas-green hover:underline" :aria-label="$t('common.edit') + ' ' + participant.name" x-text="$t('common.edit')"></button>
-                          </p>
-                          <form x-show="isEditing" @submit.prevent="save()" @keydown.escape="isEditing = false" class="flex flex-col sm:flex-row gap-2 mt-2" x-cloak>
-                            <input type="text" x-ref="name" x-model="name" class="input" :class="{ 'input-error': isWrong('name') }" :aria-invalid="isWrong('name')" maxlength="50" required :aria-label="$t('lists.personName')" />
-                            <input type="email" x-model="email" class="input" :class="{ 'input-error': isWrong('email') }" :aria-invalid="isWrong('email')" maxlength="254" required :aria-label="$t('access.admin.newEmail')" />
-                            <button :disabled="busy" class="btn btn-primary disabled:opacity-50" x-text="$t('common.save')"></button>
-                            <button type="button" @click="isEditing = false" class="btn btn-outline" x-text="$t('common.cancel')"></button>
-                          </form>
-                          <p x-show="isEditing && error" x-text="error" class="text-red-600 text-sm mt-2" role="alert" x-cloak></p>
-                        </div>
+                      <div x-data="personEditor(participant)">
+                        <p x-show="!isEditing" class="small">
+                          <span x-text="participant.email"></span>
+                          <button type="button" @click="start(); $nextTick(() => $refs.name.focus())" class="link ml-2" :aria-label="$t('common.edit') + ' ' + participant.name" x-text="$t('common.edit')"></button>
+                        </p>
+                        <form x-show="isEditing" @submit.prevent="save()" @keydown.escape="isEditing = false" class="form-row my-2" x-cloak>
+                          <input type="text" x-ref="name" x-model="name" class="field grow" :class="{ 'field-wrong': isWrong('name') }" :aria-invalid="isWrong('name')" maxlength="50" required :aria-label="$t('lists.personName')" />
+                          <input type="email" x-model="email" class="field grow" :class="{ 'field-wrong': isWrong('email') }" :aria-invalid="isWrong('email')" maxlength="254" required :aria-label="$t('access.admin.newEmail')" />
+                          <button :disabled="busy" class="btn" x-text="$t('common.save')"></button>
+                          <button type="button" @click="isEditing = false" class="btn btn-quiet" x-text="$t('common.cancel')"></button>
+                        </form>
+                        <p x-show="isEditing && error" x-text="error" class="error small" role="alert" x-cloak></p>
+                      </div>

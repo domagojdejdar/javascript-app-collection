@@ -9,10 +9,10 @@ import { readRoute, type Language } from '@/shared/route';
 
 export type { Language };
 
-export const LANGUAGES: Record<Language, { name: string; flag: string }> = {
-  en: { name: 'English', flag: '🇬🇧' },
-  hr: { name: 'Hrvatski', flag: '🇭🇷' },
-  de: { name: 'Deutsch', flag: '🇩🇪' },
+export const LANGUAGES: Record<Language, { name: string }> = {
+  en: { name: 'English' },
+  hr: { name: 'Hrvatski' },
+  de: { name: 'Deutsch' },
 };
 
 export const DEFAULT_LANGUAGE: Language = 'en';

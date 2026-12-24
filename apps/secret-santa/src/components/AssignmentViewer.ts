@@ -6,11 +6,31 @@
 import type { Assignment, Participant } from '@/types';
 import { onPageChange } from '@/utils/router';
 import { createRevealTimer, type RevealTimer } from '@/utils/reveal-timer';
+import { initialOf, isCompact } from '@/utils/people-view';
 import { confirmReveal, createRevealModal, resetRevealModal } from './reveal';
 
 export default () => ({
   verificationModal: createRevealModal(),
   revealTimer: null as RevealTimer | null,
+  isCompact,
+  checkInputId: 'verification-name-input',
+  initialOf,
+
+  /** Whether the row of this person is open */
+  isChecking(assignment: Assignment): boolean {
+    return this.verificationModal.assignment?.id === assignment.id;
+  },
+
+  toggleCheck(assignment: Assignment) {
+    if (this.isChecking(assignment)) this.closeVerificationModal();
+    else this.openVerificationModal(assignment);
+  },
+
+  /** Only the full version knows about emails */
+  needsCare(assignment: Assignment): boolean {
+    const emails = (window as any).Alpine?.store('emails');
+    return Boolean(emails?.forMatch(assignment.id).some(emails.needsCare));
+  },
 
   /**
    * Set up the reveal countdown

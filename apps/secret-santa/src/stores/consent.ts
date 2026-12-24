@@ -108,6 +108,19 @@ export default ({
       );
     },
 
+    /** The same, with one entry for all that serve the same purpose */
+    get groups(): (StoredItem & { names: string[] })[] {
+      const first = this.items.filter(
+        ({ text }, i, all) => all.findIndex((x) => x.text === text) === i
+      );
+      return first.map((item) => ({
+        ...item,
+        names: this.items
+          .filter(({ text }) => text === item.text)
+          .map(({ name }) => name),
+      }));
+    },
+
     /** The optional ones that exist */
     get categories(): OptionalCategory[] {
       return OPTIONAL.filter((category) =>

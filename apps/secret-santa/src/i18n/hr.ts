@@ -97,6 +97,8 @@ export default {
   },
   navigation: {
     language: 'Jezik',
+    main: 'Glavne stranice',
+    menu: 'Izbornik',
     toggleMenu: 'Prebaci izbornik',
   },
 
@@ -247,9 +249,9 @@ export default {
     members: 'članova',
     minParticipants: 'Dodajte najmanje 2 sudionika za stvaranje grupa',
     breadcrumb: {
-      step1Done: '1. Sudionici ✓',
+      step1Done: '1. Sudionici',
       step2: '2. Grupe (neobavezno)',
-      step2Done: '2. Grupe ✓',
+      step2Done: '2. Grupe',
       step3: '3. Generiraj dodjele',
       participants: 'Sudionici',
       current: 'Grupe (neobavezno)',
@@ -274,11 +276,12 @@ export default {
     groupsWithExclusions: 'grupa s isključenjima',
     revealed: 'otkriveno',
     secretSantaAssignments: 'Dodjele Tajnog Djed Mraza',
-    clickToReveal: 'Kliknite na ime da provjerite i otkrijete svoju dodjelu Tajnog Djed Mraza',
+    clickToReveal:
+      'Odaberite osobu, upišite njezino ime i vidjet ćete njezin par na 5 sekundi.',
     revealedAt: 'Otkriveno',
     breadcrumb: {
-      step1Done: '1. Sudionici ✓',
-      step2Done: '2. Grupe ✓',
+      step1Done: '1. Sudionici',
+      step2Done: '2. Grupe',
       step3: '3. Generiraj dodjele',
       participants: 'Sudionici',
       groups: 'Grupe (neobavezno)',
@@ -289,7 +292,7 @@ export default {
   // Assignment viewer
   viewer: {
     title: 'Vaše dodjele',
-    verifyIdentity: '🎅 Potvrdite svoj identitet',
+    verifyIdentity: 'Potvrdite svoj identitet',
     clickToReveal: 'Kliknite na svoje ime da otkrijete svoju Tajni Djed Mraz dodjelu',
     verify: 'Provjeri i otkrij',
     enterName: 'Unesite svoje ime za pregled ove dodjele iz povijesti',
@@ -303,7 +306,11 @@ export default {
     closeIn: 'Ovo će se zatvoriti za {seconds} sekundi',
     closeNow: 'Zatvori sada',
     gives: '{giver} daruje {receiver}',
-    givesTo: 'daruje',
+    givesTo: 'kupuje dar za:',
+    check: 'Provjeri',
+    checkFor: 'Provjeri par osobe {name}',
+    closeFor: 'Zatvori par osobe {name}',
+    typeName: 'Upišite „{name}” da vidite par',
     revealed: 'Otkriveno {date}',
   },
 
@@ -426,6 +433,7 @@ export default {
 
   // Getting into the full version
   access: {
+    title: 'Prijava',
     needsCookies: 'Za prijavu su potrebna dva kolačića. Prvo ih prihvatite.',
     askCookies: 'Prikaži pitanje o kolačićima',
     passwordLabel: 'Lozinka za ovu stranicu',
@@ -525,6 +533,7 @@ export default {
     acceptedHint: '„Prihvaćeno” znači da je usluga e-pošte preuzela poruku. To ne dokazuje da je stigla.',
     unknownHint: '„Nejasno” znači da se veza prekinula tijekom slanja. Pitajte osobu prije ponovnog slanja.',
     status: {
+      none: 'Nije poslano',
       pending: 'Čeka',
       sending: 'Šalje se',
       sent: 'Prihvaćeno',
@@ -533,8 +542,6 @@ export default {
       unknown: 'Nejasno',
       cancelled: 'Otkazano',
     },
-    showAll: 'Prikaži sve ({count})',
-    showLess: 'Prikaži manje',
     showMessage: 'Prikaži poruku',
     hideMessage: 'Sakrij poruku',
     openLink: 'Otvori poveznicu na izvučeno ime',
@@ -569,6 +576,6 @@ export default {
     loading: 'Učitavanje...',
     error: 'Greška',
     success: 'Uspjeh',
-    footer: 'Napravljeno s ❤️ za širenje blagdanske radosti',
+    footer: 'Napravljeno za širenje blagdanske radosti',
   },
 };

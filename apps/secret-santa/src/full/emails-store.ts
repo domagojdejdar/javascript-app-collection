@@ -52,7 +52,6 @@ const nothing = () => ({
   stopped: null as 'quota' | 'unavailable' | null,
   failure: null as ApiError | null,
   personNotUpdated: false,
-  showAll: false,
   message: null as {
     id: string;
     subject: string;
@@ -124,15 +123,17 @@ export default () => ({
       .join(' · ');
   },
 
-  /** Everyone if asked for, otherwise only those who need attention */
-  get visible(): Recipient[] {
-    return this.showAll
-      ? this.people
-      : this.people.filter(
-          (person) =>
-            ['failed', 'unknown'].includes(person.status ?? '') ||
-            this.differs(person)
-        );
+  /** The recipient of this match as a list, for x-for */
+  forMatch(assignmentId: string): Recipient[] {
+    return this.people.filter((person) => person.assignmentId === assignmentId);
+  },
+
+  /** Something went wrong, or the address may be old */
+  needsCare(person: Recipient): boolean {
+    return (
+      ['failed', 'unknown'].includes(person.status ?? '') ||
+      store('emails').differs(person)
+    );
   },
 
   get error(): string | null {

@@ -1,0 +1,11 @@
+                    <template x-for="person in $store.emails.forMatch(assignment.id)" :key="person.assignmentId">
+                      <div class="small">
+                        <p x-text="person.email"></p>
+                        <template x-if="$store.emails.differs(person)">
+                          <p class="font-bold">
+                            <span x-text="person.listed ? $t('emails.listedAs', { email: person.listed }) : $t('emails.notListed')"></span>
+                            <button type="button" x-show="person.listed && $store.emails.canCorrect(person)" @click="$store.emails.useListed(person)" class="link" x-text="$t('emails.useListed')"></button>
+                          </p>
+                        </template>
+                      </div>
+                    </template>

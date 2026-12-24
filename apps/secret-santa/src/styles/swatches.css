@@ -1,0 +1,34 @@
+/* The two main colours of each theme, for the picker. Themes that are not
+   chosen are not loaded, so their colours are repeated here. */
+[data-swatch='knitted-jumper'] {
+  --a: #17356b;
+  --b: #d8283c;
+}
+[data-swatch='christmas-post'] {
+  --a: #ffcb05;
+  --b: #14284b;
+}
+[data-swatch='wrapping-paper'] {
+  --a: #c4123a;
+  --b: #ffd3dc;
+}
+[data-swatch='gingerbread'] {
+  --a: #8c451c;
+  --b: #c9ebe2;
+}
+[data-swatch='northern-lights'] {
+  --a: #0a1c33;
+  --b: #7df0c0;
+}
+[data-swatch='advent-calendar'] {
+  --a: #0b565c;
+  --b: #f4b93a;
+}
+[data-swatch='glass-baubles'] {
+  --a: #4b1140;
+  --b: #e9def3;
+}
+[data-swatch='straw-stars'] {
+  --a: #123b2d;
+  --b: #e9c46f;
+}

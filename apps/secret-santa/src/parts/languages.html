@@ -1,0 +1,5 @@
+<div class="languages" role="group" :aria-label="$t('navigation.language')">
+  <template x-for="(language, code) in $store.i18n.languages" :key="code">
+    <button type="button" class="language" :lang="code" :aria-label="language.name" :aria-pressed="$store.i18n.currentLanguage === code" @click="$store.i18n.setLanguage(code)" x-text="code.toUpperCase()"></button>
+  </template>
+</div>

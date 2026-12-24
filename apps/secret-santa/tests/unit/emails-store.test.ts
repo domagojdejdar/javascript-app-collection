@@ -198,10 +198,11 @@ describe('emails on screen', () => {
     navigateTo('groups');
     navigateTo('assignments');
     await vi.waitFor(() => expect(store('emails').people[1].listed).toBeNull());
-    expect(store('emails').visible.map((p: any) => p.name)).toEqual([
-      'Ana',
-      'Ivan',
-    ]);
+    expect(
+      store('emails')
+        .people.filter(store('emails').needsCare)
+        .map((p: any) => p.name)
+    ).toEqual(['Ana', 'Ivan']);
     const path = `PUT ${DRAW}/addresses/as0`;
     answers[path] = () => json({ personUpdated: false });
     await store('emails').useListed(store('emails').people[0]);
@@ -245,7 +246,11 @@ describe('emails on screen', () => {
       `POST ${DRAW}/send/next`,
     ]);
     expect(store('emails').summary).toBe('Accepted: 2 · Failed: 1');
-    expect(store('emails').visible.map((p: any) => p.name)).toEqual(['Ivan']);
+    expect(
+      store('emails')
+        .people.filter(store('emails').needsCare)
+        .map((p: any) => p.name)
+    ).toEqual(['Ivan']);
     expect(store('emails').canStart).toBe(false);
   });
 

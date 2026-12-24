@@ -18,7 +18,6 @@ export interface I18nStore {
   setLanguage(lang: Language): Promise<void>;
   t(key: string, options?: any): string;
   getLanguageName(lang: Language): string;
-  getLanguageFlag(lang: Language): string;
 }
 
 export default (): I18nStore => ({
@@ -54,12 +53,5 @@ export default (): I18nStore => ({
    */
   getLanguageName(lang: Language): string {
     return LANGUAGES[lang].name;
-  },
-
-  /**
-   * Get language flag emoji
-   */
-  getLanguageFlag(lang: Language): string {
-    return LANGUAGES[lang].flag;
   },
 });

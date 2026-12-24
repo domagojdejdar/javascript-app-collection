@@ -1,0 +1,8 @@
+                  <template x-for="person in $store.emails.forMatch(assignment.id)" :key="person.assignmentId">
+                    <div class="person-actions small">
+                      <button type="button" x-show="person.status === 'logged'" @click="$store.emails.toggleMessage(person)" :aria-expanded="$store.emails.message?.id === person.assignmentId" class="link" x-text="$t($store.emails.message?.id === person.assignmentId ? 'emails.hideMessage' : 'emails.showMessage')"></button>
+                      <button type="button" x-show="$store.emails.canCorrect(person)" @click="$store.emails.edit(person)" class="link" x-text="$t('emails.correct')"></button>
+                      <button type="button" x-show="$store.emails.canResend(person)" @click="$store.emails.askAgain(person)" class="link" x-text="$t('emails.sendAgain')"></button>
+                      <span :class="{ error: $store.emails.needsCare(person) && person.status }" x-text="$t('emails.status.' + (person.status ?? 'none'))"></span>
+                    </div>
+                  </template>

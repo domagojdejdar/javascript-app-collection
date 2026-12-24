@@ -4,9 +4,11 @@
 
 import type { Participant } from '@/types';
 import { showConfirm } from '@/utils/modal';
+import { initialOf } from '@/utils/people-view';
 
 export default () => ({
   confirmingDelete: null as string | null,
+  initialOf,
 
   /**
    * Get i18n store

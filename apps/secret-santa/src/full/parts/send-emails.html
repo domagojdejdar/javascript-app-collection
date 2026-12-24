@@ -1,81 +1,32 @@
-          <!-- Emails of the draw on screen -->
-          <section x-data id="send-emails" x-show="$store.history.currentList && ($store.emails.total || $store.emails.error)" x-cloak class="bg-white rounded-2xl shadow-xl p-6 md:p-8">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <h2 class="text-2xl font-bold text-gray-800">✉️ <span x-text="$t('emails.title')"></span></h2>
-              <span class="badge" :class="$store.emails.shownMode === 'live' ? 'badge-primary' : 'badge-secondary'" x-text="$t('access.mode.' + $store.emails.shownMode)"></span>
-            </div>
+              <!-- Emails of the draw on screen -->
+              <section x-data id="send-emails" x-show="$store.history.currentList && ($store.emails.total || $store.emails.error)" class="panel-body panel-next stack" x-cloak>
+                <div>
+                  <h2 x-text="$t('emails.title')"></h2>
+                  <p class="font-bold mt-2" x-text="$t('access.mode.' + $store.emails.shownMode)"></p>
+                </div>
 
-            <div x-show="$store.emails.canStart" class="mb-4" x-cloak>
-              <p x-show="$store.emails.mode === null" class="text-gray-600 mb-4" x-text="$t('emails.intro')"></p>
-              <p x-show="$store.emails.mode === 'log'" class="text-gray-600 mb-4" x-text="$t($store.access.emailMode === 'live' ? 'emails.nowLive' : 'emails.onlyLogged')"></p>
-              <p x-show="$store.emails.differing" class="font-medium text-gray-800 mb-4" x-text="$t('emails.differ', { count: $store.emails.differing })"></p>
-              <button type="button" @click="$store.emails.ask()" class="btn btn-primary" x-text="$t($store.access.emailMode === 'live' ? 'emails.send' : 'emails.log', { count: $store.emails.total })"></button>
-            </div>
-            <p x-show="$store.emails.total && !$store.emails.isNewest" class="text-gray-600 mb-4" x-text="$t('emails.oldDraw')" x-cloak></p>
+                <div x-show="$store.emails.canStart" class="stack" x-cloak>
+                  <p x-show="$store.emails.mode === null" x-text="$t('emails.intro')"></p>
+                  <p x-show="$store.emails.mode === 'log'" x-text="$t($store.access.emailMode === 'live' ? 'emails.nowLive' : 'emails.onlyLogged')"></p>
+                  <p x-show="$store.emails.differing" class="font-bold" x-text="$t('emails.differ', { count: $store.emails.differing })"></p>
+                  <button type="button" @click="$store.emails.ask()" class="btn btn-large btn-block" x-text="$t($store.access.emailMode === 'live' ? 'emails.send' : 'emails.log', { count: $store.emails.total })"></button>
+                </div>
+                <p x-show="$store.emails.total && !$store.emails.isNewest" x-text="$t('emails.oldDraw')" x-cloak></p>
 
-            <div aria-live="polite">
-              <div x-show="$store.emails.running" class="mb-4" x-cloak>
-                <p class="text-gray-800 mb-2" x-text="$t('emails.progress', $store.emails.progress)"></p>
-                <progress class="w-full" :max="$store.emails.progress.total" :value="$store.emails.progress.done" :aria-label="$t('emails.title')"></progress>
-              </div>
-              <div x-show="$store.emails.isPaused" class="mb-4" x-cloak>
-                <p class="font-medium text-gray-800 mb-3" x-text="$t('emails.paused', $store.emails.progress)"></p>
-                <button type="button" @click="$store.emails.askToContinue()" class="btn btn-primary" x-text="$t('emails.resume')"></button>
-              </div>
-              <p x-show="!$store.emails.running && $store.emails.summary" class="font-medium text-gray-800 mb-2" x-text="$store.emails.summary" x-cloak></p>
-              <p x-show="$store.emails.note" class="text-gray-700 mb-2" x-text="$store.emails.note" x-cloak></p>
-              <p x-show="$store.emails.error && !$store.emails.editing" class="text-red-600 mb-2" x-text="$store.emails.error" role="alert" x-cloak></p>
-              <button type="button" x-show="!$store.emails.total" @click="$store.emails.load()" class="btn btn-outline" x-text="$t('emails.reload')" x-cloak></button>
-            </div>
-            <p x-show="$store.emails.counts.sent" class="text-sm text-gray-600 mb-2" x-text="$t('emails.acceptedHint')" x-cloak></p>
-            <p x-show="$store.emails.counts.unknown" class="text-sm text-gray-600 mb-2" x-text="$t('emails.unknownHint')" x-cloak></p>
-
-            <ul class="divide-y divide-gray-200">
-              <template x-for="person in $store.emails.visible" :key="person.assignmentId">
-                <li class="py-3">
-                  <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-                    <div class="flex-1 min-w-0 basis-48">
-                      <p class="font-medium text-gray-800 break-words" x-text="person.name"></p>
-                      <p class="text-sm text-gray-600 break-all" x-text="person.email"></p>
-                      <template x-if="$store.emails.differs(person)">
-                        <p class="text-sm text-gray-800 break-words">
-                          <span x-text="person.listed ? $t('emails.listedAs', { email: person.listed }) : $t('emails.notListed')"></span>
-                          <button type="button" x-show="person.listed && $store.emails.canCorrect(person)" @click="$store.emails.useListed(person)" class="text-christmas-green underline" x-text="$t('emails.useListed')"></button>
-                        </p>
-                      </template>
-                    </div>
-                    <span x-show="person.status" class="text-sm" :class="['failed', 'unknown'].includes(person.status) ? 'text-red-600 font-medium' : 'text-gray-600'" x-text="person.status && $t('emails.status.' + person.status)"></span>
-                    <div class="flex flex-wrap gap-x-4 gap-y-1">
-                      <button type="button" x-show="person.status === 'logged'" @click="$store.emails.toggleMessage(person)" :aria-expanded="$store.emails.message?.id === person.assignmentId" class="text-christmas-green hover:underline" x-text="$t($store.emails.message?.id === person.assignmentId ? 'emails.hideMessage' : 'emails.showMessage')"></button>
-                      <button type="button" x-show="$store.emails.canCorrect(person)" @click="$store.emails.edit(person)" class="text-christmas-green hover:underline" x-text="$t('emails.correct')"></button>
-                      <button type="button" x-show="$store.emails.canResend(person)" @click="$store.emails.askAgain(person)" class="text-christmas-green hover:underline" x-text="$t('emails.sendAgain')"></button>
-                    </div>
+                <div aria-live="polite" class="stack">
+                  <div x-show="$store.emails.running" x-cloak>
+                    <p class="mb-2" x-text="$t('emails.progress', $store.emails.progress)"></p>
+                    <progress class="w-full" :max="$store.emails.progress.total" :value="$store.emails.progress.done" :aria-label="$t('emails.title')"></progress>
                   </div>
-
-                  <template x-if="$store.emails.editing === person.assignmentId">
-                    <form @submit.prevent="$store.emails.saveAddress()" @keydown.escape="$store.emails.editing = null" class="mt-3">
-                      <div class="flex flex-col sm:flex-row gap-2">
-                        <input type="email" x-model="$store.emails.newEmail" x-init="$nextTick(() => $el.focus())" class="input" :class="{ 'input-error': $store.emails.failure?.key?.startsWith('errors.email') }" maxlength="254" required :aria-label="$t('access.admin.newEmail')" />
-                        <button :disabled="$store.emails.saving" class="btn btn-primary disabled:opacity-50" x-text="$t('common.save')"></button>
-                        <button type="button" @click="$store.emails.editing = null" class="btn btn-outline" x-text="$t('common.cancel')"></button>
-                      </div>
-                      <label class="flex items-center gap-2 mt-2 text-sm text-gray-700">
-                        <input type="checkbox" x-model="$store.emails.updatePerson" />
-                        <span x-text="$t('emails.updatePerson')"></span>
-                      </label>
-                      <p x-show="$store.emails.error" class="text-red-600 text-sm mt-2" x-text="$store.emails.error" role="alert"></p>
-                    </form>
-                  </template>
-
-                  <template x-if="$store.emails.message?.id === person.assignmentId">
-                    <div class="mt-3 bg-gray-50 rounded-lg p-4 text-sm">
-                      <p class="font-medium mb-2 break-words" x-text="$store.emails.message.subject"></p>
-                      <p class="whitespace-pre-wrap break-all text-gray-700" x-text="$store.emails.message.text"></p>
-                      <a x-show="$store.emails.message.url" :href="$store.emails.message.url" target="_blank" rel="noopener noreferrer" class="inline-block mt-3 text-christmas-green underline" x-text="$t('emails.openLink')"></a>
-                    </div>
-                  </template>
-                </li>
-              </template>
-            </ul>
-            <button type="button" x-show="$store.emails.total" @click="$store.emails.showAll = !$store.emails.showAll" :aria-expanded="$store.emails.showAll" class="mt-3 text-christmas-green hover:underline" x-text="$t($store.emails.showAll ? 'emails.showLess' : 'emails.showAll', { count: $store.emails.total })"></button>
-          </section>
+                  <div x-show="$store.emails.isPaused" x-cloak>
+                    <p class="font-bold mb-3" x-text="$t('emails.paused', $store.emails.progress)"></p>
+                    <button type="button" @click="$store.emails.askToContinue()" class="btn" x-text="$t('emails.resume')"></button>
+                  </div>
+                  <p x-show="!$store.emails.running && $store.emails.summary" class="font-bold" x-text="$store.emails.summary" x-cloak></p>
+                  <p x-show="$store.emails.note" x-text="$store.emails.note" x-cloak></p>
+                  <p x-show="$store.emails.error && !$store.emails.editing" class="error" x-text="$store.emails.error" role="alert" x-cloak></p>
+                  <button type="button" x-show="!$store.emails.total" @click="$store.emails.load()" class="btn btn-line" x-text="$t('emails.reload')" x-cloak></button>
+                </div>
+                <p x-show="$store.emails.counts.sent" class="small" x-text="$t('emails.acceptedHint')" x-cloak></p>
+                <p x-show="$store.emails.counts.unknown" class="small" x-text="$t('emails.unknownHint')" x-cloak></p>
+              </section>

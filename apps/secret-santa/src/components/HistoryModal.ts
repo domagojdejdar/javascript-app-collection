@@ -7,6 +7,7 @@ import { formatTimestamp, formatRelativeTime } from '@/utils/validation';
 import { showAlert, showConfirm, showStoreError } from '@/utils/modal';
 import { navigateTo, onPageChange } from '@/utils/router';
 import { createRevealTimer, type RevealTimer } from '@/utils/reveal-timer';
+import { initialOf } from '@/utils/people-view';
 import { confirmReveal, createRevealModal, resetRevealModal } from './reveal';
 
 export default () => ({
@@ -14,6 +15,18 @@ export default () => ({
   selectedListId: null as string | null,
   verificationModal: createRevealModal(),
   revealTimer: null as RevealTimer | null,
+  checkInputId: 'history-verification-name-input',
+  initialOf,
+
+  /** Whether the row of this person is open */
+  isChecking(assignment: Assignment): boolean {
+    return this.verificationModal.assignment?.id === assignment.id;
+  },
+
+  toggleCheck(assignment: Assignment) {
+    if (this.isChecking(assignment)) this.closeVerificationModal();
+    else this.openVerificationModal(assignment);
+  },
 
   /**
    * Get i18n store
