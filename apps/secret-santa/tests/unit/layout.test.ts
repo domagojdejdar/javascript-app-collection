@@ -119,3 +119,10 @@ describe('leaving a question without an answer', () => {
     expect(cancelled).toHaveBeenCalledTimes(1);
   });
 });
+
+it('darkens the page behind windows and the menu', () => {
+  const css = readFileSync('src/styles/layout.css', 'utf8');
+  expect(css).toMatch(
+    /\.dialog::backdrop,\s*\.side-menu::backdrop \{\s*background:/
+  );
+});

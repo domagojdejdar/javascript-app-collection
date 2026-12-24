@@ -331,11 +331,11 @@ input[type='checkbox'] {
   overflow-y: auto;
   border: 0;
 }
-.dialog::backdrop,
 /* Room for the focus frame of the close button */
 .side-menu .icon-button {
   margin-bottom: 0.75rem;
 }
+.dialog::backdrop,
 .side-menu::backdrop {
   background: rgb(0 0 0 / 0.5);
 }
