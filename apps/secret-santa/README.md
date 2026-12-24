@@ -86,7 +86,7 @@ apps/secret-santa/
 
 ## 🧶 Themes and addresses
 
-Every language and theme has its own address: `/<language>/<theme>/`, for example `/de/gingerbread/`. The build makes a real page for each, so the right look is there from the first moment. The page behind the button in the emails works the same way.
+Every language and theme has its own address: `/<language>/<theme>/`, for example `/de/gingerbread/`. The build makes a real page for each, so the right look is there from the first moment. The page behind the button in the emails works the same way: its address decides the language, and its language picker changes the address.
 
 A theme changes colours, lettering and pictures, never wording or features. To add one:
 

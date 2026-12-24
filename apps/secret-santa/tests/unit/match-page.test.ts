@@ -148,6 +148,53 @@ describe('match page', () => {
     expect(document.documentElement.lang).toBe(language);
   });
 
+  it('prefers the language of the address to the one in the link', () => {
+    showPage(document, `?myDrawResult=${encodeMatch(match)}`, 'de-AT', 'hr');
+    expect(root().textContent).toContain('Bok, Đurđa');
+    expect(document.documentElement.lang).toBe('hr');
+  });
+
+  const picker = () =>
+    [...document.querySelectorAll<HTMLButtonElement>('.language')].map(
+      (button) => [button.textContent, button.getAttribute('aria-pressed')]
+    );
+  const pick = (code: string) =>
+    document.querySelector<HTMLButtonElement>(`.language[lang=${code}]`)!;
+
+  it('can change the language, without showing or hiding the match', () => {
+    const chosen: string[] = [];
+    const url = `?myDrawResult=${encodeMatch(match)}`;
+    showPage(document, url, 'en-US', 'en', (code) => chosen.push(code));
+    expect(picker()).toEqual([
+      ['EN', 'true'],
+      ['HR', 'false'],
+      ['DE', 'false'],
+    ]);
+    pick('hr').focus();
+    pick('hr').click();
+    expect(root().textContent).toContain('Bok, Đurđa');
+    expect(document.documentElement.lang).toBe('hr');
+    expect(document.documentElement.outerHTML).not.toContain('Željko');
+    expect(document.activeElement).toBe(pick('hr'));
+    expect(picker()[1]).toEqual(['HR', 'true']);
+    reveal();
+    pick('de').click();
+    expect(root().textContent).toContain('Željko');
+    expect(root().querySelector('.reveal')!.className).toContain('is-open');
+    reveal();
+    expect(document.documentElement.outerHTML).not.toContain('Željko');
+    expect(chosen).toEqual(['hr', 'de']);
+    // Opening another link does not add a second one
+    show(matchUrl(PAGE, match, 'gingerbread'));
+    expect(picker()).toHaveLength(3);
+  });
+
+  it('can change the language of a damaged link', () => {
+    showPage(document, '?myDrawResult=broken', 'en-US', 'hr');
+    pick('de').click();
+    expect(root().textContent).toContain('unvollständig');
+  });
+
   it('explains a damaged link in the language of its address', () => {
     showPage(document, '?myDrawResult=broken', 'en-US', 'hr');
     expect(root().textContent).toContain('nepotpuna');

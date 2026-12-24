@@ -1,4 +1,4 @@
-import { readRoute } from '../src/shared/route';
+import { readRoute, routePath, type Language } from '../src/shared/route';
 import { DEFAULT_THEME } from '../src/shared/themes';
 import './style.css';
 import { showPage } from './page';
@@ -9,12 +9,24 @@ const styles = import.meta.glob<string>('./themes/*.css', {
   eager: true,
 });
 
-const { language, theme } = readRoute(
-  location.pathname,
-  import.meta.env.BASE_URL
-);
+const BASE = import.meta.env.BASE_URL;
+const { language, theme } = readRoute(location.pathname, BASE);
+
+/** So a reload keeps the language. Nothing is saved in the browser. */
+const showInAddress = (chosen: Language) =>
+  history.replaceState(
+    null,
+    '',
+    routePath(BASE, chosen, theme ?? DEFAULT_THEME) + location.search
+  );
 const show = () =>
-  showPage(document, location.search, navigator.language, language);
+  showPage(
+    document,
+    location.search,
+    navigator.language,
+    language,
+    showInAddress
+  );
 
 if (document.querySelector('[data-theme-style]')) {
   show();

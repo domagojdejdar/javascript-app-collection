@@ -1,5 +1,6 @@
 export const texts = {
   en: {
+    language: 'Language',
     version: 'Version',
     hello: (name: string) => `Hi ${name}!`,
     careful: 'Make sure nobody else can see your screen.',
@@ -11,6 +12,7 @@ export const texts = {
     help: 'Open it again from the button in your email, or ask the person who organised the draw.',
   },
   de: {
+    language: 'Sprache',
     version: 'Version',
     hello: (name: string) => `Hallo ${name}!`,
     careful: 'Achten Sie darauf, dass niemand auf Ihren Bildschirm schaut.',
@@ -22,6 +24,7 @@ export const texts = {
     help: 'Öffnen Sie ihn noch einmal über die Schaltfläche in Ihrer E-Mail oder fragen Sie die Person, die die Auslosung organisiert hat.',
   },
   hr: {
+    language: 'Jezik',
     version: 'Verzija',
     hello: (name: string) => `Bok, ${name}!`,
     careful: 'Provjerite da nitko drugi ne vidi vaš zaslon.',
